@@ -578,4 +578,56 @@ addLogout();render();
 currentUser="";
 showLogin();
 }
+<script>
+var gameScore=0,gameTimer=null;
+function moveTarget(){
+var t=document.getElementById("gameTarget");
+if(!t)return;
+t.style.left=(Math.random()*72+4)+"%";
+t.style.top=(Math.random()*52+24)+"%";
+}
+function tapTarget(){
+gameScore++;
+document.getElementById("gameScore").innerHTML="🏆 Score: "+gameScore;
+moveTarget();
+if(navigator.vibrate)navigator.vibrate(40);
+}
+function showLoadingGame(done){
+gameScore=0;
+var box=document.createElement("div");
+box.id="loadingGame";
+box.style.cssText="position:fixed;inset:0;background:#0A0F0D;z-index:300;overflow:hidden;text-align:center;padding:24px";
+box.innerHTML=
+'<h1>MY LIFE <span>SYSTEM</span></h1>'+
+'<p class="msg">⏳ Konjam time aagum bro...</p>'+
+'<p class="quote">Adhu varaikkum indha game vilayaadu 🎮<br>Target-a tap pannu!</p>'+
+'<p class="msg" id="gameScore">🏆 Score: 0</p>'+
+'<button id="gameTarget" onclick="tapTarget()" style="position:absolute;width:86px;height:86px;border-radius:50%;font-size:42px;padding:0;box-shadow:0 0 35px #22c55e88">🎯</button>';
+document.body.appendChild(box);
+moveTarget();
+clearTimeout(gameTimer);
+gameTimer=setTimeout(function(){
+var b=document.getElementById("loadingGame");
+if(b)b.remove();
+done();
+},2200);
+}
+var realLogin=doLogin,realCreate=doCreate;
+doLogin=function(){
+var n=document.getElementById("loginName").value.trim();
+var p=document.getElementById("loginPass").value.trim();
+if(!n||!p){realLogin();return}
+showLoadingGame(realLogin);
+};
+doCreate=function(){
+var n=document.getElementById("loginName").value.trim();
+var p=document.getElementById("loginPass").value.trim();
+if(!n||p.length<4){realCreate();return}
+showLoadingGame(realCreate);
+};
+var splash=document.getElementById("splash");
+if(splash){
+splash.style.animationDuration=".5s";
+splash.style.animationDelay="1.4s";
+}
 </script>
