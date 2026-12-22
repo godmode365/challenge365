@@ -678,4 +678,75 @@ document.getElementById("home").appendChild(b);
 }
 addGameButton();
 setInterval(addGameButton,1000);
-
+<script>
+var mathScore=0,mathStreak=0,mathLevel=1,mathAnswer=0,mathTime=15,mathTimer=null;
+function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function newQuestion(){
+clearInterval(mathTimer);mathTime=15;
+var type=rand(1,4),a,b,q;
+if(type==1){a=rand(50,500*mathLevel);b=rand(5,99);mathAnswer=a+b;q=a+" + "+b}
+else if(type==2){a=rand(100,900*mathLevel);b=rand(5,99);mathAnswer=a-b;q=a+" - "+b}
+else if(type==3){a=rand(5,99);b=rand(100,500*mathLevel);mathAnswer=a-b;q=a+" - "+b}
+else{a=rand(6,12+mathLevel*3);b=rand(6,15);mathAnswer=a*b;q=a+" × "+b}
+var options=[mathAnswer];
+while(options.length<4){
+var wrong=mathAnswer+rand(-30,30);
+if(wrong!=mathAnswer&&options.indexOf(wrong)==-1)options.push(wrong);
+}
+options.sort(function(){return Math.random()-.5});
+var btns="";
+options.forEach(function(o){
+btns+='<button class="big alt" onclick="answerMath('+o+')">'+o+'</button>';
+});
+document.getElementById("mathBox").innerHTML=
+'<p class="msg">🏆 Score: '+mathScore+' &nbsp; 🔥 Streak: '+mathStreak+' &nbsp; ⭐ Level: '+mathLevel+'</p>'+
+'<p class="msg" id="mathTime">⏱️ '+mathTime+'</p>'+
+'<h1 style="font-size:52px">'+q+' = ?</h1>'+btns+
+'<p class="msg" id="mathMsg"></p>';
+mathTimer=setInterval(function(){
+mathTime--;
+var t=document.getElementById("mathTime");
+if(t)t.innerHTML="⏱️ "+mathTime;
+if(mathTime<=0){
+clearInterval(mathTimer);mathStreak=0;
+document.getElementById("mathMsg").innerHTML="⏰ Time mudinjiduchu bro! Answer: "+mathAnswer;
+setTimeout(newQuestion,1400);
+}
+},1000);
+}
+function answerMath(n){
+clearInterval(mathTimer);
+if(n==mathAnswer){
+mathScore+=10+mathStreak*2;mathStreak++;
+if(mathStreak>0&&mathStreak%5==0)mathLevel++;
+document.getElementById("mathMsg").innerHTML="✅ Correct bro! Super 🔥";
+if(navigator.vibrate)navigator.vibrate(60);
+}else{
+mathStreak=0;
+document.getElementById("mathMsg").innerHTML="❌ Thappu bro! Answer: "+mathAnswer;
+if(navigator.vibrate)navigator.vibrate([100,50,100]);
+}
+setTimeout(newQuestion,1100);
+}
+openGame=function(){
+mathScore=0;mathStreak=0;mathLevel=1;
+var box=document.createElement("div");
+box.id="insideGame";
+box.style.cssText="position:fixed;inset:0;background:#0A0F0D;z-index:300;overflow:auto;text-align:center;padding:24px 16px";
+box.innerHTML=
+'<h1>🧠 Maths <span>Game</span></h1>'+
+'<p class="quote">Correct answer-a seekiram click pannu bro!</p>'+
+'<div id="mathBox" style="max-width:430px;margin:auto"></div>'+
+'<button class="big alt" onclick="closeMathGame()" style="max-width:430px">❌ Close Game</button>';
+document.body.appendChild(box);
+newQuestion();
+};
+function closeMathGame(){
+clearInterval(mathTimer);
+var b=document.getElementById("insideGame");
+if(b)b.remove();
+toast("🧠 Maths Score: "+mathScore+" bro!");
+}
+var gb=document.getElementById("gameBtn");
+if(gb)gb.innerHTML="🧠 Maths Game Vilayaadu";
+</script>
