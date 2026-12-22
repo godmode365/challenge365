@@ -112,3 +112,101 @@ nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:900}
 <nav><a href="#home">🏠<br>Home</a><a href="#system">✅<br>System</a><a href="#timer">⏱️<br>Timer</a><a href="#progress">📈<br>Progress</a></nav>
 <div id="scene" onclick="closeScene()"><div class="sceneBox" id="sceneBox"></div></div>
 <div class="toast" id="toast"></div>
+<script>
+var $=function(id){return document.getElementById(id)};
+function k(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+var today=k(new Date()),sceneTimer=null;
+function fresh(){return{start:"",freeze:2,used:{},award:0,theme:"#22C55E",days:{},lv:1}}
+var S=fresh();
+try{var old=JSON.parse(localStorage.getItem("myLifeSystem365"));if(old)S=Object.assign(fresh(),old)}catch(e){}
+function day(){if(!S.days[today])S.days[today]={t:{},w:0,top:["","",""],j:""};return S.days[today]}
+function save(){localStorage.setItem("myLifeSystem365",JSON.stringify(S))}
+function toast(x){$("toast").innerHTML=x;$("toast").className="toast show";setTimeout(function(){$("toast").className="toast"},2800)}
+var G=[
+["🌅 MORNING",[["wake","Same time wake up 6:00 AM","Alarm adicha udane ezhundhuru",10],["phone1","No phone first 1 hour","Phone paakaama day start pannu",10],["sun","Water + sunlight + bed make","1 glass water, veliya light",10],["top3","Inniki Top 3 ezhudhu","3 mukkiyamana velaigal",10]]],
+["💪 BODY",[["work","Workout / walk 30-45 mins","Body move pannanum",20],["food","Clean food + protein","Egg / milk / dal / chicken",10],["junk","No junk, no sugar drink","Inniki control pannu",10],["water","Water 8 glass","8 circle tap pannu",10]]],
+["📚 STUDY",[["s1","Study Block 1","50 mins, phone vera room la",20],["s2","Study Block 2","50 mins revision",20],["read","Read 5 pages / skill 10 mins","Daily pudhusa kathukko",10],["hw","Homework mudichiten","Pending work mudichidu",10]]],
+["🌙 NIGHT",[["journal","Journal 2 mins","Innki enna kathukiten?",10],["plan","Tomorrow plan + bag ready","Naalaikku ready pannu",10],["away","Phone away 30 mins before bed","Phone avoid pannu",10],["sleep","Sleep 10:15 PM","7 to 9 hours sleep",10]]]];
+var items=[];G.forEach(function(g){g[1].forEach(function(i){items.push(i)})});
+function score(d){if(!d)return 0;var n=0;items.forEach(function(i){if(d.t[i[0]])n++});return Math.round(n/16*100)}
+function xpTotal(){var x=0;Object.values(S.days).forEach(function(d){items.forEach(function(i){if(d.t[i[0]])x+=i[3]});if(score(d)==100)x+=50});return x}
+function rankName(l){return l>=11?"Mythic 💎":l>=9?"Legend 👑":l>=7?"Beast 🔥":l>=5?"Warrior ⚔️":l>=3?"Fighter 🥊":"Beginner 🌱"}
+function streak(){var s=0,d=new Date();if(score(S.days[k(d)])<60)d.setDate(d.getDate()-1);
+while(s<365){if(score(S.days[k(d)])>=60||S.used[k(d)]){s++;d.setDate(d.getDate()-1)}else break}return s}
+function render(){
+document.documentElement.style.setProperty("--a",S.theme);
+var d=day(),sc=score(d),xp=xpTotal(),lv=Math.floor(xp/200)+1,st=streak();
+var aw=Math.floor(st/7);if(aw>S.award){S.freeze+=aw-S.award;S.award=aw}
+$("dateText").innerHTML=new Date().toDateString();
+var dn=S.start?Math.min(365,Math.floor((new Date(today)-new Date(S.start))/86400000)+1):1;
+$("dayTag").innerHTML="DAY "+dn+" / 365";$("startBtn").style.display=S.start?"none":"block";
+$("score").innerHTML=sc+"%";$("ring").style.setProperty("--p",sc);
+$("scoreMsg").innerHTML=sc==100?"PERFECT DAY BRO! 🏆":sc>=81?"Almost perfect ⚡":sc>=41?"Good bro, continue 🔥":"Start pannu bro, 2 minute rule 💪";
+$("streak").innerHTML=st;$("xp").innerHTML=xp;$("level").innerHTML="Level "+lv;
+$("rankName").innerHTML=rankName(lv);$("freeze").innerHTML=S.freeze;
+if(lv>S.lv){toast("LEVEL UP BRO! "+rankName(lv));S.lv=lv;confetti()}
+var h="";
+G.forEach(function(g){h+='<div class="group">'+g[0]+"</div>";
+g[1].forEach(function(i){
+h+='<div class="task '+(d.t[i[0]]?"done":"")+'" id="task-'+i[0]+'">';
+h+='<button class="tick" onclick="tick(\''+i[0]+"',"+i[3]+')">✓</button>';
+h+='<div style="flex:1"><div class="title">'+i[1]+'</div><div class="desc">'+i[2]+"</div>";
+if(i[0]=="top3")for(var n=0;n<3;n++)h+='<input placeholder="Top '+(n+1)+'" value="'+(d.top[n]||"")+'" oninput="saveTop('+n+',this.value)">';
+if(i[0]=="water"){h+='<div class="water">';for(var n=1;n<=8;n++)h+='<button class="cup '+(d.w>=n?"fill":"")+'" onclick="setWater('+n+')">💧</button>';h+="</div>"}
+if(i[0]=="journal")h+='<textarea placeholder="Innki enna kathukiten?" oninput="saveJ(this.value)">'+d.j+"</textarea>";
+h+='</div><div class="xp">+'+i[3]+" XP</div></div>";
+})});
+$("list").innerHTML=h;progress(st);save();
+}
+function fly(id,x){var e=$("task-"+id);if(!e)return;var s=document.createElement("span");s.className="fly";s.innerHTML="+"+x+" XP ✨";e.appendChild(s)}
+function tick(id,x){var d=day(),before=score(d);d.t[id]=!d.t[id];if(id=="water")d.w=d.t[id]?8:0;
+render();if(d.t[id])fly(id,x);
+if(before<100&&score(d)==100)setTimeout(monsterScene,700);
+else if(id=="water"&&d.t[id])setTimeout(waterScene,450)}
+function setWater(n){var d=day(),was=d.t.water,before=score(d);
+d.w=d.w==n?n-1:n;d.t.water=d.w>=8;render();
+if(d.t.water&&!was)fly("water",10);
+if(before<100&&score(d)==100)setTimeout(monsterScene,700);
+else if(d.t.water&&!was)setTimeout(waterScene,450)}
+function monsterScene(){clearTimeout(sceneTimer);confetti();
+$("sceneBox").innerHTML='<div class="monster">👹</div><div class="heroChar">🦸</div><div class="sword">🗡️</div>'+
+'<div class="bubble">PERFECT DAY BRO! 🏆<br><br>👹 Monster: "Inniki nee jeichirukkalaam...<br>naalaikku enna jeipiya paakalaam!"</div>'+
+'<button class="big gold">🔥 Naalaikkum Jeipen!</button>';
+$("scene").style.display="flex";if(navigator.vibrate)navigator.vibrate([200,100,300])}
+function waterScene(){clearTimeout(sceneTimer);
+$("sceneBox").innerHTML='<div class="waterHero">🦸💧</div>'+
+'<div class="bubble">8 Glass Mudinjiduchu! 💧<br><br>🦸 Hero: "Inniki nee hydrated-a irukka bro!"</div>'+
+'<button class="big">💪 Super Bro!</button>';
+$("scene").style.display="flex";sceneTimer=setTimeout(closeScene,4000)}
+function closeScene(){clearTimeout(sceneTimer);$("scene").style.display="none"}
+function saveTop(n,v){day().top[n]=v;save()}
+function saveJ(v){day().j=v;save()}
+function start365(){S.start=today;render();toast("🚀 365 Days start bro!");confetti()}
+function resetToday(){if(confirm("Sure-a bro? Innki tick ellam pogum")){S.days[today]={t:{},w:0,top:["","",""],j:""};render()}}
+function setTheme(c){S.theme=c;render()}
+function confetti(){for(var i=0;i<80;i++){var e=document.createElement("div");e.className="confetti";e.style.left=Math.random()*100+"vw";e.style.background=["#22C55E","#FACC15","#38BDF8","#fff"][i%4];document.body.appendChild(e);setTimeout(function(x){x.remove()},2600,e)}}
+var rules=["Motivation varalanaalum system follow pannu","Oru naal miss aana, adutha naal miss pannaadha","Study time la phone vera room la","Small-a start pannu, 2 minute rule","Daily tick pannu, streak kaapatha"];
+$("rules").innerHTML=rules.map(function(r,i){return '<div class="rule"><b>0'+(i+1)+"</b><span>"+r+"</span></div>"}).join("");
+var tt=[[6,"6:00","Wake up"],[6,"6:15","Water + sunlight"],[6,"6:30","Revision"],[7,"7:30","Breakfast"],[9,"School","School / College"],[16,"4:30","Workout"],[17,"5:30","Study Block 1"],[19,"7:00","Study Block 2"],[20,"8:30","Dinner + family"],[21,"9:30","Journal + plan"],[22,"10:15","Sleep"]];
+$("tt").innerHTML=tt.map(function(r){return '<tr class="'+(r[0]==new Date().getHours()?"now":"")+'"><td>'+r[1]+"</td><td>"+r[2]+"</td></tr>"}).join("");
+function progress(st){
+var b="";for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var sc=score(S.days[k(d)]);
+b+='<div class="bar"><b>'+sc+'%</b><i style="height:'+Math.max(4,sc)+'px"></i><small>'+d.toDateString().slice(0,3)+"</small></div>"}
+$("bars").innerHTML=b;
+var h="",start=S.start?new Date(S.start):new Date();
+for(var i=0;i<365;i++){var d=new Date(start);d.setDate(d.getDate()+i);var sc=score(S.days[k(d)]);
+h+='<div class="sq '+(sc==100?"l4":sc>=80?"l3":sc>=60?"l2":sc>0?"l1":"")+'"></div>'}
+$("heat").innerHTML=h;
+var study=0;Object.values(S.days).forEach(function(d){study+=(d.t.s1?1:0)+(d.t.s2?1:0)});
+var badges=[["🌱 First Step",score(day())>0],["🔥 7 Day Fire",st>=7],["⚔️ 21 Day Warrior",st>=21],["👑 50 Day Legend",st>=50],["📚 Study Beast",study>=20],["🏆 Perfect Day",score(day())==100]];
+$("badges").innerHTML=badges.map(function(x){return '<div class="card badge '+(x[1]?"on":"")+'">'+(x[1]?x[0]:"🔒 "+x[0])+"</div>"}).join("");
+}
+var total=3000,left=3000,timer=null;
+function showT(){$("timerNum").innerHTML=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}
+function setTimer(m){pauseTimer();total=left=m*60;showT()}
+function startTimer(){if(timer)return;$("timerNum").className="timer run";
+timer=setInterval(function(){left--;showT();if(left<=0){pauseTimer();left=0;showT();$("timerMsg").innerHTML="Super bro! Poi tick pannu 🔥";confetti();if(navigator.vibrate)navigator.vibrate(400)}},1000)}
+function pauseTimer(){clearInterval(timer);timer=null;$("timerNum").className="timer"}
+function resetTimer(){pauseTimer();left=total;showT()}
+render();showT();
+</script></body></html>
