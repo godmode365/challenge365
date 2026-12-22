@@ -955,6 +955,52 @@ document.querySelectorAll("button,.task").forEach(function(b){
 b.style.filter="";
 });
 });
-</script>
+</script
+.themeBox{
+display:flex;gap:10px;justify-content:center;
+margin:14px 0;flex-wrap:wrap;
+}
+.themeBtn{
+width:52px!important;height:52px;border-radius:50%!important;
+padding:0!important;font-size:24px;
+}
+.themeBtn.activeTheme{
+outline:3px solid #fff;transform:scale(1.12);
+}
+</style>
+
+<script>
+var themeCard=document.createElement("div");
+themeCard.className="card";
+themeCard.innerHTML=
+'<h2>🎨 Website Theme</h2>'+
+'<p class="quote">Unakku pidicha color click pannu bro.</p>'+
+'<div class="themeBox">'+
+'<button class="themeBtn" data-theme="0" onclick="setTheme(0,this)">🟢</button>'+
+'<button class="themeBtn" data-theme="95" onclick="setTheme(95,this)">🔵</button>'+
+'<button class="themeBtn" data-theme="155" onclick="setTheme(155,this)">🟣</button>'+
+'<button class="themeBtn" data-theme="245" onclick="setTheme(245,this)">🔴</button>'+
+'<button class="themeBtn" data-theme="285" onclick="setTheme(285,this)">🟡</button>'+
+'</div>';
+
+document.getElementById("home").appendChild(themeCard);
+
+function setTheme(deg,btn){
+document.body.style.filter="hue-rotate("+deg+"deg)";
+localStorage.setItem("lifeTheme",deg);
+document.querySelectorAll(".themeBtn").forEach(function(b){
+b.classList.remove("activeTheme");
+});
+if(btn)btn.classList.add("activeTheme");
+toast("🎨 Theme maariduchu bro!");
+if(navigator.vibrate)navigator.vibrate(40);
+}
+
+var savedTheme=localStorage.getItem("lifeTheme")||"0";
+document.body.style.filter="hue-rotate("+savedTheme+"deg)";
+document.querySelectorAll(".themeBtn").forEach(function(b){
+if(b.dataset.theme==savedTheme)b.classList.add("activeTheme");
+});
+</script> 
 </body>
 </html>
