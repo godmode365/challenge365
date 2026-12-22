@@ -485,5 +485,97 @@ $("scene").style.display="flex";
 setTimeout(function(){speak(q[2],0.9,0.92,"en-US")},600);
 setTimeout(function(){var m=$("meaning");if(m)m.style.opacity="1"},3200);
 }
+<script>
+var ACCOUNTS={};
+try{ACCOUNTS=JSON.parse(localStorage.getItem("lifeAccounts"))||{}}catch(e){}
+var currentUser=localStorage.getItem("lifeCurrentUser")||"";
+function saveAccounts(){
+try{localStorage.setItem("lifeAccounts",JSON.stringify(ACCOUNTS))}catch(e){}
+}
+var oldSave=save;
+save=function(){
+S.savedAt=Date.now();
+try{localStorage.setItem("myLifeSystem365",JSON.stringify(S))}catch(e){}
+idbSave();
+if(currentUser&&ACCOUNTS[currentUser]){
+ACCOUNTS[currentUser].data=JSON.parse(JSON.stringify(S));
+saveAccounts();
+}
+};
+function showLogin(){
+var names=Object.keys(ACCOUNTS);
+var list="";
+names.forEach(function(n){
+list+='<button class="big alt" onclick="pickName(\''+n+'\')">👤 '+n+'</button>';
+});
+var box=document.createElement("div");
+box.id="loginScreen";
+box.style.cssText="position:fixed;inset:0;background:#0A0F0D;z-index:200;overflow:auto;padding:20px 16px";
+box.innerHTML=
+'<div class="card" style="max-width:430px;margin:30px auto">'+
+'<span class="tag">MY LIFE SYSTEM</span>'+
+'<h1>Welcome <span>Bro</span></h1>'+
+'<p class="quote">Un name + password podu. Un data un name la thaniya save aagum.</p>'+
+'<input id="loginName" placeholder="👤 Un Name, example: Nithish">'+
+'<input id="loginPass" type="password" inputmode="numeric" placeholder="🔢 Password, example: 123456">'+
+'<button class="big" onclick="doLogin()">🔐 Login</button>'+
+'<button class="big gold" onclick="doCreate()">✨ Create Account</button>'+
+'<p class="small" id="loginMsg"></p>'+
+(names.length?'<h2>Save Aana Accounts</h2>'+list:'')+
+'</div>';
+document.body.appendChild(box);
+}
+function pickName(n){
+document.getElementById("loginName").value=n;
+document.getElementById("loginPass").focus();
+}
+function loginMsg(t){document.getElementById("loginMsg").innerHTML=t}
+function doCreate(){
+var n=document.getElementById("loginName").value.trim();
+var p=document.getElementById("loginPass").value.trim();
+if(!n||p.length<4){loginMsg("❌ Name + 4 number password podu bro");return}
+if(ACCOUNTS[n]){loginMsg("❌ Indha name already irukku bro. Login pannu.");return}
+var first=Object.keys(ACCOUNTS).length==0;
+ACCOUNTS[n]={pass:p,data:[STRIPPED]
+currentUser=n;
+localStorage.setItem("lifeCurrentUser",n);
+saveAccounts();
+S=Object.assign(fresh(),ACCOUNTS[n].data);
+document.getElementById("loginScreen").remove();
+addLogout();render();
+toast("✨ Welcome "+n+" bro!");
+}
+function doLogin(){
+var n=document.getElementById("loginName").value.trim();
+var p=document.getElementById("loginPass").value.trim();
+if(!ACCOUNTS[n]){loginMsg("❌ Indha name illa bro. Create Account pannu.");return}
+if(ACCOUNTS[n].pass!=p){loginMsg("❌ Password thappu bro.");return}
+currentUser=n;
+localStorage.setItem("lifeCurrentUser",n);
+S=Object.assign(fresh(),ACCOUNTS[n].data);
+document.getElementById("loginScreen").remove();
+addLogout();render();
+toast("🔥 Welcome back "+n+" bro!");
+}
+function doLogout(){
+save();
+currentUser="";
+localStorage.removeItem("lifeCurrentUser");
+location.reload();
+}
+function addLogout(){
+if(document.getElementById("logoutBtn"))return;
+var b=document.createElement("button");
+b.id="logoutBtn";b.className="big alt";
+b.innerHTML="👤 "+currentUser+" • Logout";
+b.onclick=doLogout;
+document.getElementById("home").appendChild(b);
+}
+if(currentUser&&ACCOUNTS[currentUser]){
+S=Object.assign(fresh(),ACCOUNTS[currentUser].data);
+addLogout();render();
+}else{
+currentUser="";
+showLogin();
+}
 </script>
-</body></html>
