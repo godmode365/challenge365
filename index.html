@@ -876,4 +876,85 @@ showPage("home",document.querySelector("nav button"));
 toast("🧠 Maths Score: "+mScore+" bro!");
 }
 closeGame=goHome;
+<style>
+*{
+touch-action:manipulation!important;
+-webkit-tap-highlight-color:transparent!important;
+}
+html{scroll-behavior:auto!important}
+body{animation-duration:.25s!important}
+.card{animation-duration:.38s!important;will-change:transform,opacity}
+.page.active{animation-duration:.28s!important}
+button{
+transition:transform .12s ease,filter .12s ease!important;
+will-change:transform;
+}
+button:active{transform:scale(.94)!important}
+.task{transition:all .18s ease!important}
+.bar i{transition:width .35s ease!important}
+.ring .fg{transition:stroke-dashoffset .4s ease!important}
+#splash{animation-delay:.75s!important;animation-duration:.3s!important}
+.load i{animation-duration:.65s!important}
+#particles{opacity:.28!important}
+.card{backdrop-filter:blur(10px)!important}
+nav{backdrop-filter:blur(12px)!important}
+</style>
+<script>
+/* FAST PAGE CHANGE */
+showPage=function(id,btn){
+document.querySelectorAll(".page").forEach(function(p){
+p.classList.remove("active");
+});
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(function(b){
+b.classList.remove("active");
+});
+if(btn)btn.classList.add("active");
+window.scrollTo(0,0);
+if(navigator.vibrate)navigator.vibrate(15);
+};
+
+/* FAST TOAST */
+toast=function(t){
+var box=document.getElementById("toast");
+box.textContent=t;
+box.classList.add("show");
+clearTimeout(window.toastTimer);
+window.toastTimer=setTimeout(function(){
+box.classList.remove("show");
+},1300);
+};
+
+/* FAST GAME ANSWER */
+answer=function(n){
+clearInterval(mInt);
+if(n===mAns){
+mScore+=10+mStreak*2;mStreak++;
+if(mStreak%5===0)mLevel++;
+document.getElementById("mMsg").textContent="✅ Correct bro 🔥";
+}else{
+mStreak=0;
+document.getElementById("mMsg").textContent="❌ Answer: "+mAns;
+}
+setTimeout(newQ,450);
+};
+
+/* SPLASH SEEKIRAM POGUM */
+setTimeout(function(){
+var s=document.getElementById("splash");
+if(s)s.style.display="none";
+},1100);
+
+/* BUTTON PRELOAD FEEL */
+document.addEventListener("pointerdown",function(e){
+var b=e.target.closest("button,.task");
+if(b)b.style.filter="brightness(1.18)";
+});
+document.addEventListener("pointerup",function(){
+document.querySelectorAll("button,.task").forEach(function(b){
+b.style.filter="";
+});
+});
 </script>
+</body>
+</html>
