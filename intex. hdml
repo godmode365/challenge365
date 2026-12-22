@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Life System 365</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#04140b;color:#fff;padding:20px}.wrap{max-width:480px;margin:auto}
+.logo{text-align:center;margin:25px 0}.logo h1{letter-spacing:3px}.logo span{color:#22c55e}
+.logo p{color:#9ca3af;letter-spacing:3px;font-size:12px;margin-top:8px}
+.card{background:#0a1f12;border:1px solid #14532d;border-radius:22px;padding:24px;margin-bottom:16px}
+input{width:100%;padding:15px;margin:8px 0;border-radius:12px;border:1px solid #14532d;background:#04140b;color:#fff;font-size:16px}
+button{width:100%;padding:16px;margin-top:10px;border:0;border-radius:14px;background:#22c55e;font-weight:bold;font-size:16px}
+.ghost{background:transparent;color:#22c55e;border:1px solid #22c55e}
+.msg{text-align:center;margin-top:14px;color:#facc15}
+.stats{display:flex;gap:12px}.stat{flex:1;text-align:center}.stat b{font-size:32px;color:#22c55e;display:block}
+.stat small{color:#9ca3af}.bar{height:14px;background:#14532d;border-radius:20px;overflow:hidden;margin-top:12px}
+.bar div{height:100%;background:#22c55e;width:0%}
+.task{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #14532d;font-size:17px}
+.task input{width:24px;height:24px;accent-color:#22c55e;margin:0}
+.done span{text-decoration:line-through;color:#6b7280}.hidden{display:none}
+</style></head><body><div class="wrap">
+<div class="logo"><div style="font-size:55px">⚡</div><h1>MY LIFE <span>SYSTEM</span></h1><p>365 DAYS • 1% BETTER DAILY</p></div>
+<div id="auth" class="card"><h2 id="title">Welcome Back</h2>
+<input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Password">
+<button id="mainBtn" onclick="authAction()">LOGIN</button>
+<button class="ghost" id="switchBtn" onclick="toggleMode()">New here? CREATE ACCOUNT</button>
+<div class="msg" id="msg"></div></div>
+<div id="dash" class="hidden">
+<div class="msg" id="userEmail" style="color:#22c55e"></div><br>
+<div class="stats">
+<div class="card stat"><b id="dayNum">1</b><small>DAY / 365</small></div>
+<div class="card stat"><b id="streak">0</b><small>🔥 STREAK</small></div>
+<div class="card stat"><b id="percent">0%</b><small>DONE</small></div></div>
+<div class="card"><h3>Today's Progress</h3><div class="bar"><div id="barFill"></div></div><p class="msg" id="motivation"></p></div>
+<div class="card"><h3>✅ Today's Tasks</h3><div id="taskList"></div>
+<input id="newTask" placeholder="Add your own task..."><button onclick="addTask()">+ ADD TASK</button></div>
+<button class="ghost" onclick="logout()">LOG OUT</button></div></div>
+<script>
+const db=window.supabase.createClient("https://mldrwxjkecyiikoakxjh.supabase.co","sb_publishable_gOeGlyHe08s9i0STnhpvgg_gjeNzL8l");
+let mode="login",user=null;const today=new Date().toDateString();
+function toggleMode(){mode=mode=="login"?"signup":"login";
+title.innerText=mode=="login"?"Welcome Back":"Create Account";
+mainBtn.innerText=mode=="login"?"LOGIN":"CREATE ACCOUNT";
+switchBtn.innerText=mode=="login"?"New here? CREATE ACCOUNT":"Already have account? LOGIN";}
+async function authAction(){msg.innerText="Wait bro...";
+let r=mode=="login"?await db.auth.signInWithPassword({email:email.value.trim(),password:password.value})
+:await db.auth.signUp({email:email.value.trim(),password:password.value});
+if(r.error){msg.innerText=r.error.message;return;}
+if(mode=="signup"&&!r.data.session){msg.innerText="Account create aayiduchu! Email check pannunga bro.";return;}
+checkUser();}
+async function logout(){await db.auth.signOut();location.reload();}
+function loadTasks(){let k="tasks_"+user.id+"_"+today,t=JSON.parse(localStorage.getItem(k)||"null");
+if(!t){t=[{text:"🏋️ Workout",done:false},{text:"📚 Study 1 hour",done:false},{text:"💧 Drink 3L water",done:false},{text:"📵 No phone first 1 hour",done:false},{text:"😴 Sleep before 11 PM",done:false}];
+localStorage.setItem(k,JSON.stringify(t));}return t;}
+function saveTasks(t){localStorage.setItem("tasks_"+user.id+"_"+today,JSON.stringify(t));render(t);}
+function render(t){taskList.innerHTML="";
+t.forEach((x,i)=>{let d=document.createElement("div");d.className="task"+(x.done?" done":"");
+d.innerHTML=`<input type="checkbox" ${x.done?"checked":""} onchange="toggleTask(${i})"><span>${x.text}</span>`;taskList.appendChild(d);});
+let p=t.length?Math.round(t.filter(x=>x.done).length/t.length*100):0;
+percent.innerText=p+"%";barFill.style.width=p+"%";
+motivation.innerText=p==100?"🔥 Full day complete bro!":p>=50?"💪 Half mudinjiduchu!":p>0?"⚡ Stop pannadha!":"Start with 1 task bro 👊";
+if(p==100)saveStreak();}
+function toggleTask(i){let t=loadTasks();t[i].done=!t[i].done;saveTasks(t);}
+function addTask(){if(!newTask.value.trim())return;let t=loadTasks();t.push({text:newTask.value.trim(),done:false});newTask.value="";saveTasks(t);}
+function setup(){let s=localStorage.getItem("start_"+user.id);
+if(!s){s=today;localStorage.setItem("start_"+user.id,s);}
+dayNum.innerText=Math.min(Math.floor((new Date(today)-new Date(s))/86400000)+1,365);
+streak.innerText=localStorage.getItem("streak_"+user.id)||0;}
+function saveStreak(){if(localStorage.getItem("streakDay_"+user.id)==today)return;
+let y=new Date(Date.now()-86400000).toDateString();
+let s=localStorage.getItem("streakDay_"+user.id)==y?Number(localStorage.getItem("streak_"+user.id)||0)+1:1;
+localStorage.setItem("streak_"+user.id,s);localStorage.setItem("streakDay_"+user.id,today);streak.innerText=s;}
+async function checkUser(){let{data}=await db.auth.getUser();user=data.user;
+if(user){auth.classList.add("hidden");dash.classList.remove("hidden");userEmail.innerText=user.email;setup();render(loadTasks());}}
+checkUser();
+</script></body></html>
