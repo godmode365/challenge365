@@ -136,3 +136,295 @@ nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:900;f
 <a href="#progress">📈<br>Progress</a>
 <a href="#" onclick="openGame();return false">🎮<br>Game</a>
 </nav>
+<script>
+var $=function(id){return document.getElementById(id)};
+function dateKey(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+var today=dateKey(new Date());
+
+var TASKS=[
+["wake","🌅 Same time wake up","Alarm adicha udane ezhundhuru",10],
+["phone","📵 No phone first 1 hour","Phone paakaama day start pannu",10],
+["work","💪 Workout / Walk","30-45 mins body move pannu",20],
+["food","🍗 Clean food + Protein","Egg / milk / dal / chicken",10],
+["water","💧 Water 8 Glass","8 cup tap pannu",10],
+["study1","📚 Study Block 1","50 mins, phone vera room-la",20],
+["study2","🧠 Study Block 2","50 mins revision",20],
+["read","📖 Read / Skill","5 pages illa 10 mins skill",10],
+["journal","📓 Journal","Innki enna kathukiten?",10],
+["sleep","🌙 Sleep Early","10:15 PM thoongu",10]
+];
+
+var QUOTES=[
+["🦁","Lion","A lion does not concern itself with the opinion of sheep.","Singam, aadu enna nenaikudhu nu kavala padadhu bro."],
+["🦅","Eagle","When the storm comes, eagles fly above it.","Puyal vandha kazhugu adhu mela parakkum bro."],
+["🐺","Wolf","Throw me to the wolves and I will return leading the pack.","Enna onaigal kitta podu. Naan leader-a thirumbi varen."],
+["🥋","Bruce Lee","Absorb what is useful. Discard what is useless.","Use aaguradha edu bro. Use aagaadhada vittudu."],
+["🥊","【entity-Mike Tyson¦canonical_name=Mike Tyson】","Discipline is doing what you hate to do, but doing it like you love it.","Pidikaadha velaia pidicha maadhiri seiradhu dhaan discipline."],
+["🔥","【entity-David Goggins¦canonical_name=David Goggins】","Do not stop when you are tired. Stop when you are done.","Tired aana nikaadha bro. Mudinja dhaan nillu."],
+["🏀","Michael Jordan","If you quit once, it becomes a habit.","Oru time vittuta, adhu pazhakkam aayidum bro."],
+["⚽","【entity-Cristiano Ronaldo¦canonical_name=Cristiano Ronaldo】","Your love makes me strong. Your hate makes me unstoppable.","Un anbu enakku strength. Un veruppu enakku power."],
+["🐢","Turtle","Slow and steady wins the race.","Slow-a steady-a pona dhaan jeikka mudiyum bro."],
+["🦈","Shark","A shark never stops swimming.","Sura meen nikkadhu bro. Nee-yum nikaadha."]
+];
+
+function fresh(){return{start:today,theme:"#22C55E",days:{},usedQuotes:[]}}
+var accounts={};
+try{accounts=JSON.parse(localStorage.getItem("lifeAccountsFinal"))||{}}catch(e){}
+var currentUser=sessionStorage.getItem("lifeUserFinal")||"";
+var S=fresh();
+
+function saveAccounts(){
+if(currentUser&&accounts[currentUser]){
+accounts[currentUser].data=JSON.parse(JSON.stringify(S));
+}
+try{localStorage.setItem("lifeAccountsFinal",JSON.stringify(accounts))}catch(e){}
+try{
+var req=indexedDB.open("lifeSystemFinalDB",1);
+req.onupgradeneeded=function(){req.result.createObjectStore("data")};
+req.onsuccess=function(){
+req.result.transaction("data","readwrite")
+.objectStore("data").put(JSON.stringify(accounts),"accounts");
+};
+}catch(e){}
+}
+function save(){saveAccounts()}
+function day(){
+if(!S.days[today])S.days[today]={t:{},w:0,monster:false,waterHero:false};
+return S.days[today];
+}
+function toast(t){
+$("toast").innerHTML=t;$("toast").className="toast show";
+setTimeout(function(){$("toast").className="toast"},2200);
+}
+function speak(t){
+try{
+speechSynthesis.cancel();
+var u=new SpeechSynthesisUtterance(t);
+u.lang="en-US";u.rate=.9;u.pitch=.85;
+speechSynthesis.speak(u);
+}catch(e){}
+}
+
+$("loginPass").addEventListener("input",function(){
+this.value=this.value.replace(/\D/g,"").slice(0,6);
+});
+function showAccounts(){
+var h="";
+Object.keys(accounts).forEach(function(n){
+h+='<button class="big alt" onclick="pickName(\''+n+'\')">👤 '+n+'</button>';
+});
+$("accountList").innerHTML=h;
+}
+function pickName(n){$("loginName").value=n;$("loginPass").focus()}
+function enter(){
+S=Object.assign(fresh(),accounts[currentUser].data);
+$("loginPage").style.display="none";
+$("hello").innerHTML="👤 "+currentUser+" bro, inniku 1% better aagalaam 🔥";
+render();toast("🔥 Welcome "+currentUser+" bro!");
+}
+function createAccount(){
+var n=$("loginName").value.trim(),p=$("loginPass").value.trim();
+if(!n||!/^\d{6}$/.test(p)){
+$("loginMsg").innerHTML="❌ Name + 6 digit password podu bro";return;
+}
+if(accounts[n]){
+$("loginMsg").innerHTML="❌ Indha name already irukku. Login pannu.";return;
+}
+accounts[n]={pass:p,data:[STRIPPED]
+currentUser=n;sessionStorage.setItem("lifeUserFinal",n);
+saveAccounts();enter();
+}
+function login(){
+var n=$("loginName").value.trim(),p=$("loginPass").value.trim();
+if(!accounts[n]){
+$("loginMsg").innerHTML="❌ Indha name illa bro. Create Account pannu.";return;
+}
+if(accounts[n].pass!=p){
+$("loginMsg").innerHTML="❌ Password thappu bro.";return;
+}
+currentUser=n;sessionStorage.setItem("lifeUserFinal",n);
+enter();
+}
+function logout(){
+save();sessionStorage.removeItem("lifeUserFinal");location.reload();
+}
+
+function score(d){
+if(!d)return 0;
+var n=0;
+TASKS.forEach(function(t){if(d.t[t[0]])n++});
+return Math.round(n/TASKS.length*100);
+}
+function xpTotal(){
+var x=0;
+Object.values(S.days).forEach(function(d){
+TASKS.forEach(function(t){if(d.t[t[0]])x+=t[3]});
+if(score(d)==100)x+=50;
+});
+return x;
+}
+function dayNumber(){
+return Math.min(365,Math.max(1,
+Math.floor((new Date(today)-new Date(S.start))/86400000)+1));
+}
+function streak(){
+var s=0,d=new Date();
+if(score(S.days[dateKey(d)])<60)d.setDate(d.getDate()-1);
+while(s<365&&score(S.days[dateKey(d)])>=60){
+s++;d.setDate(d.getDate()-1);
+}
+return s;
+}
+
+function render(){
+document.documentElement.style.setProperty("--a",S.theme);
+var d=day(),sc=score(d),xp=xpTotal(),dn=dayNumber();
+if(sc<100)d.monster=false;
+if(d.w<8)d.waterHero=false;
+$("dayTag").innerHTML="DAY "+dn+" / 365";
+$("leftText").innerHTML="🔥 Innum "+(365-dn)+" Days Left Bro!";
+$("leftDays").innerHTML=365-dn;
+$("score").innerHTML=sc+"%";
+$("ring").style.setProperty("--p",sc);
+$("scoreMsg").innerHTML=sc==100?"PERFECT DAY BRO! 🏆":
+sc>=70?"Almost perfect ⚡":sc>=40?"Good bro, continue 🔥":"Start pannu bro 💪";
+$("streak").innerHTML=streak();
+$("xp").innerHTML=xp;
+$("level").innerHTML=Math.floor(xp/200)+1;
+
+var h="";
+TASKS.forEach(function(t){
+h+='<div class="task '+(d.t[t[0]]?"done":"")+'">';
+h+='<button class="tick" onclick="tick(\''+t[0]+'\')">✓</button>';
+h+='<div style="flex:1"><div class="title">'+t[1]+'</div>';
+h+='<div class="desc">'+t[2]+'</div>';
+if(t[0]=="water"){
+h+='<div class="water">';
+for(var n=1;n<=8;n++){
+h+='<button class="cup '+(d.w>=n?"fill":"")+'" onclick="setWater('+n+')">💧</button>';
+}
+h+='</div>';
+}
+h+='</div><div class="xp">+'+t[3]+' XP</div></div>';
+});
+$("list").innerHTML=h;
+
+var cal="";
+for(var i=0;i<365;i++){
+var dt=new Date(S.start);dt.setDate(dt.getDate()+i);
+var k=dateKey(dt);
+cal+='<div class="sq '+(score(S.days[k])==100?"done":"")+
+(i+1==dn?" today":"")+'"></div>';
+}
+$("heat").innerHTML=cal;
+save();
+}
+
+function tick(id){
+var d=day();d.t[id]=!d.t[id];
+if(id=="water")d.w=d.t[id]?8:0;
+render();
+if(d.t[id]){
+toast("✅ Super Bro!");
+if(navigator.vibrate)navigator.vibrate(45);
+checkScenes();
+}
+}
+function setWater(n){
+var d=day();
+d.w=d.w==n?n-1:n;
+d.t.water=d.w>=8;
+render();
+if(d.t.water)checkScenes();
+}
+function checkScenes(){
+var d=day();
+if(score(d)==100&&!d.monster){
+d.monster=true;save();
+setTimeout(villainScene,500);
+}else if(d.w>=8&&d.t.water&&!d.waterHero){
+d.waterHero=true;save();
+setTimeout(waterScene,450);
+}
+}
+function closeScene(){
+$("scene").style.display="none";
+try{speechSynthesis.cancel()}catch(e){}
+}
+function villainScene(){
+$("scene").style.display="flex";
+$("sceneBox").innerHTML=
+'<div class="actor">👹</div>'+
+'<div class="bubble">Innku nee jeichita...</div>';
+speak("You won today.");
+setTimeout(function(){
+$("sceneBox").innerHTML=
+'<div><span class="actor">🦸</span> ⚔️ '+
+'<span class="actor shake">👹</span></div>'+
+'<div class="bubble">Today you may have won. Tomorrow, let us see if you can win again.</div>';
+speak("Today you may have won. Tomorrow, let us see if you can win again.");
+if(navigator.vibrate)navigator.vibrate([100,60,160]);
+},1900);
+setTimeout(showQuote,5400);
+}
+function waterScene(){
+$("scene").style.display="flex";
+$("sceneBox").innerHTML=
+'<div class="actor">🦸</div>'+
+'<div class="bubble">Super bro! Today you are fully hydrated.</div>'+
+'<button class="big gold" onclick="closeScene()">➡️ Go To Normal Page</button>';
+speak("Super bro. Today you are fully hydrated.");
+}
+function showQuote(){
+if(S.usedQuotes.length>=QUOTES.length)S.usedQuotes=[];
+var left=[];
+QUOTES.forEach(function(q,i){
+if(S.usedQuotes.indexOf(i)==-1)left.push(i);
+});
+var pick=left[Math.floor(Math.random()*left.length)];
+S.usedQuotes.push(pick);save();
+var q=QUOTES[pick];
+$("sceneBox").innerHTML=
+'<div class="actor">'+q[0]+'</div><h1>'+q[1]+'</h1>'+
+'<div class="bubble">"'+q[2]+'"</div>'+
+'<div class="bubble" id="meaning" style="opacity:0;background:#12351f;color:#fff;border:2px solid var(--a)">'+
+'🇮🇳 Meaning:<br>'+q[3]+'</div>'+
+'<button class="big gold" onclick="closeScene()">➡️ Go To Normal Page</button>';
+setTimeout(function(){speak(q[2])},500);
+setTimeout(function(){
+var m=$("meaning");if(m)m.style.opacity="1";
+},3000);
+}
+
+function setTheme(color){
+S.theme=color;render();toast("🎨 Theme maariduchu bro!");
+}
+
+var seconds=3000,timerInt=null;
+function drawTimer(){
+$("timerNum").innerHTML=
+String(Math.floor(seconds/60)).padStart(2,"0")+":"+
+String(seconds%60).padStart(2,"0");
+}
+function setTimer(min){clearInterval(timerInt);seconds=min*60;drawTimer()}
+function startTimer(){
+clearInterval(timerInt);
+timerInt=setInterval(function(){
+if(seconds>0){seconds--;drawTimer()}
+else{
+clearInterval(timerInt);
+toast("⏰ Focus mudinjiduchu bro!");
+speak("Focus complete bro.");
+}
+},1000);
+}
+function pauseTimer(){clearInterval(timerInt)}
+function resetTimer(){clearInterval(timerInt);seconds=3000;drawTimer()}
+
+showAccounts();drawTimer();
+if(currentUser&&accounts[currentUser])enter();
+else{$("loginPage").style.display="flex";render()}
+setTimeout(function(){
+var s=$("splash");if(s)s.style.display="none";
+},2100);
+  </script>
