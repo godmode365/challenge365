@@ -573,3 +573,164 @@ document.body.appendChild(box);
 setTimeout(function(){box.remove()},8000);
 },600);
 </script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function K(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+var today=K(new Date());
+var T=[
+["wake","🌅 Wake Up","Alarm adicha ezhundhuru",10],
+["phone","📵 No Phone 1 Hour","Phone paakaama start pannu",10],
+["work","💪 Workout","30-45 mins move pannu",20],
+["food","🍗 Clean Food","Protein sapdu",10],
+["water","💧 Water 8 Glass","8 cup tap pannu",10],
+["study1","📚 Study Block 1","50 mins study",20],
+["study2","🧠 Study Block 2","50 mins revision",20],
+["read","📖 Read / Skill","5 pages illa 10 mins",10],
+["journal","📓 Journal","Innki enna kathukiten?",10],
+["sleep","🌙 Sleep Early","10:15 PM thoongu",10]];
+var Q=[
+["🦁","Lion","A lion does not concern itself with the opinion of sheep.","Singam, aadu enna nenaikudhu nu kavala padadhu bro."],
+["🔥"," 【entity-David Goggins¦canonical_name=David Goggins】","Do not stop when you are tired. Stop when you are done.","Tired aana nikaadha bro. Mudinja dhaan nillu."],
+["🥋","Bruce Lee","Absorb what is useful. Discard what is useless.","Use aaguradha edu bro. Use aagaadhada vittudu."]];
+function fresh(){return{start:today,theme:"#22C55E",days:{},used:[]}}
+var acc={};try{acc=JSON.parse(localStorage.getItem("leaderAcc"))||{}}catch(e){}
+var user=sessionStorage.getItem("leaderUser")||"",S=fresh();
+function save(){
+if(user&&acc[user])acc[user].data=JSON.parse(JSON.stringify(S));
+try{localStorage.setItem("leaderAcc",JSON.stringify(acc))}catch(e){}
+}
+function day(){
+if(!S.days[today])S.days[today]={t:{},w:0,m:false,h:false};
+return S.days[today];
+}
+function toast(t){var b=$("toast");b.innerHTML=t;b.className="toast show";setTimeout(function(){b.className="toast"},2200)}
+function speak(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function score(d){if(!d)return 0;var n=0;T.forEach(function(t){if(d.t[t[0]])n++});return Math.round(n/T.length*100)}
+function xp(){var x=0;Object.values(S.days).forEach(function(d){T.forEach(function(t){if(d.t[t[0]])x+=t[3]});if(score(d)==100)x+=50});return x}
+function dn(){return Math.min(365,Math.max(1,Math.floor((new Date(today)-new Date(S.start))/86400000)+1))}
+function streak(){var s=0,d=new Date();if(score(S.days[K(d)])<60)d.setDate(d.getDate()-1);while(s<365&&score(S.days[K(d)])>=60){s++;d.setDate(d.getDate()-1)}return s}
+function render(){
+document.documentElement.style.setProperty("--a",S.theme);
+var d=day(),sc=score(d),x=xp(),n=dn();
+if(sc<100)d.m=false;if(d.w<8)d.h=false;
+$("dayTag").innerHTML="DAY "+n+" / 365";
+$("leftText").innerHTML="🔥 Innum "+(365-n)+" Days Left Bro!";
+$("leftDays").innerHTML=365-n;
+$("score").innerHTML=sc+"%";$("ring").style.setProperty("--p",sc);
+$("scoreMsg").innerHTML=sc==100?"PERFECT DAY BRO! 🏆":sc>=70?"Almost perfect ⚡":"Start pannu bro 💪";
+$("streak").innerHTML=streak();$("xp").innerHTML=x;$("level").innerHTML=Math.floor(x/200)+1;
+var h="";
+T.forEach(function(t){
+h+='<div class="task '+(d.t[t[0]]?"done":"")+'"><button class="tick" onclick="tick(\''+t[0]+'\')">✓</button>';
+h+='<div style="flex:1"><div class="title">'+t[1]+'</div><div class="desc">'+t[2]+'</div>';
+if(t[0]=="water"){h+='<div class="water">';for(var i=1;i<=8;i++)h+='<button class="cup '+(d.w>=i?"fill":"")+'" onclick="setWater('+i+')">💧</button>';h+='</div>'}
+h+='</div><div class="xp">+'+t[3]+' XP</div></div>';
+});
+$("list").innerHTML=h;
+var c="";
+for(var i=0;i<365;i++){var dt=new Date(S.start);dt.setDate(dt.getDate()+i);c+='<div class="sq '+(score(S.days[K(dt)])==100?"done":"")+(i+1==n?" today":"")+'"></div>'}
+$("heat").innerHTML=c;save();
+}
+function accounts(){
+var h="";Object.keys(acc).forEach(function(n){h+='<button class="big alt" onclick="pickName(\''+n+'\')">👤 '+n+'</button>'});
+$("accountList").innerHTML=h;
+}
+function enter(){
+S=Object.assign(fresh(),acc[user].data);
+$("loginPage").style.display="none";
+$("hello").innerHTML="👤 "+user+" bro, inniku 1% better aagalaam 🔥";
+render();toast("🔥 Welcome "+user+" bro!");
+}
+window.pickName=function(n){$("loginName").value=n;$("loginPass").focus()};
+window.createAccount=function(){
+var n=$("loginName").value.trim(),p=$("loginPass").value.trim();
+if(!n||!/^\d{6}$/.test(p)){$("loginMsg").innerHTML="❌ Name + 6 digit password podu bro";return}
+if(acc[n]){$("loginMsg").innerHTML="❌ Indha name already irukku. Login pannu.";return}
+acc[n]={pass:p,data:[STRIPPED]("leaderUser",n);save();enter();
+};
+window.login=function(){
+var n=$("loginName").value.trim(),p=$("loginPass").value.trim();
+if(!acc[n]){$("loginMsg").innerHTML="❌ Indha name illa bro. Create Account pannu.";return}
+if(acc[n].pass!=p){$("loginMsg").innerHTML="❌ Password thappu bro.";return}
+user=n;sessionStorage.setItem("leaderUser",n);enter();
+};
+window.logout=function(){save();sessionStorage.removeItem("leaderUser");location.reload()};
+window.tick=function(id){
+var d=day();d.t[id]=!d.t[id];if(id=="water")d.w=d.t[id]?8:0;
+render();if(d.t[id]){toast("✅ Super Bro!");check()}
+};
+window.setWater=function(n){
+var d=day();d.w=d.w==n?n-1:n;d.t.water=d.w>=8;render();if(d.t.water)check();
+};
+function check(){
+var d=day();
+if(score(d)==100&&!d.m){d.m=true;save();setTimeout(villain,500)}
+else if(d.w>=8&&d.t.water&&!d.h){d.h=true;save();setTimeout(waterHero,450)}
+}
+window.closeScene=function(){$("scene").style.display="none";try{speechSynthesis.cancel()}catch(e){}};
+function villain(){
+$("scene").style.display="flex";
+$("sceneBox").innerHTML='<div class="actor">👹</div><div class="bubble">Innku nee jeichita...</div>';
+speak("You won today.");
+setTimeout(function(){
+$("sceneBox").innerHTML='<div><span class="actor">🦸</span> ⚔️ <span class="actor shake">👹</span></div><div class="bubble">Today you may have won. Tomorrow, let us see if you can win again.</div>';
+speak("Today you may have won. Tomorrow, let us see if you can win again.");
+},1900);
+setTimeout(quote,5400);
+}
+function waterHero(){
+$("scene").style.display="flex";
+$("sceneBox").innerHTML='<div class="actor">🦸</div><div class="bubble">Super bro! Today you are fully hydrated.</div><button class="big gold" onclick="closeScene()">➡️ Go To Normal Page</button>';
+speak("Super bro. Today you are fully hydrated.");
+}
+function quote(){
+if(S.used.length>=Q.length)S.used=[];
+var left=[];Q.forEach(function(q,i){if(S.used.indexOf(i)==-1)left.push(i)});
+var pick=left[Math.floor(Math.random()*left.length)];S.used.push(pick);save();
+var q=Q[pick];
+$("sceneBox").innerHTML='<div class="actor">'+q[0]+'</div><h1>'+q[1]+'</h1><div class="bubble">"'+q[2]+'"</div><div class="bubble" id="meaning" style="opacity:0;background:#12351f;color:#fff">🇮🇳 Meaning:<br>'+q[3]+'</div><button class="big gold" onclick="closeScene()">➡️ Go To Normal Page</button>';
+setTimeout(function(){speak(q[2])},500);
+setTimeout(function(){var m=$("meaning");if(m)m.style.opacity="1"},3000);
+}
+window.setTheme=function(c){S.theme=c;render();toast("🎨 Theme maariduchu bro!")};
+var sec=3000,tInt=null;
+function drawT(){$("timerNum").innerHTML=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
+window.setTimer=function(m){clearInterval(tInt);sec=m*60;drawT()};
+window.startTimer=function(){clearInterval(tInt);tInt=setInterval(function(){if(sec>0){sec--;drawT()}else{clearInterval(tInt);toast("⏰ Focus mudinjiduchu bro!")}},1000)};
+window.pauseTimer=function(){clearInterval(tInt)};
+window.resetTimer=function(){clearInterval(tInt);sec=3000;drawT()};
+var gs=0,gst=0,gl=1,ga=0,gt=15,gInt=null;
+function R(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+window.openGame=function(){$("gamePage").style.display="flex";gs=0;gst=0;gl=1;newMath()};
+window.closeGame=function(){clearInterval(gInt);$("gamePage").style.display="none";toast("🧠 Maths Score: "+gs+" bro!")};
+function newMath(){
+clearInterval(gInt);gt=15;var type=R(1,4),a,b,q;
+if(type==1){a=R(50,500*gl);b=R(5,99);ga=a+b;q=a+" + "+b}
+else if(type==2){a=R(100,900*gl);b=R(5,99);ga=a-b;q=a+" - "+b}
+else if(type==3){a=R(5,99);b=R(100,500*gl);ga=a-b;q=a+" - "+b}
+else{a=R(6,12+gl*3);b=R(6,15);ga=a*b;q=a+" × "+b}
+var o=[ga];while(o.length<4){var w=ga+R(-30,30);if(w!=ga&&o.indexOf(w)==-1)o.push(w)}
+o.sort(function(){return Math.random()-.5});
+var h='<p class="msg">🏆 '+gs+' 🔥 '+gst+' ⭐ Level '+gl+'</p><p class="msg" id="gmTime">⏱️ 15</p><h1>'+q+' = ?</h1><div class="grid">';
+o.forEach(function(x){h+='<button onclick="answerMath('+x+')">'+x+'</button>'});
+h+='</div><p class="msg" id="gmMsg"></p>';$("mathBox").innerHTML=h;
+gInt=setInterval(function(){gt--;var t=$("gmTime");if(t)t.innerHTML="⏱️ "+gt;if(gt<=0){clearInterval(gInt);gst=0;$("gmMsg").innerHTML="⏰ Answer: "+ga;setTimeout(newMath,900)}},1000);
+}
+window.answerMath=function(n){
+clearInterval(gInt);
+if(n==ga){gs+=10+gst*2;gst++;if(gst%5==0)gl++;$("gmMsg").innerHTML="✅ Correct bro 🔥"}
+else{gst=0;$("gmMsg").innerHTML="❌ Answer: "+ga}
+setTimeout(newMath,550);
+};
+var pass=$("loginPass");
+if(pass){pass.maxLength=6;pass.addEventListener("input",function(){this.value=this.value.replace(/\D/g,"").slice(0,6)})}
+accounts();drawT();
+setTimeout(function(){
+var s=$("splash");if(s){s.style.display="none";s.style.pointerEvents="none"}
+if(user&&acc[user])enter();
+else{$("loginPage").style.display="flex";render()}
+toast("✅ Leader System Ready Bro");
+},400);
+})();
+</script>
