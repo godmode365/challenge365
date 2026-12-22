@@ -630,4 +630,52 @@ if(splash){
 splash.style.animationDuration=".5s";
 splash.style.animationDelay="1.4s";
 }
-</script>
+<script>
+var splashFast=document.getElementById("splash");
+if(splashFast){
+splashFast.style.animationDuration=".4s";
+splashFast.style.animationDelay=".9s";
+}
+var gameScore2=0;
+function moveTarget2(){
+var t=document.getElementById("gameTarget2");
+if(!t)return;
+t.style.left=(Math.random()*72+4)+"%";
+t.style.top=(Math.random()*52+26)+"%";
+}
+function tapTarget2(){
+gameScore2++;
+document.getElementById("gameScore2").innerHTML="🏆 Score: "+gameScore2;
+moveTarget2();
+if(navigator.vibrate)navigator.vibrate(40);
+}
+function openGame(){
+gameScore2=0;
+var box=document.createElement("div");
+box.id="insideGame";
+box.style.cssText="position:fixed;inset:0;background:#0A0F0D;z-index:300;overflow:hidden;text-align:center;padding:24px";
+box.innerHTML=
+'<h1>🎯 Target <span>Game</span></h1>'+
+'<p class="quote">Target-a tap pannu bro. Evlo score edukura paakalaam!</p>'+
+'<p class="msg" id="gameScore2">🏆 Score: 0</p>'+
+'<button id="gameTarget2" onclick="tapTarget2()" style="position:absolute;width:86px;height:86px;border-radius:50%;font-size:42px;padding:0;box-shadow:0 0 35px #22c55e88">🎯</button>'+
+'<button class="big alt" onclick="closeGame()" style="position:absolute;left:16px;right:16px;bottom:22px;width:auto">❌ Close Game</button>';
+document.body.appendChild(box);
+moveTarget2();
+}
+function closeGame(){
+var b=document.getElementById("insideGame");
+if(b)b.remove();
+toast("🏆 Game Score: "+gameScore2+" bro!");
+}
+function addGameButton(){
+if(document.getElementById("gameBtn"))return;
+var b=document.createElement("button");
+b.id="gameBtn";b.className="big gold";
+b.innerHTML="🎮 Bore Adikudha? Game Vilayaadu";
+b.onclick=openGame;
+document.getElementById("home").appendChild(b);
+}
+addGameButton();
+setInterval(addGameButton,1000);
+
