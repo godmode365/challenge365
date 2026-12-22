@@ -428,3 +428,120 @@ setTimeout(function(){
 var s=$("splash");if(s)s.style.display="none";
 },2100);
   </script>
+<script>
+/* MATHS GAME THANI PAGE */
+var gmScore=0,gmStreak=0,gmLevel=1,gmAns=0,gmTime=15,gmTimer=null;
+
+function gmRand(a,b){
+return Math.floor(Math.random()*(b-a+1))+a;
+}
+function openGame(){
+$("gamePage").style.display="flex";
+gmScore=0;gmStreak=0;gmLevel=1;
+newMath();
+}
+function closeGame(){
+clearInterval(gmTimer);
+$("gamePage").style.display="none";
+toast("🧠 Maths Score: "+gmScore+" bro!");
+}
+function newMath(){
+clearInterval(gmTimer);gmTime=15;
+var type=gmRand(1,4),a,b,q;
+
+if(type==1){
+a=gmRand(50,500*gmLevel);b=gmRand(5,99);
+gmAns=a+b;q=a+" + "+b;
+}
+else if(type==2){
+a=gmRand(100,900*gmLevel);b=gmRand(5,99);
+gmAns=a-b;q=a+" - "+b;
+}
+else if(type==3){
+a=gmRand(5,99);b=gmRand(100,500*gmLevel);
+gmAns=a-b;q=a+" - "+b;
+}
+else{
+a=gmRand(6,12+gmLevel*3);b=gmRand(6,15);
+gmAns=a*b;q=a+" × "+b;
+}
+
+var options=[gmAns];
+while(options.length<4){
+var wrong=gmAns+gmRand(-30,30);
+if(wrong!=gmAns&&options.indexOf(wrong)==-1){
+options.push(wrong);
+}
+}
+options.sort(function(){return Math.random()-.5});
+
+var h='<p class="msg">🏆 Score: '+gmScore+
+' &nbsp; 🔥 Streak: '+gmStreak+
+' &nbsp; ⭐ Level: '+gmLevel+'</p>';
+h+='<p class="msg" id="gmTime">⏱️ 15</p>';
+h+='<h1>'+q+' = ?</h1>';
+h+='<div class="grid">';
+options.forEach(function(o){
+h+='<button onclick="answerMath('+o+')">'+o+'</button>';
+});
+h+='</div><p class="msg" id="gmMsg"></p>';
+
+$("mathBox").innerHTML=h;
+
+gmTimer=setInterval(function(){
+gmTime--;
+var t=$("gmTime");
+if(t)t.innerHTML="⏱️ "+gmTime;
+if(gmTime<=0){
+clearInterval(gmTimer);
+gmStreak=0;
+$("gmMsg").innerHTML="⏰ Time mudinjiduchu! Answer: "+gmAns;
+setTimeout(newMath,900);
+}
+},1000);
+}
+function answerMath(n){
+clearInterval(gmTimer);
+if(n==gmAns){
+gmScore+=10+gmStreak*2;
+gmStreak++;
+if(gmStreak%5==0)gmLevel++;
+$("gmMsg").innerHTML="✅ Correct bro 🔥";
+if(navigator.vibrate)navigator.vibrate(45);
+}else{
+gmStreak=0;
+$("gmMsg").innerHTML="❌ Thappu bro! Answer: "+gmAns;
+if(navigator.vibrate)navigator.vibrate([90,50,90]);
+}
+setTimeout(newMath,550);
+}
+
+/* ERROR VANDHA WEBSITE NIKKAADHU */
+window.addEventListener("error",function(e){
+console.log("Error Fix:",e.message);
+return true;
+});
+
+/* SPEED - TAKKU TAKKU REACTION */
+document.addEventListener("pointerdown",function(e){
+var b=e.target.closest("button");
+if(b)b.style.filter="brightness(1.18)";
+});
+document.addEventListener("pointerup",function(){
+document.querySelectorAll("button").forEach(function(b){
+b.style.filter="";
+});
+});
+
+/* SYSTEM READY CHECK */
+setTimeout(function(){
+try{
+var s=$("splash");
+if(s)s.style.display="none";
+if(!currentUser)$("loginPage").style.display="flex";
+toast("✅ System Ready Bro");
+}catch(e){}
+},2200);
+</script>
+</body>
+</html>
