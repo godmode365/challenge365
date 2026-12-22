@@ -545,3 +545,31 @@ toast("✅ System Ready Bro");
 </script>
 </body>
 </html>
+<script>
+setTimeout(function(){
+/* BLOCK PANRA LAYER REMOVE */
+var splash=document.getElementById("splash");
+if(splash){
+splash.style.display="none";
+splash.style.pointerEvents="none";
+}
+
+/* ENDHA FUNCTION IRUKKU NU CHECK */
+var check=[];
+check.push(typeof login=="function"?"✅ Login":"❌ Login Illa");
+check.push(typeof createAccount=="function"?"✅ Create":"❌ Create Illa");
+check.push(typeof tick=="function"?"✅ Task":"❌ Task Illa");
+check.push(typeof openGame=="function"?"✅ Game":"❌ Game Illa");
+check.push(typeof render=="function"?"✅ Render":"❌ Render Illa");
+
+var box=document.createElement("div");
+box.innerHTML="<b>🔍 SYSTEM CHECK</b><br>"+check.join("<br>");
+box.style.cssText=
+"position:fixed;top:14px;left:14px;right:14px;z-index:2000;"+
+"background:#fff;color:#111;font-weight:900;line-height:1.7;"+
+"padding:16px;border-radius:18px;box-shadow:0 15px 40px #0009;"+
+"font-family:Inter,sans-serif;text-align:center";
+document.body.appendChild(box);
+setTimeout(function(){box.remove()},8000);
+},600);
+</script>
