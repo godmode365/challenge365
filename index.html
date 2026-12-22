@@ -749,4 +749,131 @@ toast("🧠 Maths Score: "+mathScore+" bro!");
 }
 var gb=document.getElementById("gameBtn");
 if(gb)gb.innerHTML="🧠 Maths Game Vilayaadu";
+<style>
+@keyframes auroraMove{
+0%{transform:translate(-8%,-8%) rotate(0) scale(1)}
+50%{transform:translate(7%,6%) rotate(7deg) scale(1.15)}
+100%{transform:translate(-5%,9%) rotate(-6deg) scale(1.05)}
+}
+@keyframes cardReal{
+0%{opacity:0;transform:translateY(42px) scale(.96);filter:blur(8px)}
+100%{opacity:1;transform:none;filter:none}
+}
+@keyframes glassMove{
+0%{transform:translateX(-140%) skewX(-18deg)}
+55%,100%{transform:translateX(270%) skewX(-18deg)}
+}
+@keyframes loginFloat{
+0%,100%{transform:translateY(0)}
+50%{transform:translateY(-7px)}
+}
+body:before{animation:auroraMove 14s ease-in-out infinite alternate!important}
+.card{animation:cardReal .85s cubic-bezier(.16,1,.3,1) both!important}
+.card:after{animation:glassMove 5.5s ease-in-out infinite!important}
+#login .panel{animation:cardReal .85s both,loginFloat 5s ease-in-out 1s infinite!important}
+button{transition:transform .35s cubic-bezier(.34,1.8,.4,1),filter .2s!important}
+button:active{transform:scale(.93) translateY(2px)!important;filter:brightness(1.2)}
+nav{grid-template-columns:repeat(5,1fr)!important}
+#gamePage .card{text-align:center}
+</style>
+
+<script>
+/* LOGIN */
+document.getElementById("name").placeholder="👤 Enter your name";
+var passBox=document.getElementById("pass");
+passBox.placeholder="🔢 Enter 6 digit password";
+passBox.maxLength=6;
+passBox.addEventListener("input",function(){
+this.value=this.value.replace(/\D/g,"").slice(0,6);
+});
+
+create=function(){
+var n=document.getElementById("name").value.trim();
+var p=passBox.value.trim();
+if(!n||!/^\d{6}$/.test(p)){
+document.getElementById("loginMsg").textContent="❌ Name + 6 digit password podu bro";return;
+}
+if(accounts[n]){
+document.getElementById("loginMsg").textContent="❌ Indha name already irukku. Login pannu.";return;
+}
+accounts[n]={pass:p,data:[STRIPPED]
+user=n;localStorage.setItem("lifeCurrentUserV2",n);
+saveAccounts();enter();toast("✨ Welcome "+n+" bro!");
+};
+
+login=function(){
+var n=document.getElementById("name").value.trim();
+var p=passBox.value.trim();
+if(!accounts[n]){
+document.getElementById("loginMsg").textContent="❌ Indha name illa bro. Create Account pannu.";return;
+}
+if(accounts[n].pass!=p){
+document.getElementById("loginMsg").textContent="❌ Password thappu bro.";return;
+}
+user=n;localStorage.setItem("lifeCurrentUserV2",n);
+enter();toast("🔥 Welcome back "+n+" bro!");
+};
+
+/* DATA BACKUP */
+(function(){
+function backup(){
+try{
+var r=indexedDB.open("myLifeSystemDB",1);
+r.onupgradeneeded=function(){r.result.createObjectStore("accounts")};
+r.onsuccess=function(){
+r.result.transaction("accounts","readwrite")
+.objectStore("accounts").put(JSON.stringify(accounts),"allAccounts");
+};
+}catch(e){}
+}
+var oldSave=saveAccounts;
+saveAccounts=function(){oldSave();backup()};
+try{
+var r=indexedDB.open("myLifeSystemDB",1);
+r.onupgradeneeded=function(){r.result.createObjectStore("accounts")};
+r.onsuccess=function(){
+var g=r.result.transaction("accounts","readonly")
+.objectStore("accounts").get("allAccounts");
+g.onsuccess=function(){
+if(!g.result)return;
+try{
+var saved=JSON.parse(g.result);
+Object.keys(saved).forEach(function(k){if(!accounts[k])accounts[k]=saved[k]});
+localStorage.setItem("lifeAccountsV2",JSON.stringify(accounts));
+showAccounts();
+}catch(e){}
+};
+};
+}catch(e){}
+})();
+
+/* GAME THANI PAGE */
+var gamePage=document.createElement("section");
+gamePage.id="gamePage";gamePage.className="page";
+gamePage.innerHTML=
+'<div class="card"><span class="tag">MATHS GAME</span>'+
+'<h1>🧠 Maths <span>Game</span></h1>'+
+'<p class="quote">Correct answer-a seekiram click pannu bro!</p>'+
+'<div id="mathPageBox"></div>'+
+'<button class="alt" onclick="goHome()">⬅️ Back To Home</button></div>';
+document.querySelector("main").appendChild(gamePage);
+
+var gameNav=document.createElement("button");
+gameNav.innerHTML="🎮<br>Game";
+gameNav.onclick=function(){openGamePage(this)};
+document.querySelector("nav").appendChild(gameNav);
+
+function openGamePage(btn){
+showPage("gamePage",btn);
+document.getElementById("mathPageBox").appendChild(document.getElementById("mathBox"));
+mScore=0;mStreak=0;mLevel=1;newQ();
+}
+openGame=function(){openGamePage(gameNav)};
+
+function goHome(){
+clearInterval(mInt);
+showPage("home",document.querySelector("nav button"));
+toast("🧠 Maths Score: "+mScore+" bro!");
+}
+closeGame=goHome;
 </script>
