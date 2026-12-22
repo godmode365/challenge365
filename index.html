@@ -458,4 +458,32 @@ QUOTES.push(
 ["🐢","Turtle","Nature does not hurry, yet everything is accomplished.","Iyarkai avasara padadhu. Aana ellame mudiyum."],
 ["🏆","Kobe Bryant","Heroes come and go, but legends are forever.","Hero varuvaanga povaanga. Legend eppavum iruppaanga."]
 );
-
+<script>
+function pickQuote(){
+var used=[];
+try{used=JSON.parse(localStorage.getItem("usedQuotes"))||[]}catch(e){}
+if(used.length>=QUOTES.length)used=[];
+var left=[];
+for(var i=0;i<QUOTES.length;i++){if(used.indexOf(i)==-1)left.push(i)}
+var pick=left[Math.floor(Math.random()*left.length)];
+used.push(pick);
+try{localStorage.setItem("usedQuotes",JSON.stringify(used))}catch(e){}
+return QUOTES[pick];
+}
+function showMotivation(){
+clearTimeout(sceneTimer);
+try{speechSynthesis.cancel()}catch(e){}
+var q=pickQuote();
+$("sceneBox").innerHTML=
+'<div style="font-size:100px;animation:monsterIn .7s both">'+q[0]+'</div>'+
+'<h1 style="color:var(--g)">'+q[1]+'</h1>'+
+'<div class="bubble">"'+q[2]+'"</div>'+
+'<div class="bubble" id="meaning" style="opacity:0;transition:.6s;background:#12351f;color:#fff;border:2px solid var(--a)">'+
+'🇮🇳 Meaning:<br>'+q[3]+'</div>'+
+'<button class="big gold" onclick="event.stopPropagation();closeScene()">➡️ Go To Normal Page</button>';
+$("scene").style.display="flex";
+setTimeout(function(){speak(q[2],0.9,0.92,"en-US")},600);
+setTimeout(function(){var m=$("meaning");if(m)m.style.opacity="1"},3200);
+}
+</script>
+</body></html>
