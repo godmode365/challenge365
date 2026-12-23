@@ -308,7 +308,7 @@ function setTheme(c){S.theme=c;render();toast("🎨 Theme maariduchu bro!")}
 var sec=3000,tInt=null,timerMode=50;
 function drawT(){$("timerNum").innerHTML=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
 function setTimer(m){clearInterval(tInt);timerMode=m;sec=m*60;drawT()}
-function startTimer(){clearInterval(tInt);tInt=setInterval(function(){if(sec>0){sec--;drawT();if(!S.focusDate||S.focusDate!==today){S.focusDate=today;S.focusSeconds=0}S.focusSeconds=(Number(S.focusSeconds)||0)+1;if(S.focusSeconds%60===0)save()}else{clearInterval(tInt);toast("⏰ Focus mudinjiduchu bro!")}},1000)}
+function startTimer(){clearInterval(tInt);tInt=setInterval(function(){if(sec>0){sec--;drawT();if(timerMode!==10){if(!S.focusDate||S.focusDate!==today){S.focusDate=today;S.focusSeconds=0}S.focusSeconds=(Number(S.focusSeconds)||0)+1;if(S.focusSeconds%60===0)save()}}else{clearInterval(tInt);toast("⏰ Focus mudinjiduchu bro!")}},1000)}
 function pauseTimer(){clearInterval(tInt)}
 function resetTimer(){clearInterval(tInt);sec=timerMode*60;drawT()}
 var gs=0,gst=0,gl=1,ga=0,gt=15,gInt=null;
@@ -346,7 +346,7 @@ window.addEventListener("beforeunload",function(){save()});
 
 <style>
 
-.home-poster-card{width:100%;margin:14px 0 8px;padding:0;background:#090d13;border:1px solid #263345;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px #0005}
+.home-poster-card{grid-column:1/-1;width:100%;margin:14px 0 8px;padding:0;background:#090d13;border:1px solid #263345;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px #0005}
 .home-poster-open{display:block;width:100%;padding:8px;border:0;background:transparent;cursor:zoom-in;line-height:0}
 .home-poster-open img{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain;border-radius:12px}
 .home-poster-viewer{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.97);padding:58px 10px 12px}
