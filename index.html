@@ -136,11 +136,37 @@ body.screenShake{animation:screenJolt .38s linear 2}
 <div id="scene"><div class="loginCard" id="sceneBox"></div></div>
 <div class="toast" id="toast"></div><div id="taskPopup"><img src="hero-blue.webp" alt="Blue masked hero"><div class="bubble" id="taskDialogue"></div></div>
 
-<nav>
-<a href="#home">🏠<br>Home</a><a href="#system">✅<br>System</a>
-<a href="#timerPage">⏱️<br>Timer</a><a href="#progress">📈<br>Progress</a>
-<a href="#" onclick="openGame();return false">🎮<br>Game</a>
+<nav id="mainNav">
+<a href="#" onclick="showPage('home');return false">🏠<br>Home</a>
+<a href="#" onclick="showPage('task');return false">✅<br>Task</a>
+<a href="#" onclick="showPage('timer');return false">⏱️<br>Timer</a>
+<a href="#" onclick="showPage('graph');return false">📊<br>Graph</a>
+<a href="#" onclick="showPage('music');return false">🎵<br>Music</a>
+<a href="#" onclick="showPage('game');return false">🎮<br>Game</a>
+<a href="#" onclick="showPage('progress');return false">📅<br>Progress</a>
 </nav>
+<div id="graphPage" class="card appPage" style="display:none">
+<h2>📊 Performance Graph</h2>
+<div class="row"><button onclick="drawGraph(1)">Graph 1</button><button class="alt" onclick="drawGraph(2)">Graph 2</button></div>
+<div class="graphWrap"><div class="watermark">YOU CAN DO IT</div><canvas id="statsGraph" height="280"></canvas></div>
+<p class="small" id="graphCaption">Last 7 days task completion</p>
+</div>
+<div id="musicPage" class="card appPage" style="display:none">
+<h2>🎵 Music Player</h2><p class="small">Music autoplay aagadhu. Neeye Play press pannu.</p>
+<div class="card mini"><b id="songTitle" style="color:var(--a)">Song 1</b><p id="songStatus" class="small">Ready to play</p></div>
+<audio id="musicAudio" preload="none"></audio>
+<div class="row"><button onclick="musicPrevious()">⏮ Previous</button><button onclick="musicPlay()">▶ Play</button><button onclick="musicPause()" class="alt">⏸ Pause</button><button onclick="musicNext()">⏭ Next</button></div>
+</div>
+<div id="introOverlay" class="videoOverlay" style="display:none">
+<video id="introVideo" playsinline preload="metadata"></video>
+<button class="videoSkip" onclick="finishIntro()">Skip Intro ✕</button>
+</div>
+<div id="bossOverlay" class="videoOverlay" style="display:none">
+<video id="bossVideo" playsinline preload="metadata"></video>
+<div id="bossLabel">BOSS CHALLENGE</div>
+<button class="videoSkip" onclick="finishBoss()">Skip / Close ✕</button>
+</div>
+
 
 <script>
 /* ===== LEADER BRAIN - ELLA FEATURES UM EXECUTE PANNUM ===== */
@@ -313,4 +339,148 @@ var loadTimer=setInterval(function(){loadValue=Math.min(100,loadValue+2);var p=$
 setTimeout(function(){var s=$("splash");if(s){s.style.display="none";s.style.pointerEvents="none"}if(user&&acc[user])enter();else{$("loginPage").style.display="flex";render()}toast("✅ System Ready Bro")},1650);
 window.addEventListener("beforeunload",function(){save()});
 </script>
-</body></html>
+
+<style>
+.appPage{display:none;max-width:760px;margin:0 auto 18px;min-height:50vh}
+#home,#system,#timerPage,#progress,#gamePage{max-width:760px;margin:0 auto 18px}
+#gamePage{position:relative;inset:auto;z-index:1;background:transparent;padding:0;min-height:50vh;overflow:visible;text-align:left;display:none}
+#gamePage .loginCard{width:100%;animation:none}
+#mainNav{gap:3px;overflow-x:auto;justify-content:space-between}
+#mainNav a{min-width:42px;font-size:10px;line-height:1.25;white-space:nowrap}
+#taskPopup{width:auto;min-width:160px;max-width:90vw;justify-content:center;padding:15px 24px;border-radius:18px}
+#taskPopup img{display:none!important}
+#taskPopup .bubble{font-size:25px;letter-spacing:1px;text-align:center;background:transparent;border:0;color:#fff;text-shadow:0 0 12px #38bdf8}
+.videoOverlay{position:fixed;inset:0;z-index:500;background:#000;display:flex;align-items:center;justify-content:center}
+.videoOverlay video{width:100%;height:100%;object-fit:contain;background:#000}
+.videoSkip{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:3;background:#ffffffdd;color:#000;padding:12px 17px;border-radius:99px}
+#bossLabel{position:absolute;top:18px;left:16px;color:#fff;font-weight:900;letter-spacing:2px;text-shadow:0 2px 10px #000;z-index:2}
+.graphWrap{position:relative;min-height:300px;background:#0b1110;border-radius:18px;padding:12px;overflow:hidden}
+.watermark{position:absolute;inset:0;display:grid;place-items:center;color:#ffffff08;font-size:clamp(25px,8vw,58px);font-weight:1000;letter-spacing:3px;pointer-events:none}
+#statsGraph{position:relative;z-index:1;width:100%;height:280px}
+.groupTitle{color:var(--a);font-size:13px;font-weight:900;letter-spacing:2px;padding:14px 4px 4px}
+@media(max-width:390px){#mainNav{left:5px;right:5px;padding:8px 3px}#mainNav a{font-size:9px;min-width:38px}}
+</style>
+<script>
+(function(){
+var oldRender=window.render, oldEnter=window.enter, oldOpenGame=window.openGame, oldCloseGame=window.closeGame;
+var pageIds={home:"home",task:"system",timer:"timerPage",graph:"graphPage",music:"musicPage",game:"gamePage",progress:"progress"};
+var pages={};
+Object.keys(pageIds).forEach(function(k){pages[k]=$(pageIds[k]);});
+var mainNav=$("mainNav");
+var themeTitle=null,themeRow=null;
+Array.prototype.slice.call($("progress").children).forEach(function(el){
+ if(el.tagName==="H2"&&/Theme/.test(el.textContent)){themeTitle=el;themeRow=el.nextElementSibling;}
+});
+if(themeTitle&&themeRow){var panel=document.createElement("div");panel.className="card";panel.appendChild(themeTitle);panel.appendChild(themeRow);$("home").appendChild(panel);}
+var homeButtons=$("home").querySelectorAll("button");
+Array.prototype.forEach.call(homeButtons,function(b){if(/Maths Game/.test(b.textContent))b.remove();});
+var game=$("gamePage");game.style.position="relative";game.style.inset="auto";game.style.zIndex="1";game.style.background="transparent";game.style.padding="0";game.style.overflow="visible";
+function showPage(name){
+ Object.keys(pages).forEach(function(k){pages[k].style.display=k===name?"block":"none";});
+ if(name==="game"){game.style.display="block";}
+ window.currentPage=name;
+ if(name==="graph")drawGraph(window.graphMode||1);
+ if(name==="music")refreshSong();
+ window.scrollTo(0,0);
+}
+window.showPage=showPage;
+window.render=function(){if(oldRender)oldRender();groupTasks();};
+function groupTasks(){
+ var list=$("list");if(!list)return;
+ var rows=Array.prototype.slice.call(list.querySelectorAll(":scope > .task"));
+ if(!rows.length)return;
+ var groups=[{name:"MORNING",ids:["wake","phone","water","meditate"]},{name:"DAY",ids:["work","food","study1","study2","read"]},{name:"NIGHT",ids:["journal","cleanroom","sleep"]}];
+ var map={};rows.forEach(function(row,i){var btn=row.querySelector("button.tick");var onclick=btn&&btn.getAttribute("onclick")||"";var m=onclick.match(/tick\\('([^']+)'\\)/);if(m)map[m[1]]=row;});
+ list.innerHTML="";
+ groups.forEach(function(g){var section=document.createElement("section");var heading=document.createElement("div");heading.className="groupTitle";heading.textContent=g.name;section.appendChild(heading);g.ids.forEach(function(id){if(map[id])section.appendChild(map[id]);});if(section.querySelector(".task"))list.appendChild(section);});
+ rows.forEach(function(row){if(!row.parentNode)list.appendChild(row);});
+}
+window.enter=function(){if(oldEnter)oldEnter();showPage("home");maybeIntro();};
+window.openGame=function(){showPage("game");gs=0;gst=0;gl=1;newMath();};
+window.closeGame=function(){clearInterval(gInt);showPage("home");toast("Maths Score: "+gs+" bro!");};
+var mediaList=[
+ {title:"Song 1",file:"AUD-20261223-WA0001.mp3"},
+ {title:"Song 2",file:"AUD-20261223-WA0002.mp3"}
+];
+var songIndex=0,audio=$("musicAudio");
+function refreshSong(){if(!audio)return;$("songTitle").textContent=mediaList[songIndex].title;$("songStatus").textContent=audio.src&&audio.src.indexOf(mediaList[songIndex].file)!==-1?"Selected":"Ready to play";}
+function loadSong(){audio.pause();audio.src=mediaList[songIndex].file;audio.load();refreshSong();}
+window.musicPlay=function(){if(!audio.src||audio.src.indexOf(mediaList[songIndex].file)===-1)loadSong();audio.play().then(function(){$("songStatus").textContent="Playing: "+mediaList[songIndex].title;}).catch(function(){$("songStatus").textContent="Play failed. Check the MP3 file.";});};
+window.musicPause=function(){audio.pause();$("songStatus").textContent="Paused: "+mediaList[songIndex].title;};
+window.musicNext=function(){songIndex=(songIndex+1)%mediaList.length;loadSong();window.musicPlay();};
+window.musicPrevious=function(){songIndex=(songIndex+mediaList.length-1)%mediaList.length;loadSong();window.musicPlay();};
+audio.addEventListener("ended",function(){songIndex=(songIndex+1)%mediaList.length;loadSong();window.musicPlay();});
+function graphData(mode){
+ var keys=Object.keys(S.days||{}).sort();
+ if(mode===1){var out=[];for(var i=6;i>=0;i--){var dt=new Date();dt.setDate(dt.getDate()-i);var key=K(dt);out.push({label:key.slice(5),value:score(S.days[key]||null)});}return out;}
+ return keys.slice(-7).map(function(k){var total=0;Object.keys(S.days).forEach(function(dayKey){if(dayKey<=k){var d=S.days[dayKey];T.forEach(function(t){if(d.t&&d.t[t[0]])total+=t[3];});}});return{label:k.slice(5),value:total};});
+}
+window.drawGraph=function(mode){
+ window.graphMode=mode;var c=$("statsGraph");if(!c)return;
+ var rect=c.getBoundingClientRect(),w=Math.max(280,rect.width||320),h=280,dpr=window.devicePixelRatio||1;
+ c.width=w*dpr;c.height=h*dpr;var ctx=c.getContext("2d");ctx.scale(dpr,dpr);
+ ctx.clearRect(0,0,w,h);ctx.strokeStyle="#ffffff20";ctx.fillStyle="#dbeafe";ctx.font="11px Arial";
+ var data=graphData(mode),max=mode===1?100:Math.max(100,...data.map(function(x){return x.value;}));
+ for(var g=0;g<5;g++){var y=20+g*52;ctx.beginPath();ctx.moveTo(32,y);ctx.lineTo(w-8,y);ctx.strokeStyle="#ffffff18";ctx.stroke();ctx.fillStyle="#aab7b0";ctx.fillText(String(Math.round(max*(4-g)/4)),2,y+4);}
+ var slot=(w-48)/Math.max(1,data.length),bar=Math.min(28,slot*.55);
+ data.forEach(function(p,i){var bh=(p.value/max)*205,x=40+i*slot+slot/2-bar/2,y=230-bh;ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--a")||"#22c55e";ctx.fillRect(x,y,bar,bh);ctx.fillStyle="#e5e7eb";ctx.textAlign="center";ctx.fillText(String(p.value),x+bar/2,Math.max(12,y-7));ctx.fillStyle="#aab7b0";ctx.fillText(p.label,x+bar/2,253);});
+ $("graphCaption").textContent=mode===1?"Graph 1 · Last 7 days task completion (%)":"Graph 2 · XP growth (cumulative)";
+};
+var introVideo=$("introVideo"),bossVideo=$("bossVideo");
+var introFile="Meta_AI_intro_20261223_163413.mp4";
+var bossFiles=[
+ "Meta_AI_boss-1_20261223_163420.mp4",
+ "Meta_AI_boss-2_20261223_163427.mp4",
+ "Meta_AI_boss-3_20261223_163440.mp4",
+ "Meta_AI_boss-4_20261223_163446.mp4"
+];
+var introFinished=false,bossFinished=false,bossPending=false;
+function maybeIntro(){
+ if(!S||S.introPlayedDate===today){showPage("home");return;}
+ S.introPlayedDate=today;save();introFinished=false;
+ $("introOverlay").style.display="flex";introVideo.src=introFile;introVideo.currentTime=0;
+ introVideo.onended=window.finishIntro;
+ introVideo.onerror=function(){window.finishIntro();};
+ var p=introVideo.play();if(p&&p.catch)p.catch(function(){$("introOverlay").style.display="flex";});
+}
+window.finishIntro=function(){if(introFinished)return;introFinished=true;introVideo.pause();$("introOverlay").style.display="none";showPage("home");};
+function playBoss(){
+ if(!S||S.bossPlayedDate===today){return;}
+ var last=Number(S.lastBossNumber)||0,num=last%4+1;
+ S.lastBossNumber=num;S.bossPlayedDate=today;S.m=true;save();
+ bossFinished=false;$("bossLabel").textContent="BOSS "+num+" / 4";
+ bossVideo.src=bossFiles[num-1];$("bossOverlay").style.display="flex";bossVideo.currentTime=0;
+ bossVideo.onended=window.finishBoss;bossVideo.onerror=function(){window.finishBoss();};
+ var p=bossVideo.play();if(p&&p.catch)p.catch(function(){$("bossLabel").textContent="Press Play if video is blocked";});
+}
+window.finishBoss=function(){if(bossFinished)return;bossFinished=true;bossVideo.pause();$("bossOverlay").style.display="none";setTimeout(function(){if(typeof quote==="function")quote();},250);};
+window.check=function(){
+ var d=day();
+ if(d.w>=8&&d.t.water&&!d.h){d.h=true;save();setTimeout(function(){hydratedVoice(function(){if(score(day())===100)playBoss();});},2100);return;}
+ if(score(d)===100&&S.bossPlayedDate!==today){playBoss();}
+};
+function hydratedVoice(done){
+ var line="Super bro, today you are fully hydrated.";
+ var popup=$("taskPopup");$("taskDialogue").textContent="FULLY HYDRATED!";
+ popup.style.display="flex";setTimeout(function(){popup.style.display="none";},2100);
+ try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(line);u.lang="en-US";u.rate=.9;u.onend=function(){if(done)done();};speechSynthesis.speak(u);setTimeout(function(){if(done)done=null;},8000);}
+ catch(e){if(done)setTimeout(done,1800);}
+}
+var oldPraise=window.praiseTask;
+window.praiseTask=function(id){
+ var d=day();if(!d.popupSeen)d.popupSeen=[];
+ if(d.popupSeen.indexOf(id)!==-1)return;
+ d.popupSeen.push(id);save();
+ var words=["GREAT!","SUPER!","YOU DID IT!","WELL DONE!","KEEP GOING!"];
+ var box=$("taskPopup"),line=$("taskDialogue");
+ line.textContent=words[Math.floor(Math.random()*words.length)];
+ box.style.display="flex";clearTimeout(popupTimer);
+ popupTimer=setTimeout(function(){box.style.display="none";},2000);
+ try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(line.textContent);u.lang="en-US";u.rate=.95;speechSynthesis.speak(u);}catch(e){}
+};
+window.addEventListener("resize",function(){if(window.currentPage==="graph")drawGraph(window.graphMode||1);});
+showPage("home");
+if(!user||!acc[user]){Object.keys(pages).forEach(function(k){pages[k].style.display="none";});}
+refreshSong();
+})();
+</script></body></html>
