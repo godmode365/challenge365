@@ -27,3 +27,36 @@
  observer=new MutationObserver(animateScore);
  observer.observe(scoreNode,{childList:true,characterData:true,subtree:true});
 })();
+
+
+/* Silent cinematic quote screen — additive override only */
+(function(){
+ "use strict";
+ // Quote screen is intentionally silent: no English/Tamil speech and no crack SFX.
+ window.playCrackSound=function(){};
+ window.speakQuoteInOrder=function(q,token){
+  var quoteNode=document.getElementById("quoteText");
+  var actions=document.getElementById("quoteActions");
+  if(!quoteNode||!actions)return;
+  if(window.quoteSpeechTimer)clearTimeout(window.quoteSpeechTimer);
+  actions.style.display="none";
+  var raw=quoteNode.textContent||"";
+  var parts=raw.split(/(\s+)/),fragment=document.createDocumentFragment(),wordIndex=0;
+  parts.forEach(function(part){
+   if(!part)return;
+   if(/^\s+$/.test(part)){fragment.appendChild(document.createTextNode(part));return;}
+   var span=document.createElement("span");
+   span.className="quote-word";
+   span.textContent=part;
+   span.style.animationDelay=(wordIndex*16)+"ms";
+   fragment.appendChild(span);wordIndex++;
+  });
+  quoteNode.textContent="";
+  quoteNode.appendChild(fragment);
+  var revealDelay=Math.min(950,Math.max(540,wordIndex*16+260));
+  window.quoteSpeechTimer=setTimeout(function(){
+   if(token!==window.quoteSequenceToken)return;
+   actions.style.display="flex";
+  },revealDelay);
+ };
+})();

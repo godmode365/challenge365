@@ -56,3 +56,21 @@ nav#mainNav a[aria-current="page"],nav#mainNav a.active{background:color-mix(in 
 #home .grid>.mini:nth-child(5){order:4}
 #home .grid>.home-poster-card{order:6}
 #home .grid>#todayBossReplay{order:7}
+
+
+/* Professional silent quote presentation */
+#quoteBreakOverlay{background:radial-gradient(ellipse at 50% 46%,#111a19 0%,#050707 54%,#000 100%);padding:18px 14px}
+.quote-burst{width:min(760px,100%);max-height:90vh;box-sizing:border-box;overflow-y:auto;padding:clamp(34px,7vw,54px) clamp(18px,5vw,42px) 24px;border:1px solid color-mix(in srgb,var(--a) 38%,#ffffff22);border-radius:24px;background:linear-gradient(145deg,#ffffff12,#ffffff05 52%,#00000035);box-shadow:0 24px 80px #000b,inset 0 1px #ffffff18,0 0 34px color-mix(in srgb,var(--a) 13%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.quote-emoji,.quote-heading{display:none!important}
+.quote-burst:before{content:"";display:block;width:72px;height:3px;margin:0 auto 25px;border-radius:99px;background:linear-gradient(90deg,transparent,var(--a),#fff, var(--a),transparent);box-shadow:0 0 14px color-mix(in srgb,var(--a) 75%,transparent)}
+.quote-text{max-width:670px;margin:0 auto 20px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(27px,6.7vw,48px);font-weight:800;line-height:1.2;letter-spacing:.005em;color:#fff;text-shadow:0 3px 22px #000,0 0 18px color-mix(in srgb,var(--a) 35%,transparent)}
+.quote-word{display:inline-block;opacity:0;transform:translateY(12px);animation:quoteWordReveal .24s cubic-bezier(.2,.75,.25,1) forwards}
+.quote-tamil{max-width:650px;margin:0 auto 24px;padding-top:17px;border-top:1px solid #ffffff20;color:#d3ddd8;font-size:clamp(16px,4.2vw,21px);font-weight:500;line-height:1.65;letter-spacing:.01em}
+.quote-actions{width:min(460px,100%);display:flex;flex-direction:row;gap:12px;margin:20px auto 0}
+.quote-actions button{flex:1;min-height:50px;border-radius:13px;font-weight:800;letter-spacing:.01em;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.quote-actions button:active{transform:scale(.97)}
+.quote-next{border:1px solid color-mix(in srgb,var(--a) 70%,white 12%);background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 72%,#111));color:#07100b;box-shadow:0 8px 24px color-mix(in srgb,var(--a) 25%,transparent)}
+.quote-normal{border:1px solid #ffffff30;background:#ffffff0c;color:#f4f7f5;box-shadow:inset 0 1px #ffffff12}
+@keyframes quoteWordReveal{to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){.quote-burst{border-radius:20px;padding:34px 18px 20px}.quote-actions{flex-direction:column;gap:9px}.quote-actions button{width:100%;min-height:48px}.quote-tamil{padding-top:14px}}
+@media(prefers-reduced-motion:reduce){.quote-word{animation-duration:.01ms!important;opacity:1;transform:none}}
