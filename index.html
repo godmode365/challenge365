@@ -52,14 +52,14 @@ nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:900;f
 .loginCard{width:min(430px,100%);animation:floaty 5s ease-in-out infinite}
 #scene{background:#000;z-index:180}
 .actor{font-size:118px;animation:actorIn .7s both}.shake{animation:shake .4s 3}
-.battle{height:190px;display:flex;align-items:center;justify-content:space-around;position:relative;overflow:hidden}.heroActor{animation:actorIn .55s both}.villainActor{animation:actorIn .7s both}.swordThrow{position:absolute;left:18%;top:40%;font-size:48px;z-index:3;animation:swordFly 1.05s ease-in forwards;transform-origin:center}@keyframes swordFly{0%{left:18%;top:45%;transform:rotate(-25deg) scale(.7);opacity:0}20%{opacity:1}100%{left:78%;top:28%;transform:rotate(720deg) scale(1.15);opacity:0}}
+.battle{height:190px;display:flex;align-items:center;justify-content:space-around;position:relative;overflow:hidden}.heroActor{animation:actorIn .55s both}.villainActor{animation:actorIn .7s both}.energyTrail{position:absolute;left:18%;top:40%;font-size:48px;z-index:3;color:#facc15;text-shadow:0 0 18px #facc15;animation:energyFly 1.05s ease-in forwards}@keyframes energyFly{0%{left:18%;top:45%;transform:scale(.5);opacity:0}20%{opacity:1}100%{left:78%;top:28%;transform:scale(1.5);opacity:0}}
 .bubble{background:#fff;color:#111;border-radius:18px;padding:16px;font-weight:900;font-size:19px;line-height:1.45;margin:18px 0}
 .toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-90px);background:#e8ffed;color:#061109;padding:13px 18px;border-radius:99px;font-weight:900;transition:.3s;z-index:300}
 .toast.show{transform:translate(-50%,0)}
 </style></head><body>
 
 <!-- ===== SPLASH ANIMATION ===== -->
-<div id="splash"><div class="logo">⚔️</div>
+<div id="splash"><div class="logo">✨</div>
 <h1>MY LIFE <span>SYSTEM</span></h1>
 <p style="color:var(--g);font-weight:900;letter-spacing:3px">1% BETTER EVERY DAY</p>
 <div class="loadTrack"><div class="loadFill" id="loadFill"></div></div><p id="loadPercent" style="color:#fff;font-weight:900">0%</p></div>
@@ -221,11 +221,11 @@ else if(d.w>=8&&d.t.water&&!d.h){d.h=true;save();setTimeout(waterHero,450)}
 function closeScene(){$("scene").style.display="none";try{speechSynthesis.cancel()}catch(e){}}
 function villain(){
 $("scene").style.display="flex";
-$("sceneBox").innerHTML='<div class="battle"><div class="actor heroActor">🦸</div><div class="swordThrow">⚔️</div><div class="actor villainActor">👹</div></div><div class="bubble">A new challenge is waiting...</div>';
+$("sceneBox").innerHTML='<div class="battle"><div class="actor heroActor">🦸</div><div class="energyTrail">✦</div><div class="actor villainActor">👹</div></div><div class="bubble">A new challenge is waiting...</div>';
 window.__quoteStarted=false;
 setTimeout(function(){
 var line="Today you may have won. Tomorrow, let us see if you can win again.";
-$("sceneBox").innerHTML='<div class="battle"><div class="actor heroActor">🦸</div><div class="swordThrow">⚔️</div><div class="actor villainActor shake">👹</div></div><div class="bubble">'+line+'</div>';
+$("sceneBox").innerHTML='<div class="battle"><div class="actor heroActor">🦸</div><div class="energyTrail">✦</div><div class="actor villainActor shake">👹</div></div><div class="bubble">'+line+'</div>';
 function nextQuote(){if(!window.__quoteStarted){window.__quoteStarted=true;setTimeout(quote,500)}}
 try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(line);u.lang="en-US";u.rate=.9;u.onend=nextQuote;speechSynthesis.speak(u)}
 catch(e){nextQuote()}
