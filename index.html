@@ -2,7 +2,12 @@
 <html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MY LIFE SYSTEM</title>
+<title>MY LIFE SYSTEM 365</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0a0f0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
 <style>
 /* ===== DESIGN ===== */
 :root{--a:#22C55E;--g:#FACC15}
@@ -75,9 +80,9 @@ body.screenShake{animation:screenJolt .38s linear 2}
 </style></head><body>
 
 <!-- ===== SPLASH ANIMATION ===== -->
-<div id="splash"><div class="logo">✨</div>
+<div id="splash"><div class="logo">365</div>
 <h1>MY LIFE <span>SYSTEM</span></h1>
-<p style="color:var(--g);font-weight:900;letter-spacing:3px">1% BETTER EVERY DAY</p>
+<p class="splash-year">365 DAYS · 1% BETTER EVERY DAY</p>
 <div class="loadTrack"><div class="loadFill" id="loadFill"></div></div><p id="loadPercent" style="color:#fff;font-weight:900">0%</p></div>
 
 <!-- ===== LOGIN PAGE ===== -->
@@ -121,6 +126,7 @@ body.screenShake{animation:screenJolt .38s linear 2}
 <!-- ===== PROGRESS + THEME ===== -->
 <div class="card" id="progress"><h2>📅 365 Days Calendar</h2>
 <p class="small">🟨 Gold box = inniki day</p><div class="heat" id="heat"></div>
+<div class="backup-tools"><div><strong>Data safety</strong><p class="small">Keep a copy of this account before changing phones or browsers.</p></div><div class="backup-actions"><button type="button" class="backup-btn" onclick="backupUserData()">⬇ Backup Data</button><button type="button" class="backup-btn alt" onclick="document.getElementById('restoreDataFile').click()">↥ Restore Data</button></div><input id="restoreDataFile" type="file" accept="application/json,.json" hidden></div>
 <h2>🎨 Theme</h2><div class="row">
 <button onclick="setTheme('#22C55E')">🟢</button><button onclick="setTheme('#38BDF8')">🔵</button>
 <button onclick="setTheme('#A78BFA')">🟣</button><button onclick="setTheme('#FACC15')">🟡</button>
@@ -136,15 +142,15 @@ body.screenShake{animation:screenJolt .38s linear 2}
 <div id="scene"><div class="loginCard" id="sceneBox"></div></div>
 <div class="toast" id="toast"></div><div id="taskPopup"><img src="hero-blue.webp" alt="Blue masked hero"><div class="bubble" id="taskDialogue"></div></div>
 
-<nav id="mainNav">
-<a href="#" onclick="showPage('home');return false">🏠<br>Home</a>
-<a href="#" onclick="showPage('task');return false">✅<br>Task</a>
-<a href="#" onclick="showPage('timer');return false">⏱️<br>Timer</a>
-<a href="#" onclick="showPage('graph');return false">📊<br>Graph</a>
-<a href="#" onclick="showPage('music');return false">🎵<br>Music</a>
-<a href="#" onclick="openGame();return false">🎮<br>Game</a>
-<a href="#" onclick="showPage('progress');return false">📅<br>Progress</a>
-<a href="#" onclick="showPage('share');return false">📤<br>Share</a>
+<nav id="mainNav" aria-label="Main navigation">
+<a href="#" data-page="home" onclick="showPage('home');return false"><span class="nav-icon">⌂</span><span class="nav-label">Home</span></a>
+<a href="#" data-page="task" onclick="showPage('task');return false"><span class="nav-icon">✓</span><span class="nav-label">Task</span></a>
+<a href="#" data-page="timer" onclick="showPage('timer');return false"><span class="nav-icon">◷</span><span class="nav-label">Timer</span></a>
+<a href="#" data-page="graph" onclick="showPage('graph');return false"><span class="nav-icon">▥</span><span class="nav-label">Graph</span></a>
+<a href="#" data-page="music" onclick="showPage('music');return false"><span class="nav-icon">♫</span><span class="nav-label">Music</span></a>
+<a href="#" data-page="game" onclick="openGame();return false"><span class="nav-icon">▦</span><span class="nav-label">Game</span></a>
+<a href="#" data-page="progress" onclick="showPage('progress');return false"><span class="nav-icon">▣</span><span class="nav-label">Progress</span></a>
+<a href="#" data-page="share" onclick="showPage('share');return false"><span class="nav-icon">↗</span><span class="nav-label">Share</span></a>
 </nav>
 <div id="graphPage" class="card appPage" style="display:none">
 <h2>📊 Performance Graph</h2>
@@ -413,6 +419,102 @@ window.addEventListener("beforeunload",function(){save()});
 #statsGraph{position:relative;z-index:1;width:100%;height:280px}
 .groupTitle{color:var(--a);font-size:13px;font-weight:900;letter-spacing:2px;padding:14px 4px 4px}
 @media(max-width:390px){#mainNav{left:5px;right:5px;padding:8px 3px}#mainNav a{font-size:9px;min-width:38px}}
+
+/* ===== PREMIUM APP POLISH ===== */
+:root{--a:#22c55e;--a-soft:rgba(34,197,94,.14);--surface:#111a18;--surface-2:#151f25;--line:rgba(255,255,255,.11);--muted:#aab6b2;--shadow:0 12px 30px rgba(0,0,0,.22)}
+html{background:#080d12;scroll-behavior:smooth}
+body{min-height:100vh;max-width:900px;margin:0 auto;padding:14px 14px 100px;background:radial-gradient(ellipse at 50% -15%,color-mix(in srgb,var(--a) 11%,#080d12),#080d12 55%);color:#f7faf9;overflow-x:hidden}
+.card{background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 14px;box-shadow:var(--shadow);animation:cardArrive .22s ease both}
+@keyframes cardArrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pageArrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.page-enter{animation:pageArrive .22s ease both}
+h1{font-size:clamp(29px,7vw,40px);line-height:1.08;font-weight:950;letter-spacing:-1px}
+h2{font-size:clamp(21px,5.4vw,26px);line-height:1.2;font-weight:900;letter-spacing:-.35px;margin:4px 0 14px}
+h3{font-weight:900}
+p,.small,.quote{overflow-wrap:anywhere}
+.small{font-size:12px;color:var(--muted)}
+.tag,.groupTitle,.msg{color:var(--a);border-color:var(--a)}
+button{background:var(--a);color:#06110c;border-radius:13px;min-height:42px;padding:11px 14px;font-weight:850;box-shadow:0 5px 15px rgba(0,0,0,.14);transition:transform .12s ease,filter .12s ease,background-color .18s ease}
+button:active{transform:scale(.965);filter:brightness(1.08)}
+button.gold{background:var(--a);color:#06110c}
+button.alt{background:transparent;color:#f4f7f5;border:1px solid var(--a);box-shadow:none}
+input{max-width:100%;min-width:0;border-radius:12px}
+.grid{gap:11px}
+.mini{border-radius:17px;padding:14px 10px;margin:0;min-width:0;background:rgba(255,255,255,.045);border-color:var(--line);box-shadow:none}
+.mini b{color:var(--a);font-size:clamp(20px,5vw,25px);margin-top:5px}
+.ring{width:clamp(142px,39vw,166px);height:clamp(142px,39vw,166px);margin:10px auto 12px;background:conic-gradient(var(--a) calc(var(--p)*1%),#26323b 0);transition:background .22s ease,transform .22s ease}
+.ring:before{background:#101820;inset:9px}
+.ring b{font-size:clamp(34px,9vw,43px);font-weight:950}
+.msg{font-size:15px}
+.task{gap:11px;padding:13px 4px;border-color:rgba(255,255,255,.08)}
+.task .title{font-size:15px;line-height:1.35}
+.task .desc{font-size:12px;line-height:1.4}
+.task.done .tick{animation:tickPulse .2s ease}
+@keyframes tickPulse{50%{transform:scale(1.12)}}
+.task.done{background:color-mix(in srgb,var(--a) 12%,transparent)}
+.tick{border-color:var(--a);background:transparent}
+.done .tick{background:var(--a);color:#07120b}
+.xp{font-size:12px}
+.water{gap:5px}
+.cup{min-width:0;padding:8px 0;border-radius:10px;border-color:#38bdf8}
+#home,#system,#progress,.appPage{width:100%;max-width:760px;margin:0 auto 14px}
+#home{display:flex;flex-direction:column;gap:10px}
+#home #dayTag{order:1;align-self:flex-start}
+#home #ring{order:2}
+#home #scoreMsg{order:3;margin:0}
+#home>h1{order:4;margin:4px 0 0;text-align:center}
+#home>.quote{order:5;text-align:center;margin:0}
+#home>#hello{order:6;margin:0;text-align:center}
+#home>#leftText{order:7;margin:0;font-size:12px}
+#home>.grid{order:8;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+#home .grid>.mini{min-width:0}
+#home .grid>.mini:nth-child(1){order:2}
+#home .grid>.mini:nth-child(2){order:1}
+#home .grid>.mini:nth-child(3){order:3}
+#home .grid>.mini:has(#leftDays){display:none}
+#home .grid>.mini:has(#rank){order:4}
+#home .home-poster-card{grid-column:1/-1;order:5;width:100%;margin:3px 0 0}
+.home-poster-open{width:100%;padding:5px;background:#080d12;border:1px solid var(--line);border-radius:17px;box-shadow:none}
+.home-poster-open img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;object-position:center}
+#home .today-boss-replay{grid-column:1/-1;order:6;width:100%;margin:0}
+#home .home-theme-panel{order:9;margin:2px 0 0;width:100%;padding:14px}
+#home>button[onclick*="logout"]{order:10;margin:0}
+#home .home-theme-panel h2{font-size:15px;margin:0 0 10px}
+#home .home-theme-panel .row{gap:8px}
+#home .home-theme-panel .row button{min-width:0;min-height:38px;padding:7px;flex:1}
+#progress .heat{gap:4px}
+#progress .sq{border-radius:5px}
+.backup-tools{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.035)}
+.backup-tools strong{font-size:15px}
+.backup-tools p{margin:5px 0 10px}
+.backup-actions{display:flex;gap:9px}
+.backup-btn{flex:1;min-width:0;padding:10px 8px;font-size:12px;min-height:40px}
+#mainNav{left:8px;right:8px;bottom:8px;height:66px;padding:6px 5px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;align-items:center;border:1px solid rgba(255,255,255,.13);border-radius:19px;background:rgba(9,15,20,.94);backdrop-filter:blur(18px);box-shadow:0 12px 35px rgba(0,0,0,.4);z-index:90}
+#mainNav a{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#89949b;text-decoration:none;font-size:10px;font-weight:750;border-radius:12px;transition:color .15s ease,background .15s ease,transform .15s ease}
+#mainNav .nav-icon{font-size:23px;line-height:1.05;font-weight:900}
+#mainNav .nav-label{display:none;font-size:9px;line-height:1.1;letter-spacing:-.2px}
+#mainNav a.active{color:var(--a);background:color-mix(in srgb,var(--a) 13%,transparent);transform:scale(1.035)}
+#mainNav a.active .nav-icon{font-size:24px}
+#mainNav a.active .nav-label{display:block}
+#mainNav a:active{transform:scale(.94)}
+.groupTitle{color:var(--a);font-size:12px;letter-spacing:1.7px;padding:14px 4px 5px}
+.appPage,.page-enter{will-change:opacity,transform}
+.graphWrap,.share-poster-wrap{border-radius:18px;overflow:hidden}
+#statsGraph{max-width:100%}
+#sharePage,.share-poster-wrap{max-width:100%}
+#sharePage .row{gap:9px}
+#sharePage .row button{min-width:0}
+#loginPage{background:#080d12}
+#splash{animation:splashOut .28s ease .58s forwards}
+#splash .logo{width:94px;height:94px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--a) 60%,transparent);border-radius:27px;background:linear-gradient(145deg,color-mix(in srgb,var(--a) 25%,#111827),#101827);color:var(--a);font-size:31px;font-weight:1000;letter-spacing:-1px;box-shadow:0 0 35px color-mix(in srgb,var(--a) 22%,transparent)}
+#splash h1{font-size:27px;margin:18px 0 6px}
+#splash .splash-year{font-size:10px;color:var(--a);font-weight:900;letter-spacing:2px;margin:0}
+.loadTrack{height:5px;width:170px;margin-top:22px;background:#ffffff18}
+.loadFill{animation:loadBar .55s ease both}
+@media(min-width:600px){#home .grid{grid-template-columns:repeat(4,minmax(0,1fr))}#mainNav{left:50%;right:auto;width:min(760px,calc(100% - 24px));transform:translateX(-50%)}#home .grid>.mini{min-height:94px}}
+@media(max-width:360px){body{padding-left:10px;padding-right:10px}#mainNav{left:4px;right:4px;padding-left:2px;padding-right:2px}#mainNav .nav-icon{font-size:21px}#mainNav a.active .nav-label{font-size:8px}.backup-actions{gap:6px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
 </style>
 <script>
 (function(){
@@ -425,13 +527,15 @@ var themeTitle=null,themeRow=null;
 Array.prototype.slice.call($("progress").children).forEach(function(el){
  if(el.tagName==="H2"&&/Theme/.test(el.textContent)){themeTitle=el;themeRow=el.nextElementSibling;}
 });
-if(themeTitle&&themeRow){var panel=document.createElement("div");panel.className="card";panel.appendChild(themeTitle);panel.appendChild(themeRow);$("home").appendChild(panel);}
+if(themeTitle&&themeRow){var panel=document.createElement("div");panel.className="card home-theme-panel";panel.appendChild(themeTitle);panel.appendChild(themeRow);$("home").appendChild(panel);}
 var homeButtons=$("home").querySelectorAll("button");
 Array.prototype.forEach.call(homeButtons,function(b){if(/Maths Game/.test(b.textContent))b.remove();});
 var game=$("gamePage");game.style.position="relative";game.style.inset="auto";game.style.zIndex="1";game.style.background="transparent";game.style.padding="0";game.style.overflow="visible";
 function showPage(name){
  Object.keys(pages).forEach(function(k){pages[k].style.display=k===name?"block":"none";});
  if(name==="game"){game.style.display="block";}
+ var activePage=name==="game"?"game":name;Array.prototype.forEach.call(mainNav.querySelectorAll("a[data-page]"),function(a){a.classList.toggle("active",a.getAttribute("data-page")===activePage);});
+ var activeNode=pages[name];if(activeNode){activeNode.classList.remove("page-enter");void activeNode.offsetWidth;activeNode.classList.add("page-enter");}
  window.currentPage=name;
  if(name==="graph")drawGraph(window.graphMode||1);
  if(name==="music")refreshSong();
@@ -439,7 +543,7 @@ function showPage(name){
  window.scrollTo(0,0);
 }
 window.showPage=showPage;
-window.render=function(){if(oldRender)oldRender();groupTasks();updateBossReplayButton();if(window.currentPage==="share")renderSharePoster();};
+window.render=function(){var scoreNode=$("score"),oldPercent=scoreNode?parseInt(scoreNode.textContent,10)||0:0;if(oldRender)oldRender();groupTasks();updateBossReplayButton();if(window.currentPage==="share")renderSharePoster();var newPercent=scoreNode?parseInt(scoreNode.textContent,10)||0:0;if(scoreNode&&oldPercent!==newPercent){var start=performance.now(),duration=220;function countFrame(now){var p=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-p,3);scoreNode.textContent=Math.round(oldPercent+(newPercent-oldPercent)*ease)+"%";if(p<1)requestAnimationFrame(countFrame);}requestAnimationFrame(countFrame);}};
 function groupTasks(){
  var list=$("list");if(!list)return;
  var rows=Array.prototype.slice.call(list.querySelectorAll(":scope > .task"));
@@ -581,6 +685,53 @@ function runBreakQuote(first){var overlay=$("quoteBreakOverlay"),cracks=$("quote
 function speakQuoteInOrder(q,token){var completed=false,englishFinished=false;function revealButtons(){if(completed||token!==quoteSequenceToken)return;completed=true;if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);$("quoteActions").style.display="flex";}function tamil(){if(englishFinished||token!==quoteSequenceToken)return;englishFinished=true;if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);try{var t=new SpeechSynthesisUtterance(q[3]);t.lang="ta-IN";t.rate=.9;var voices=speechSynthesis.getVoices?speechSynthesis.getVoices():[];var tamilVoice=voices.find(function(v){return String(v.lang||"").toLowerCase().indexOf("ta")===0;});if(tamilVoice)t.voice=tamilVoice;t.onend=revealButtons;t.onerror=revealButtons;speechSynthesis.speak(t);}catch(e){revealButtons();}}try{speechSynthesis.cancel();var en=new SpeechSynthesisUtterance(q[2]);en.lang="en-US";en.rate=.9;en.onend=tamil;en.onerror=tamil;speechSynthesis.speak(en);}catch(e){tamil();}}
 window.nextBreakQuote=function(){if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);try{speechSynthesis.cancel()}catch(e){}$("quoteActions").style.display="none";runBreakQuote(false);};
 window.closeBreakQuotes=function(){bossReplayMode=false;replayQuoteUsed=[];quoteSequenceToken++;if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);try{speechSynthesis.cancel()}catch(e){}$("quoteBreakOverlay").classList.remove("active","cracking","quote-visible");showPage("task");};
+
+
+/* ===== ACCOUNT DATA BACKUP / RESTORE ===== */
+function backupUserData(){
+ if(!user||!acc[user]){toast("Login first to back up this account.");return;}
+ save();
+ var payload={app:"MY LIFE SYSTEM 365",formatVersion:1,account:user,exportedAt:new Date().toISOString(),data:JSON.parse(JSON.stringify(acc[user].data||S))};
+ var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="my-life-system-365-"+user.replace(/[^a-z0-9_-]/gi,"_")+"-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup file downloaded safely.");
+}
+function validBackupData(data){
+ if(!data||typeof data!=="object"||Array.isArray(data))return false;
+ if(typeof data.start!=="string"||isNaN(Date.parse(data.start)))return false;
+ if(!data.days||typeof data.days!=="object"||Array.isArray(data.days))return false;
+ if(typeof data.theme!=="string"||!/^#[0-9a-f]{6}$/i.test(data.theme))return false;
+ var keys=Object.keys(data.days);if(keys.length>5000)return false;
+ for(var i=0;i<keys.length;i++){var entry=data.days[keys[i]];if(!/^\d{4}-\d{2}-\d{2}$/.test(keys[i])||!entry||typeof entry!=="object"||!entry.t||typeof entry.t!=="object"||Array.isArray(entry.t))return false;if(entry.w!==undefined&&(!Number.isFinite(Number(entry.w))||Number(entry.w)<0||Number(entry.w)>8))return false;}
+ if(data.used!==undefined&&!Array.isArray(data.used))return false;
+ if(data.quoteUsedToday!==undefined&&!Array.isArray(data.quoteUsedToday))return false;
+ if(data.lastBossNumber!==undefined&&(!Number.isInteger(Number(data.lastBossNumber))||Number(data.lastBossNumber)<0||Number(data.lastBossNumber)>4))return false;
+ return true;
+}
+function restoreUserData(file){
+ if(!file||!user||!acc[user]){toast("Login first, then choose a backup file.");return;}
+ if(file.size>5*1024*1024){toast("Backup file is too large or invalid.");return;}
+ var reader=new FileReader();
+ reader.onerror=function(){toast("Could not read that backup file.");};
+ reader.onload=function(){
+  var payload;try{payload=JSON.parse(reader.result);}catch(e){toast("Invalid backup file. Current data is safe.");return;}
+  if(!payload||payload.app!=="MY LIFE SYSTEM 365"||payload.formatVersion!==1||!validBackupData(payload.data)){toast("Backup file is not valid. Nothing changed.");return;}
+  if(!window.confirm("Restore this backup for "+user+"? Your current data for this account will be replaced.")){toast("Restore cancelled. Current data is safe.");return;}
+  var restored=JSON.parse(JSON.stringify(payload.data)),nextAccounts=JSON.parse(JSON.stringify(acc)),previous=acc[user].data;
+  nextAccounts[user].data=restored;
+  try{localStorage.setItem("leaderAcc",JSON.stringify(nextAccounts));}
+  catch(e){toast("Not enough browser storage. Current data is safe.");return;}
+  acc=nextAccounts;S=restored;
+  if(typeof render==="function")render();
+  if(window.currentPage==="share"&&typeof renderSharePoster==="function")renderSharePoster();
+  var fileInput=$("restoreDataFile");if(fileInput)fileInput.value="";
+  toast("Backup restored successfully.");
+ };
+ reader.readAsText(file);
+}
+window.backupUserData=backupUserData;
+var restoreInput=$("restoreDataFile");if(restoreInput)restoreInput.addEventListener("change",function(){if(this.files&&this.files[0])restoreUserData(this.files[0]);});
+/* ===== PWA SERVICE WORKER REGISTRATION ===== */
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
 
 window.addEventListener("resize",function(){if(window.currentPage==="graph")drawGraph(window.graphMode||1);});
 showPage("home");
