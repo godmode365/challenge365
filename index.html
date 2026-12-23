@@ -77,7 +77,7 @@ nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:900;f
 @keyframes villainPulse{to{transform:scale(1.035)}}
 body.screenShake{animation:screenJolt .38s linear 2}
 @keyframes screenJolt{0%,100%{transform:translate(0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,-3px)}}
-</style><link rel="stylesheet" href="./polish.css"></head><body>
+</style><link rel="stylesheet" href="./polish.css?v=3"></head><body>
 
 <!-- ===== SPLASH ANIMATION ===== -->
 <div id="splash"><div class="logo">365</div>
@@ -684,7 +684,27 @@ function playCrackSound(){try{var AC=window.AudioContext||window.webkitAudioCont
 function makeCrackSvg(){var paths=[],cx=500,cy=500;for(var i=0;i<16;i++){var a=(Math.PI*2*i/16)+(Math.random()-.5)*.13,ex=cx+Math.cos(a)*760,ey=cy+Math.sin(a)*760,mx=cx+Math.cos(a)*350+(Math.random()-.5)*65,my=cy+Math.sin(a)*350+(Math.random()-.5)*65;paths.push('<path class="crack-line" d="M '+cx+' '+cy+' L '+mx.toFixed(1)+' '+my.toFixed(1)+' L '+ex.toFixed(1)+' '+ey.toFixed(1)+'"/>');for(var b=0;b<2;b++){var t=.35+b*.22,bx=cx+(ex-cx)*t,by=cy+(ey-cy)*t,side=(Math.random()>.5?1:-1),ba=a+side*(.45+Math.random()*.5),bl=100+Math.random()*145;paths.push('<path class="crack-branch" d="M '+bx.toFixed(1)+' '+by.toFixed(1)+' L '+(bx+Math.cos(ba)*bl).toFixed(1)+' '+(by+Math.sin(ba)*bl).toFixed(1)+'"/>');}}return '<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">'+paths.join("")+'</svg>';}
 function startBreakQuotes(){var overlay=$("quoteBreakOverlay");if(!overlay)return;if(bossReplayMode)replayQuoteUsed=[];quoteSequenceToken++;if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);try{speechSynthesis.cancel()}catch(e){}overlay.classList.add("active");overlay.classList.remove("quote-visible","cracking");$("quoteActions").style.display="none";$("quoteTamil").textContent="";$("quoteText").textContent="";runBreakQuote(true);}
 function runBreakQuote(first){var overlay=$("quoteBreakOverlay"),cracks=$("quoteCracks"),token=++quoteSequenceToken;overlay.classList.remove("quote-visible","cracking");cracks.innerHTML=makeCrackSvg();void overlay.offsetWidth;overlay.classList.add("cracking");playCrackSound();setTimeout(function(){if(token!==quoteSequenceToken)return;var used=bossReplayMode?replayQuoteUsed:(Array.isArray(S.quoteUsedToday)&&S.quoteUsedDate===today?S.quoteUsedToday:[]);if(used.length>=Q.length){$("quoteEmoji").textContent="🏆";$("quoteHeading").textContent="ALL 120 QUOTES COMPLETED";$("quoteText").textContent="You have read every quote for today.";$("quoteTamil").textContent="Indraikku 120 quotes-um padichitta. Naalaikku pudhu shuffle kidaikkum.";$("quoteActions").style.display="flex";overlay.classList.add("quote-visible");return;}var available=[];for(var i=0;i<Q.length;i++)if(used.indexOf(i)===-1)available.push(i);var pick=available[Math.floor(Math.random()*available.length)],q=Q[pick];if(bossReplayMode){replayQuoteUsed.push(pick);}else{if(!Array.isArray(S.quoteUsedToday)||S.quoteUsedDate!==today){S.quoteUsedDate=today;S.quoteUsedToday=[];}S.quoteUsedToday.push(pick);S.used=S.quoteUsedToday.slice();save();}$("quoteEmoji").textContent=q[0];$("quoteHeading").textContent=q[1];$("quoteText").textContent="“"+q[2]+"”";$("quoteTamil").textContent=q[3];overlay.classList.add("quote-visible");speakQuoteInOrder(q,token);},first?560:480);}
-function speakQuoteInOrder(q,token){var completed=false,englishFinished=false;function revealButtons(){if(completed||token!==quoteSequenceToken)return;completed=true;if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);$("quoteActions").style.display="flex";}function tamil(){if(englishFinished||token!==quoteSequenceToken)return;englishFinished=true;if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);try{var t=new SpeechSynthesisUtterance(q[3]);t.lang="ta-IN";t.rate=.9;var voices=speechSynthesis.getVoices?speechSynthesis.getVoices():[];var tamilVoice=voices.find(function(v){return String(v.lang||"").toLowerCase().indexOf("ta")===0;});if(tamilVoice)t.voice=tamilVoice;t.onend=revealButtons;t.onerror=revealButtons;speechSynthesis.speak(t);}catch(e){revealButtons();}}try{speechSynthesis.cancel();var en=new SpeechSynthesisUtterance(q[2]);en.lang="en-US";en.rate=.9;en.onend=tamil;en.onerror=tamil;speechSynthesis.speak(en);}catch(e){tamil();}}
+function speakQuoteInOrder(q,token){
+ // Boss quote screen is silent. Stop any queued/current speech before revealing text.
+ try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
+ if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);
+ var quoteNode=$("quoteText"),actions=$("quoteActions");
+ if(!quoteNode||!actions)return;
+ actions.style.display="none";
+ var raw=quoteNode.textContent||"",parts=raw.split(/(\s+)/),fragment=document.createDocumentFragment(),wordIndex=0;
+ parts.forEach(function(part){
+  if(!part)return;
+  if(/^\s+$/.test(part)){fragment.appendChild(document.createTextNode(part));return;}
+  var span=document.createElement("span");span.className="quote-word";span.textContent=part;
+  span.style.animationDelay=(wordIndex*16)+"ms";fragment.appendChild(span);wordIndex++;
+ });
+ quoteNode.textContent="";quoteNode.appendChild(fragment);
+ var revealDelay=Math.min(950,Math.max(540,wordIndex*16+260));
+ quoteSpeechTimer=setTimeout(function(){
+  if(token!==quoteSequenceToken)return;
+  actions.style.display="flex";
+ },revealDelay);
+}
 window.nextBreakQuote=function(){if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);try{speechSynthesis.cancel()}catch(e){}$("quoteActions").style.display="none";runBreakQuote(false);};
 window.closeBreakQuotes=function(){bossReplayMode=false;replayQuoteUsed=[];quoteSequenceToken++;if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);try{speechSynthesis.cancel()}catch(e){}$("quoteBreakOverlay").classList.remove("active","cracking","quote-visible");showPage("task");};
 
@@ -733,11 +753,11 @@ function restoreUserData(file){
 window.backupUserData=backupUserData;
 var restoreInput=$("restoreDataFile");if(restoreInput)restoreInput.addEventListener("change",function(){if(this.files&&this.files[0])restoreUserData(this.files[0]);});
 /* ===== PWA SERVICE WORKER REGISTRATION ===== */
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=3").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
 
 window.addEventListener("resize",function(){if(window.currentPage==="graph")drawGraph(window.graphMode||1);});
 showPage("home");
 if(!user||!acc[user]){Object.keys(pages).forEach(function(k){pages[k].style.display="none";});}
 refreshSong();
 })();
-</script><script src="./polish.js" defer></script></body></html>
+</script><script src="./polish.js?v=3" defer></script></body></html>
