@@ -103,14 +103,14 @@ body.screenShake{animation:screenJolt .38s linear 2}
 <div class="card mini">🔥 Streak<b id="streak">0</b></div>
 <div class="card mini">⭐ XP<b id="xp">0</b></div>
 <div class="card mini">🏆 Level<b id="level">1</b></div>
-<div class="card mini">📅 Meedhi Days<b id="leftDays">365</b></div><div class="card mini">🎖️ Rank<b id="rank">Starter</b></div><div class="home-poster-card"><button type="button" class="home-poster-open" onclick="openHomePoster()" aria-label="Open full poster"><img src="Meta_AI_938275945_2762609987507349_2907522618586205114_n_20261223_154703.webp" alt="Five Vices. One Will. — hero and five bosses poster"></button></div>
+<div class="card mini">📅 Meedhi Days<b id="leftDays">365</b></div><div class="card mini">🎖️ Rank<b id="rank">Starter</b></div><div class="home-poster-card"><button type="button" class="home-poster-open" onclick="openHomePoster()" aria-label="Open full poster"><img src="Meta_AI_938275945_2762609987507349_2907522618586205114_n_20261223_154703.webp" alt="Five Vices. One Will. — hero and five bosses poster"></button></div><button id="todayBossReplay" class="today-boss-replay" style="display:none" onclick="replayTodaysBoss()">▶ Today&#39;s Boss</button>
 </div>
 <button class="big gold" onclick="openGame()">🧠 Maths Game</button>
 <button class="big alt" onclick="logout()">👤 Logout</button>
 </div>
 
 <!-- ===== TASK PAGE ===== -->
-<div class="card" id="system"><h2>✅ Today System</h2><div id="list"></div></div>
+<div class="card" id="system"><div class="task-head"><h2>✅ Today System</h2><button class="task-reset-icon" onclick="askTaskReset()" aria-label="Reset today tasks" title="Reset today tasks">↻</button></div><div id="list"></div></div><div id="taskResetDialog" class="reset-dialog"><div class="reset-card"><h3>Reset today tasks?</h3><p>This clears today task ticks and water glasses only. Previous XP history, streak records and calendar data stay saved.</p><div class="reset-actions"><button class="alt" onclick="cancelTaskReset()">No</button><button class="danger" onclick="confirmTaskReset()">Yes</button></div></div></div>
 
 <!-- ===== TIMER PAGE ===== -->
 <div class="card" id="timerPage"><h2>⏱️ Focus Timer</h2>
@@ -144,6 +144,7 @@ body.screenShake{animation:screenJolt .38s linear 2}
 <a href="#" onclick="showPage('music');return false">🎵<br>Music</a>
 <a href="#" onclick="openGame();return false">🎮<br>Game</a>
 <a href="#" onclick="showPage('progress');return false">📅<br>Progress</a>
+<a href="#" onclick="showPage('share');return false">📤<br>Share</a>
 </nav>
 <div id="graphPage" class="card appPage" style="display:none">
 <h2>📊 Performance Graph</h2>
@@ -151,6 +152,7 @@ body.screenShake{animation:screenJolt .38s linear 2}
 <div class="graphWrap"><div class="watermark">YOU CAN DO IT</div><canvas id="statsGraph" height="280"></canvas></div>
 <p class="small" id="graphCaption">Last 7 days task completion</p>
 </div>
+<div id="sharePage" class="card appPage" style="display:none"><h2>Share Your Progress</h2><div class="share-id-row"><input id="instagramIdInput" maxlength="30" placeholder="Enter Instagram ID" autocomplete="off"><button onclick="saveInstagramId()">Save</button></div><div class="share-poster-wrap"><canvas id="sharePosterCanvas" width="1080" height="1920" aria-label="Your daily progress story poster"></canvas></div><div class="row share-actions"><button class="gold" onclick="downloadSharePoster()">⬇ Download Poster</button><button onclick="shareProgressPoster()">Share</button></div><p class="small" id="shareStatus" aria-live="polite"></p></div>
 <div id="musicPage" class="card appPage" style="display:none">
 <h2>🎵 Music Player</h2><p class="small">Music autoplay aagadhu. Neeye Play press pannu.</p>
 <div class="card mini"><b id="songTitle" style="color:var(--a)">Song 1</b><p id="songStatus" class="small">Ready to play</p></div>
@@ -306,7 +308,7 @@ function setTheme(c){S.theme=c;render();toast("🎨 Theme maariduchu bro!")}
 var sec=3000,tInt=null,timerMode=50;
 function drawT(){$("timerNum").innerHTML=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
 function setTimer(m){clearInterval(tInt);timerMode=m;sec=m*60;drawT()}
-function startTimer(){clearInterval(tInt);tInt=setInterval(function(){if(sec>0){sec--;drawT()}else{clearInterval(tInt);toast("⏰ Focus mudinjiduchu bro!")}},1000)}
+function startTimer(){clearInterval(tInt);tInt=setInterval(function(){if(sec>0){sec--;drawT();if(!S.focusDate||S.focusDate!==today){S.focusDate=today;S.focusSeconds=0}S.focusSeconds=(Number(S.focusSeconds)||0)+1;if(S.focusSeconds%60===0)save()}else{clearInterval(tInt);toast("⏰ Focus mudinjiduchu bro!")}},1000)}
 function pauseTimer(){clearInterval(tInt)}
 function resetTimer(){clearInterval(tInt);sec=timerMode*60;drawT()}
 var gs=0,gst=0,gl=1,ga=0,gt=15,gInt=null;
@@ -382,6 +384,17 @@ window.addEventListener("beforeunload",function(){save()});
 .task:has(.water) .cup{min-width:0;width:100%;padding:8px 0;font-size:clamp(12px,3.4vw,16px);border-width:1.5px;border-radius:9px;line-height:1.1}
 @media(prefers-reduced-motion:reduce){#quoteBreakOverlay.cracking,#quoteBreakOverlay.quote-visible .quote-burst{animation-duration:.12s!important}#quoteCracks .crack-line,#quoteCracks .crack-branch{animation-duration:.12s!important}}
 
+
+.task-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.task-head h2{margin:0}
+.task-reset-icon{width:32px;height:32px;min-width:32px;padding:0;border-radius:50%;background:#ffffff12;color:#cbd5e1;border:1px solid #ffffff24;font-size:18px;line-height:1;box-shadow:none}
+.reset-dialog{position:fixed;inset:0;z-index:13000;background:#000b;display:none;align-items:center;justify-content:center;padding:22px}.reset-dialog.active{display:flex}
+.reset-card{width:min(360px,100%);padding:22px;border-radius:18px;background:#111a18;border:1px solid #ffffff2a;text-align:center;box-shadow:0 16px 55px #0009}.reset-card h3{margin:0 0 10px;color:#fff}.reset-card p{color:#b7c4bd;font-size:14px;line-height:1.5}
+.reset-actions{display:flex;gap:10px;margin-top:18px}.reset-actions button{flex:1;min-height:44px}.reset-actions .danger{background:#b91c1c;color:#fff}
+.today-boss-replay{display:block;width:100%;margin:12px 0 4px;padding:11px 16px;border-radius:13px;background:linear-gradient(90deg,#facc15,#d97706);color:#161006;font-weight:1000;box-shadow:0 0 18px #f59e0b35}
+#sharePage{padding-bottom:18px}.share-id-row{display:flex;gap:8px;align-items:center;margin:12px 0}.share-id-row input{flex:1;min-width:0;margin:0}.share-id-row button{min-width:76px}
+.share-poster-wrap{width:min(100%,430px);margin:12px auto;background:#080b14;border-radius:16px;overflow:hidden;border:1px solid #ffffff22;box-shadow:0 12px 35px #0008}#sharePosterCanvas{display:block;width:100%;height:auto}
+.share-actions{gap:8px}.share-actions button{min-width:0;padding:12px 8px;font-size:13px}
+
 .appPage{display:none;max-width:760px;margin:0 auto 18px;min-height:50vh}
 #home,#system,#timerPage,#progress,#gamePage{max-width:760px;margin:0 auto 18px}
 #gamePage{position:relative;inset:auto;z-index:1;background:transparent;padding:0;min-height:50vh;overflow:visible;text-align:left;display:none}
@@ -404,7 +417,7 @@ window.addEventListener("beforeunload",function(){save()});
 <script>
 (function(){
 var oldRender=window.render, oldEnter=window.enter, oldOpenGame=window.openGame, oldCloseGame=window.closeGame;
-var pageIds={home:"home",task:"system",timer:"timerPage",graph:"graphPage",music:"musicPage",game:"gamePage",progress:"progress"};
+var pageIds={home:"home",task:"system",timer:"timerPage",graph:"graphPage",music:"musicPage",game:"gamePage",progress:"progress",share:"sharePage"};
 var pages={};
 Object.keys(pageIds).forEach(function(k){pages[k]=$(pageIds[k]);});
 var mainNav=$("mainNav");
@@ -422,10 +435,11 @@ function showPage(name){
  window.currentPage=name;
  if(name==="graph")drawGraph(window.graphMode||1);
  if(name==="music")refreshSong();
+  if(name==="share")renderSharePoster();
  window.scrollTo(0,0);
 }
 window.showPage=showPage;
-window.render=function(){if(oldRender)oldRender();groupTasks();};
+window.render=function(){if(oldRender)oldRender();groupTasks();updateBossReplayButton();if(window.currentPage==="share")renderSharePoster();};
 function groupTasks(){
  var list=$("list");if(!list)return;
  var rows=Array.prototype.slice.call(list.querySelectorAll(":scope > .task"));
@@ -521,6 +535,40 @@ window.praiseTask=function(id){
 };
 
 window.openHomePoster=function(){var v=$("homePosterViewer");if(v)v.classList.add("active");};window.closeHomePoster=function(){var v=$("homePosterViewer");if(v)v.classList.remove("active");};
+
+window.askTaskReset=function(){$("taskResetDialog").classList.add("active");};
+window.cancelTaskReset=function(){$("taskResetDialog").classList.remove("active");};
+window.confirmTaskReset=function(){var d=day();d.t={};d.w=0;d.h=false;d.popupSeen=[];save();$("taskResetDialog").classList.remove("active");render();toast("Today's tasks reset. Old progress is safe.");};
+function updateBossReplayButton(){var b=$("todayBossReplay");if(b)b.style.display=score(day())===100?"block":"none";}
+window.replayTodaysBoss=function(){if(score(day())!==100){updateBossReplayButton();return;}var num=S.bossPlayedDate===today?(Number(S.lastBossNumber)||1):((Number(S.lastBossNumber)||0)%4+1);bossFinished=false;bossVideo.pause();bossVideo.src=bossFiles[num-1];$("bossLabel").textContent="BOSS "+num+" / 4 · REPLAY";$("bossOverlay").style.display="flex";bossVideo.currentTime=0;bossVideo.onended=window.finishBoss;bossVideo.onerror=function(){window.finishBoss();};var p=bossVideo.play();if(p&&p.catch)p.catch(function(){$("bossLabel").textContent="Press Play if video is blocked";});};
+window.saveInstagramId=function(){var v=$("instagramIdInput").value.trim().replace(/^@+/,"").slice(0,30);S.instagramId=v;save();$("shareStatus").textContent=v?"Instagram ID saved for this account.":"Instagram ID cleared.";renderSharePoster();};
+function shareQuote(){var idx=-1;if(S.quoteUsedDate===today&&Array.isArray(S.quoteUsedToday)&&S.quoteUsedToday.length)idx=S.quoteUsedToday[S.quoteUsedToday.length-1];else if(Array.isArray(S.used)&&S.used.length)idx=S.used[S.used.length-1];if(idx<0||!Q[idx])idx=(dn()-1)%Q.length;return Q[idx][2];}
+function improvementStars(p){return p<=0?0:Math.min(5,Math.ceil(p/20));}
+function roundRect(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}}
+function posterText(ctx,txt,x,y,font,color,align){ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align||"left";ctx.fillText(String(txt),x,y);}
+function renderSharePoster(){
+ var canvas=$("sharePosterCanvas");if(!canvas||!S||!user||!acc[user])return;
+ var ctx=canvas.getContext("2d"),W=1080,d=day(),pct=score(d),dayNo=String(dn()).padStart(2,"0"),xpNow=xp(),levelNow=Math.floor(xpNow/200)+1,streakNow=streak();
+ ctx.clearRect(0,0,W,1920);var bg=ctx.createLinearGradient(0,0,W,1920);bg.addColorStop(0,"#090d1a");bg.addColorStop(.52,"#11132a");bg.addColorStop(1,"#080b16");ctx.fillStyle=bg;ctx.fillRect(0,0,W,1920);
+ ctx.strokeStyle="#ffffff12";ctx.lineWidth=2;for(var k=0;k<9;k++){ctx.beginPath();ctx.arc(930,150+k*4,90+k*36,0,Math.PI*2);ctx.stroke();}
+ posterText(ctx,"MY LIFE SYSTEM",540,112,"900 65px Arial","#ffffff","center");posterText(ctx,"365",540,192,"900 76px Arial","#f6c453","center");ctx.fillStyle="#d9a93d";ctx.fillRect(420,222,240,4);
+ posterText(ctx,"DAY "+dayNo+"  •  "+(pct===100?"PERFECT DAY":pct+"% TODAY"),540,286,"800 31px Arial","#f8e7b1","center");
+ roundRect(ctx,48,330,984,500,26,"#151b2d","#343c56");posterText(ctx,"TODAY COMPLETED",88,386,"900 31px Arial","#f6c453");
+ var rowH=Math.min(36,420/Math.max(1,T.length)),taskFont=T.length>14?17:20;
+ T.forEach(function(t,i){var y=432+i*rowH,done=!!(d.t&&d.t[t[0]]);ctx.beginPath();ctx.arc(104,y-7,11,0,Math.PI*2);ctx.fillStyle=done?"#22c55e":"#667085";ctx.fill();if(done){ctx.strokeStyle="#062a16";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(98,y-7);ctx.lineTo(103,y-1);ctx.lineTo(112,y-14);ctx.stroke();}posterText(ctx,t[1],132,y,"700 "+taskFont+"px Arial",done?"#f2f6f3":"#9299a8");if(done)posterText(ctx,"DONE",970,y,"900 16px Arial","#4ade80","right");});
+ roundRect(ctx,48,850,984,350,26,"#151b2d","#343c56");posterText(ctx,"PROGRESS",88,905,"900 30px Arial","#f6c453");posterText(ctx,pct+"%",970,914,"900 64px Arial","#ffffff","right");
+ roundRect(ctx,88,940,884,18,9,"#30384b");if(pct>0)roundRect(ctx,88,940,884*pct/100,18,9,"#d9a93d");posterText(ctx,"LAST 7 DAYS",88,1010,"800 17px Arial","#aab3c5");
+ var vals=[];for(var z=6;z>=0;z--){var dt=new Date();dt.setDate(dt.getDate()-z);var key=K(dt);vals.push({label:String(dt.getDate()).padStart(2,"0"),value:score(S.days[key]||null),today:z===0});}
+ var baseY=1144,barW=48,gap=68,startX=140;vals.forEach(function(v,i){var bh=Math.max(4,Math.round(v.value*1.15)),x=startX+i*(barW+gap);roundRect(ctx,x,baseY-bh,barW,bh,8,v.today?"#f6c453":"#8b5cf6");posterText(ctx,v.value+"%",x+barW/2,baseY-bh-10,"700 15px Arial","#e7e9f0","center");posterText(ctx,v.label,x+barW/2,1174,"600 15px Arial","#aab3c5","center");});
+ roundRect(ctx,48,1220,984,220,26,"#151b2d","#343c56");ctx.save();ctx.textAlign="center";ctx.fillStyle="#fff";ctx.shadowColor="#eabf58";ctx.shadowBlur=15;
+ var words=shareQuote().split(" "),lines=[],line="";ctx.font="italic 700 31px Arial";words.forEach(function(w){var test=line?line+" "+w:w;if(ctx.measureText(test).width>860&&line){lines.push(line);line=w;}else line=test;});if(line)lines.push(line);if(lines.length>4){lines=lines.slice(0,4);lines[3]=lines[3].slice(0,Math.max(0,lines[3].length-3))+"…";}lines.forEach(function(s,i){ctx.fillText(s,540,1285+i*42);});ctx.restore();posterText(ctx,"TODAY'S MOTIVATION",540,1410,"900 18px Arial","#f6c453","center");
+ roundRect(ctx,48,1460,984,300,26,"#151b2d","#343c56");posterText(ctx,"MY IMPROVEMENT",88,1516,"900 30px Arial","#f6c453");
+ var focusMin=Math.floor((S.focusSeconds||0)/60),focusPct=Math.min(100,focusMin/50*100),disciplinePct=pct,energyPct=Math.round((Number(d.w)||0)/8*100),rows=[["Focus",improvementStars(focusPct)],["Discipline",improvementStars(disciplinePct)],["Energy",improvementStars(energyPct)]];
+ rows.forEach(function(r,i){var y=1580+i*55;posterText(ctx,r[0],100,y,"700 24px Arial","#e6eaf2");for(var s=1;s<=5;s++)posterText(ctx,s<=r[1]?"★":"☆",440+(s-1)*65,y+2,"900 33px Arial",s<=r[1]?"#f6c453":"#5c6474");});
+ var footer=xpNow+" XP  •  LEVEL "+levelNow+"  •  STREAK "+streakNow+(S.instagramId?"  •  @"+S.instagramId:"");posterText(ctx,footer,540,1830,"800 22px Arial","#e7eaf2","center");posterText(ctx,"ONE DAY AT A TIME",540,1874,"700 15px Arial","#9ca3af","center");
+}
+window.downloadSharePoster=function(){renderSharePoster();var canvas=$("sharePosterCanvas");if(!canvas)return;canvas.toBlob(function(blob){if(!blob){toast("Poster export failed.");return;}var url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="my-life-system-progress.png";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1500);$("shareStatus").textContent="Poster PNG downloaded (1080 × 1920).";},"image/png");};
+window.shareProgressPoster=function(){renderSharePoster();var canvas=$("sharePosterCanvas");if(!canvas)return;canvas.toBlob(async function(blob){if(!blob){toast("Poster export failed.");return;}var file=new File([blob],"my-life-system-progress.png",{type:"image/png"});try{if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"My Life System 365",text:"My daily progress"});$("shareStatus").textContent="Share sheet opened.";}else{downloadSharePoster();$("shareStatus").textContent="Phone share unavailable. Poster downloaded instead.";toast("Share unavailable — downloaded poster instead.");}}catch(e){if(e&&e.name==="AbortError"){$("shareStatus").textContent="Sharing cancelled.";}else{downloadSharePoster();toast("Share unavailable — downloaded poster instead.");}}},"image/png");};
 var quoteSequenceToken=0,quoteSpeechTimer=null;
 function playCrackSound(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ac=new AC(),o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.setValueAtTime(920,ac.currentTime);o.frequency.exponentialRampToValueAtTime(180,ac.currentTime+.09);g.gain.setValueAtTime(.045,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.11);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.12);o.onended=function(){ac.close();};}catch(e){}}
 function makeCrackSvg(){var paths=[],cx=500,cy=500;for(var i=0;i<16;i++){var a=(Math.PI*2*i/16)+(Math.random()-.5)*.13,ex=cx+Math.cos(a)*760,ey=cy+Math.sin(a)*760,mx=cx+Math.cos(a)*350+(Math.random()-.5)*65,my=cy+Math.sin(a)*350+(Math.random()-.5)*65;paths.push('<path class="crack-line" d="M '+cx+' '+cy+' L '+mx.toFixed(1)+' '+my.toFixed(1)+' L '+ex.toFixed(1)+' '+ey.toFixed(1)+'"/>');for(var b=0;b<2;b++){var t=.35+b*.22,bx=cx+(ex-cx)*t,by=cy+(ey-cy)*t,side=(Math.random()>.5?1:-1),ba=a+side*(.45+Math.random()*.5),bl=100+Math.random()*145;paths.push('<path class="crack-branch" d="M '+bx.toFixed(1)+' '+by.toFixed(1)+' L '+(bx+Math.cos(ba)*bl).toFixed(1)+' '+(by+Math.sin(ba)*bl).toFixed(1)+'"/>');}}return '<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">'+paths.join("")+'</svg>';}
