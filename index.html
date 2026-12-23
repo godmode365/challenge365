@@ -218,7 +218,7 @@ $("leftText").innerHTML="🔥 Innum "+(365-n)+" Days Left Bro!";
 $("leftDays").innerHTML=365-n;
 $("score").innerHTML=sc+"%";$("ring").style.setProperty("--p",sc);
 $("scoreMsg").innerHTML=sc==100?"PERFECT DAY BRO! 🏆":sc>=70?"Almost perfect ⚡":"Start pannu bro 💪";
-$("streak").innerHTML=streak();$("xp").innerHTML=x;$("level").innerHTML=Math.floor(x/200)+1;$("rank").innerHTML=rankName(x);
+$("streak").innerHTML=streak();$("xp").innerHTML=x;$("level").innerHTML=Math.floor(x/200)+1;$("rank").innerHTML=rankName(x);if(window.updateBossReplayButton)window.updateBossReplayButton();
 var h="";
 T.forEach(function(t){
 h+='<div class="task '+(d.t[t[0]]?"done":"")+'"><button class="tick" onclick="tick(\''+t[0]+'\')">✓</button>';
@@ -540,6 +540,7 @@ window.askTaskReset=function(){$("taskResetDialog").classList.add("active");};
 window.cancelTaskReset=function(){$("taskResetDialog").classList.remove("active");};
 window.confirmTaskReset=function(){var d=day();d.t={};d.w=0;d.h=false;d.popupSeen=[];save();$("taskResetDialog").classList.remove("active");render();toast("Today's tasks reset. Old progress is safe.");};
 function updateBossReplayButton(){var b=$("todayBossReplay");if(b)b.style.display=score(day())===100?"block":"none";}
+window.updateBossReplayButton=updateBossReplayButton;
 var bossReplayMode=false,replayQuoteUsed=[];
 window.replayTodaysBoss=function(){if(score(day())!==100){updateBossReplayButton();return;}bossReplayMode=true;replayQuoteUsed=[];var num=S.bossPlayedDate===today?(Number(S.lastBossNumber)||1):((Number(S.lastBossNumber)||0)%4+1);bossFinished=false;bossVideo.pause();bossVideo.src=bossFiles[num-1];$("bossLabel").textContent="BOSS "+num+" / 4 · REPLAY";$("bossOverlay").style.display="flex";bossVideo.currentTime=0;bossVideo.onended=window.finishBoss;bossVideo.onerror=function(){window.finishBoss();};var p=bossVideo.play();if(p&&p.catch)p.catch(function(){$("bossLabel").textContent="Press Play if video is blocked";});};
 window.saveInstagramId=function(){var v=$("instagramIdInput").value.trim().replace(/^@+/,"").slice(0,30);S.instagramId=v;save();$("shareStatus").textContent=v?"Instagram ID saved for this account.":"Instagram ID cleared.";renderSharePoster();};
@@ -564,7 +565,7 @@ function renderSharePoster(){
  roundRect(ctx,48,1220,984,220,26,"#151b2d","#343c56");ctx.save();ctx.textAlign="center";ctx.fillStyle="#fff";ctx.shadowColor="#eabf58";ctx.shadowBlur=15;
  var words=shareQuote().split(" "),lines=[],line="";ctx.font="italic 700 31px Arial";words.forEach(function(w){var test=line?line+" "+w:w;if(ctx.measureText(test).width>860&&line){lines.push(line);line=w;}else line=test;});if(line)lines.push(line);if(lines.length>4){lines=lines.slice(0,4);lines[3]=lines[3].slice(0,Math.max(0,lines[3].length-3))+"…";}lines.forEach(function(s,i){ctx.fillText(s,540,1285+i*42);});ctx.restore();posterText(ctx,"TODAY'S MOTIVATION",540,1410,"900 18px Arial","#f6c453","center");
  roundRect(ctx,48,1460,984,300,26,"#151b2d","#343c56");posterText(ctx,"MY IMPROVEMENT",88,1516,"900 30px Arial","#f6c453");
- var focusMin=Math.floor((S.focusSeconds||0)/60),focusPct=Math.min(100,focusMin/50*100),disciplinePct=pct,energyPct=Math.round((Number(d.w)||0)/8*100),rows=[["Focus",improvementStars(focusPct)],["Discipline",improvementStars(disciplinePct)],["Energy",improvementStars(energyPct)]];
+ var focusSeconds=S.focusDate===today?(Number(S.focusSeconds)||0):0,focusMin=Math.floor(focusSeconds/60),focusPct=Math.min(100,focusMin/50*100),disciplinePct=pct,energyPct=Math.round((Number(d.w)||0)/8*100),rows=[["Focus",improvementStars(focusPct)],["Discipline",improvementStars(disciplinePct)],["Energy",improvementStars(energyPct)]];
  rows.forEach(function(r,i){var y=1580+i*55;posterText(ctx,r[0],100,y,"700 24px Arial","#e6eaf2");for(var s=1;s<=5;s++)posterText(ctx,s<=r[1]?"★":"☆",440+(s-1)*65,y+2,"900 33px Arial",s<=r[1]?"#f6c453":"#5c6474");});
  var footer=xpNow+" XP  •  LEVEL "+levelNow+"  •  STREAK "+streakNow+(S.instagramId?"  •  @"+S.instagramId:"");var footerSize=22;ctx.font="800 "+footerSize+"px Arial";while(ctx.measureText(footer).width>980&&footerSize>12){footerSize--;ctx.font="800 "+footerSize+"px Arial";}posterText(ctx,footer,540,1830,"800 "+footerSize+"px Arial","#e7eaf2","center");posterText(ctx,"ONE DAY AT A TIME",540,1874,"700 15px Arial","#9ca3af","center");
 }
