@@ -42,3 +42,17 @@ nav#mainNav a[aria-current="page"],nav#mainNav a.active{background:color-mix(in 
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Home hierarchy and fast splash polish */
+.card{animation-duration:.32s}
+#splash{background:radial-gradient(ellipse at 50% 38%,#14251d 0%,#070b09 62%,#030504 100%)}
+#splash .logo{color:var(--a);text-shadow:0 0 22px color-mix(in srgb,var(--a) 55%,transparent)}
+#splash h1{font-size:clamp(30px,9vw,42px);letter-spacing:.035em}
+#splash .splash-year{color:#b7c4bb;letter-spacing:.12em;font-size:11px}
+#home .grid>.mini:nth-child(1){order:2}
+#home .grid>.mini:nth-child(2){order:1}
+#home .grid>.mini:nth-child(3){order:3}
+#home .grid>.mini:nth-child(4){order:5}
+#home .grid>.mini:nth-child(5){order:4}
+#home .grid>.home-poster-card{order:6}
+#home .grid>#todayBossReplay{order:7}
