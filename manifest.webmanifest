@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "MY LIFE SYSTEM 365",
+  "short_name": "LIFE 365",
+  "description": "A daily 365-day personal progress system.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080d12",
+  "theme_color": "#22c55e",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
