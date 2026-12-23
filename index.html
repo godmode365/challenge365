@@ -478,7 +478,8 @@ input{max-width:100%;min-width:0;border-radius:12px}
 .home-poster-open img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;object-position:center}
 #home .today-boss-replay{grid-column:1/-1;order:6;width:100%;margin:0}
 #home .home-theme-panel{order:9;margin:2px 0 0;width:100%;padding:14px}
-#home>button[onclick*="logout"]{order:10;margin:0}
+#home .install-app-btn{order:10;margin:0;width:100%}
+#home>button[onclick*="logout"]{order:11;margin:0}
 #home .home-theme-panel h2{font-size:15px;margin:0 0 10px}
 #home .home-theme-panel .row{gap:8px}
 #home .home-theme-panel .row button{min-width:0;min-height:38px;padding:7px;flex:1}
@@ -528,6 +529,7 @@ Array.prototype.slice.call($("progress").children).forEach(function(el){
  if(el.tagName==="H2"&&/Theme/.test(el.textContent)){themeTitle=el;themeRow=el.nextElementSibling;}
 });
 if(themeTitle&&themeRow){var panel=document.createElement("div");panel.className="card home-theme-panel";panel.appendChild(themeTitle);panel.appendChild(themeRow);$("home").appendChild(panel);}
+var installPrompt=null,installButton=document.createElement("button");installButton.type="button";installButton.className="big install-app-btn";installButton.textContent="⬇ Install App";installButton.addEventListener("click",function(){if(installPrompt){installPrompt.prompt();installPrompt.userChoice.then(function(choice){if(choice&&choice.outcome==="accepted")installButton.textContent="✓ App Installed";installPrompt=null;}).catch(function(){installPrompt=null;});}else{toast("Chrome menu ⋮ → Install app / Add to Home screen.");}});$("home").appendChild(installButton);window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();installPrompt=e;installButton.textContent="⬇ Install App";});window.addEventListener("appinstalled",function(){installPrompt=null;installButton.textContent="✓ App Installed";toast("MY LIFE SYSTEM 365 installed.");});
 var homeButtons=$("home").querySelectorAll("button");
 Array.prototype.forEach.call(homeButtons,function(b){if(/Maths Game/.test(b.textContent))b.remove();});
 var game=$("gamePage");game.style.position="relative";game.style.inset="auto";game.style.zIndex="1";game.style.background="transparent";game.style.padding="0";game.style.overflow="visible";
