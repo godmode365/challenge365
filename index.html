@@ -390,7 +390,7 @@ function groupTasks(){
  var rows=Array.prototype.slice.call(list.querySelectorAll(":scope > .task"));
  if(!rows.length)return;
  var groups=[{name:"MORNING",ids:["wake","phone","water","meditate"]},{name:"DAY",ids:["work","food","study1","study2","read"]},{name:"NIGHT",ids:["journal","cleanroom","sleep"]}];
- var map={};rows.forEach(function(row,i){var btn=row.querySelector("button.tick");var onclick=btn&&btn.getAttribute("onclick")||"";var m=onclick.match(/tick\\('([^']+)'\\)/);if(m)map[m[1]]=row;});
+ var map={};rows.forEach(function(row,i){var btn=row.querySelector("button.tick");var onclick=btn&&btn.getAttribute("onclick")||"";var m=onclick.match(/tick\('([^']+)'\)/);if(m)map[m[1]]=row;});
  list.innerHTML="";
  groups.forEach(function(g){var section=document.createElement("section");var heading=document.createElement("div");heading.className="groupTitle";heading.textContent=g.name;section.appendChild(heading);g.ids.forEach(function(id){if(map[id])section.appendChild(map[id]);});if(section.querySelector(".task"))list.appendChild(section);});
  rows.forEach(function(row){if(!row.parentNode)list.appendChild(row);});
