@@ -103,7 +103,7 @@ body.screenShake{animation:screenJolt .38s linear 2}
 <div class="card mini">🔥 Streak<b id="streak">0</b></div>
 <div class="card mini">⭐ XP<b id="xp">0</b></div>
 <div class="card mini">🏆 Level<b id="level">1</b></div>
-<div class="card mini">📅 Meedhi Days<b id="leftDays">365</b></div><div class="card mini">🎖️ Rank<b id="rank">Starter</b></div>
+<div class="card mini">📅 Meedhi Days<b id="leftDays">365</b></div><div class="card mini">🎖️ Rank<b id="rank">Starter</b></div><div class="grid" style="margin-top:12px"><div class="card mini"><img src="hero-blue.webp" alt="Blue hero" style="width:100%;height:110px;object-fit:contain"><span class="small">HERO</span></div><div class="card mini"><img src="villain-red.webp" alt="Red villain" style="width:100%;height:110px;object-fit:contain"><span class="small">VILLAIN</span></div></div>
 </div>
 <button class="big gold" onclick="openGame()">🧠 Maths Game</button>
 <button class="big alt" onclick="logout()">👤 Logout</button>
@@ -142,7 +142,7 @@ body.screenShake{animation:screenJolt .38s linear 2}
 <a href="#" onclick="showPage('timer');return false">⏱️<br>Timer</a>
 <a href="#" onclick="showPage('graph');return false">📊<br>Graph</a>
 <a href="#" onclick="showPage('music');return false">🎵<br>Music</a>
-<a href="#" onclick="showPage('game');return false">🎮<br>Game</a>
+<a href="#" onclick="openGame();return false">🎮<br>Game</a>
 <a href="#" onclick="showPage('progress');return false">📅<br>Progress</a>
 </nav>
 <div id="graphPage" class="card appPage" style="display:none">
