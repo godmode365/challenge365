@@ -166,6 +166,7 @@ body.screenShake{animation:screenJolt .38s linear 2}
 <div id="bossLabel">BOSS CHALLENGE</div>
 <button class="videoSkip" onclick="finishBoss()">Skip / Close ✕</button>
 </div>
+<div id="quoteBreakOverlay" aria-live="polite"><div id="quoteCracks" aria-hidden="true"></div><div id="quoteBurst" class="quote-burst"><div id="quoteEmoji" class="quote-emoji"></div><div id="quoteHeading" class="quote-heading"></div><div id="quoteText" class="quote-text"></div><div id="quoteTamil" class="quote-tamil"></div><div id="quoteActions" class="quote-actions" style="display:none"><button class="quote-next" onclick="nextBreakQuote()">Next Quote</button><button class="quote-normal" onclick="closeBreakQuotes()">Go To Normal Page</button></div></div></div>
 
 
 <script>
@@ -341,6 +342,37 @@ window.addEventListener("beforeunload",function(){save()});
 </script>
 
 <style>
+
+#quoteBreakOverlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;overflow:hidden;background:#000;padding:24px 18px;color:#fff;text-align:center;isolation:isolate}
+#quoteBreakOverlay.active{display:flex}
+#quoteCracks{position:absolute;inset:-4%;z-index:0;pointer-events:none;opacity:0}
+#quoteCracks svg{width:100%;height:100%;overflow:visible}
+#quoteCracks .crack-line{fill:none;stroke:#fff7d6;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #fbbf24);stroke-dasharray:1500;stroke-dashoffset:1500;animation:crackSpread .52s cubic-bezier(.2,.7,.2,1) forwards}
+#quoteCracks .crack-branch{stroke:#fef3c7;stroke-width:1.25;stroke-dasharray:800;stroke-dashoffset:800;animation:crackSpread .48s .12s ease-out forwards}
+#quoteBreakOverlay.cracking #quoteCracks{opacity:1}
+#quoteBreakOverlay.cracking{animation:quoteScreenShake .34s ease-out}
+#quoteBreakOverlay:after{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(circle at 50% 50%,#fff9 0%,#fbbf2433 12%,transparent 48%);opacity:0;pointer-events:none;animation:crackFlash .62s ease-out forwards}
+.quote-burst{position:relative;z-index:2;width:min(760px,100%);max-height:88vh;overflow-y:auto;opacity:0;transform:scale(.25);filter:drop-shadow(0 0 0 #fbbf24);padding:12px 4px}
+#quoteBreakOverlay.quote-visible .quote-burst{animation:quoteBurst .62s cubic-bezier(.12,.85,.2,1.12) forwards}
+.quote-emoji{font-size:44px;margin-bottom:8px}
+.quote-heading{font-size:clamp(15px,4vw,21px);font-weight:900;letter-spacing:2px;color:#facc15;margin-bottom:12px;text-transform:uppercase}
+.quote-text{font-size:clamp(25px,6.3vw,43px);font-weight:1000;line-height:1.22;color:#fff;text-shadow:0 0 8px #fff,0 0 22px #fbbf24,0 0 42px #f59e0b;margin:0 auto 18px}
+.quote-tamil{font-size:clamp(16px,4vw,21px);line-height:1.5;color:#fde68a;margin:0 auto 18px;max-width:650px}
+.quote-actions{display:flex;flex-direction:column;gap:10px;width:min(390px,100%);margin:12px auto 0}
+.quote-actions button{width:100%;min-height:48px}
+.quote-next{background:linear-gradient(90deg,#facc15,#f59e0b);color:#15100a}
+.quote-normal{background:#fff;color:#111}
+@keyframes crackSpread{to{stroke-dashoffset:0}}
+@keyframes quoteScreenShake{0%,100%{transform:translate(0)}20%{transform:translate(-3px,2px)}45%{transform:translate(3px,-2px)}70%{transform:translate(-2px,-1px)}}
+@keyframes crackFlash{0%{opacity:0}22%{opacity:.95}100%{opacity:0}}
+@keyframes quoteBurst{0%{opacity:0;transform:scale(.25);filter:drop-shadow(0 0 0 #fbbf24)}68%{opacity:1;transform:scale(1.08);filter:drop-shadow(0 0 28px #fbbf24)}100%{opacity:1;transform:scale(1);filter:drop-shadow(0 0 15px #fbbf24)}}
+.task:has(.water){flex-wrap:wrap}
+.task:has(.water)>div:first-of-type{flex:1 1 calc(100% - 62px);min-width:0}
+.task:has(.water)>.xp{flex:1 0 100%;width:100%;margin:0;text-align:right;padding-right:4px}
+.task:has(.water) .water{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;width:100%;max-width:100%;min-width:0}
+.task:has(.water) .cup{min-width:0;width:100%;padding:8px 0;font-size:clamp(12px,3.4vw,16px);border-width:1.5px;border-radius:9px;line-height:1.1}
+@media(prefers-reduced-motion:reduce){#quoteBreakOverlay.cracking,#quoteBreakOverlay.quote-visible .quote-burst{animation-duration:.12s!important}#quoteCracks .crack-line,#quoteCracks .crack-branch{animation-duration:.12s!important}}
+
 .appPage{display:none;max-width:760px;margin:0 auto 18px;min-height:50vh}
 #home,#system,#timerPage,#progress,#gamePage{max-width:760px;margin:0 auto 18px}
 #gamePage{position:relative;inset:auto;z-index:1;background:transparent;padding:0;min-height:50vh;overflow:visible;text-align:left;display:none}
@@ -453,7 +485,7 @@ function playBoss(){
  bossVideo.onended=window.finishBoss;bossVideo.onerror=function(){window.finishBoss();};
  var p=bossVideo.play();if(p&&p.catch)p.catch(function(){$("bossLabel").textContent="Press Play if video is blocked";});
 }
-window.finishBoss=function(){if(bossFinished)return;bossFinished=true;bossVideo.pause();$("bossOverlay").style.display="none";setTimeout(function(){if(typeof quote==="function")quote();},250);};
+window.finishBoss=function(){if(bossFinished)return;bossFinished=true;bossVideo.pause();$("bossOverlay").style.display="none";startBreakQuotes();};
 window.check=function(){
  var d=day();
  if(d.w>=8&&d.t.water&&!d.h){d.h=true;save();setTimeout(function(){hydratedVoice(function(){if(score(day())===100)playBoss();});},2100);return;}
@@ -478,6 +510,16 @@ window.praiseTask=function(id){
  popupTimer=setTimeout(function(){box.style.display="none";},2000);
  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(line.textContent);u.lang="en-US";u.rate=.95;speechSynthesis.speak(u);}catch(e){}
 };
+
+var quoteSequenceToken=0,quoteSpeechTimer=null;
+function playCrackSound(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ac=new AC(),o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.setValueAtTime(920,ac.currentTime);o.frequency.exponentialRampToValueAtTime(180,ac.currentTime+.09);g.gain.setValueAtTime(.045,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.11);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.12);o.onended=function(){ac.close();};}catch(e){}}
+function makeCrackSvg(){var paths=[],cx=500,cy=500;for(var i=0;i<16;i++){var a=(Math.PI*2*i/16)+(Math.random()-.5)*.13,ex=cx+Math.cos(a)*760,ey=cy+Math.sin(a)*760,mx=cx+Math.cos(a)*350+(Math.random()-.5)*65,my=cy+Math.sin(a)*350+(Math.random()-.5)*65;paths.push('<path class="crack-line" d="M '+cx+' '+cy+' L '+mx.toFixed(1)+' '+my.toFixed(1)+' L '+ex.toFixed(1)+' '+ey.toFixed(1)+'"/>');for(var b=0;b<2;b++){var t=.35+b*.22,bx=cx+(ex-cx)*t,by=cy+(ey-cy)*t,side=(Math.random()>.5?1:-1),ba=a+side*(.45+Math.random()*.5),bl=100+Math.random()*145;paths.push('<path class="crack-branch" d="M '+bx.toFixed(1)+' '+by.toFixed(1)+' L '+(bx+Math.cos(ba)*bl).toFixed(1)+' '+(by+Math.sin(ba)*bl).toFixed(1)+'"/>');}}return '<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">'+paths.join("")+'</svg>';}
+function startBreakQuotes(){var overlay=$("quoteBreakOverlay");if(!overlay)return;quoteSequenceToken++;if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);try{speechSynthesis.cancel()}catch(e){}overlay.classList.add("active");overlay.classList.remove("quote-visible","cracking");$("quoteActions").style.display="none";$("quoteTamil").textContent="";$("quoteText").textContent="";runBreakQuote(true);}
+function runBreakQuote(first){var overlay=$("quoteBreakOverlay"),cracks=$("quoteCracks"),token=++quoteSequenceToken;overlay.classList.remove("quote-visible","cracking");cracks.innerHTML=makeCrackSvg();void overlay.offsetWidth;overlay.classList.add("cracking");playCrackSound();setTimeout(function(){if(token!==quoteSequenceToken)return;var used=Array.isArray(S.quoteUsedToday)&&S.quoteUsedDate===today?S.quoteUsedToday:[];if(used.length>=Q.length){$("quoteEmoji").textContent="🏆";$("quoteHeading").textContent="ALL 120 QUOTES COMPLETED";$("quoteText").textContent="You have read every quote for today.";$("quoteTamil").textContent="Indraikku 120 quotes-um padichitta. Naalaikku pudhu shuffle kidaikkum.";$("quoteActions").style.display="flex";overlay.classList.add("quote-visible");return;}var available=[];for(var i=0;i<Q.length;i++)if(used.indexOf(i)===-1)available.push(i);var pick=available[Math.floor(Math.random()*available.length)],q=Q[pick];if(!Array.isArray(S.quoteUsedToday)||S.quoteUsedDate!==today){S.quoteUsedDate=today;S.quoteUsedToday=[];}S.quoteUsedToday.push(pick);S.used=S.quoteUsedToday.slice();save();$("quoteEmoji").textContent=q[0];$("quoteHeading").textContent=q[1];$("quoteText").textContent="“"+q[2]+"”";$("quoteTamil").textContent=q[3];overlay.classList.add("quote-visible");speakQuoteInOrder(q,token);},first?560:480);}
+function speakQuoteInOrder(q,token){var completed=false;function revealButtons(){if(completed||token!==quoteSequenceToken)return;completed=true;$("quoteActions").style.display="flex";}function tamil(){if(token!==quoteSequenceToken)return;try{var t=new SpeechSynthesisUtterance(q[3]);t.lang="ta-IN";t.rate=.88;t.onend=revealButtons;t.onerror=revealButtons;speechSynthesis.speak(t);quoteSpeechTimer=setTimeout(revealButtons,8500);}catch(e){revealButtons();}}try{speechSynthesis.cancel();var en=new SpeechSynthesisUtterance(q[2]);en.lang="en-US";en.rate=.9;en.onend=tamil;en.onerror=tamil;speechSynthesis.speak(en);quoteSpeechTimer=setTimeout(tamil,9000);}catch(e){tamil();}}
+window.nextBreakQuote=function(){if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);try{speechSynthesis.cancel()}catch(e){}$("quoteActions").style.display="none";runBreakQuote(false);};
+window.closeBreakQuotes=function(){quoteSequenceToken++;if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);try{speechSynthesis.cancel()}catch(e){}$("quoteBreakOverlay").classList.remove("active","cracking","quote-visible");showPage("task");};
+
 window.addEventListener("resize",function(){if(window.currentPage==="graph")drawGraph(window.graphMode||1);});
 showPage("home");
 if(!user||!acc[user]){Object.keys(pages).forEach(function(k){pages[k].style.display="none";});}
