@@ -260,7 +260,7 @@ user=n;sessionStorage.setItem("leaderUser",n);enter();
 function logout(){save();sessionStorage.removeItem("leaderUser");location.reload()}
 function tick(id){
 var d=day(),was=!!d.t[id];d.t[id]=!was;if(id=="water")d.w=d.t[id]?8:0;
-render();if(d.t[id]&&!was){praiseTask(id);check()}
+render();if(d.t[id]&&!was)praiseTask(id);check();
 }
 function setWater(n){
 var d=day(),was=!!d.t.water;d.w=d.w==n?n-1:n;d.t.water=d.w>=8;render();
@@ -288,8 +288,8 @@ setTimeout(nextQuote,7000);
 function waterHero(){
 $("scene").style.display="flex";
 $("sceneBox").innerHTML='<div class="battle"><img class="heroImg" style="width:68%" src="hero-blue.webp" alt="Blue masked hero"></div><div class="bubble">Great bro!</div><button class="big gold" id="waterContinue" style="display:none" onclick="closeScene()">➡️ Go To Normal Page</button>';
-var line="Great bro!";function showButton(){var b=$("waterContinue");if(b)b.style.display="block"}
-try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(line);u.lang="en-US";u.rate=.9;u.onend=showButton;speechSynthesis.speak(u);setTimeout(showButton,5000)}catch(e){showButton()}
+function showButton(){var b=$("waterContinue");if(b)b.style.display="block"}
+setTimeout(showButton,1800);
 }
 function quote(){
 if(!Array.isArray(S.used))S.used=[];
@@ -513,7 +513,7 @@ window.finishBoss=function(){if(bossFinished)return;bossFinished=true;bossVideo.
 window.check=function(){
  var d=day(),percent=score(d);
  if(percent<100){bossTriggeredAt100=false;}
- if(d.w>=8&&d.t.water&&!d.h){d.h=true;save();}
+ if(d.w>=8&&d.t.water&&!d.h){d.h=true;save();if(percent<100)setTimeout(waterHero,450);}
  if(percent===100&&!bossTriggeredAt100){bossTriggeredAt100=true;playBoss();}
 };
 function hydratedVoice(done){
