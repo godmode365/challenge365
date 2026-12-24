@@ -982,7 +982,7 @@ function restoreUserData(file){
 window.backupUserData=backupUserData;
 var restoreInput=$("restoreDataFile");if(restoreInput)restoreInput.addEventListener("change",function(){if(this.files&&this.files[0])restoreUserData(this.files[0]);});
 /* ===== PWA SERVICE WORKER REGISTRATION ===== */
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=8").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=9").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
 
 window.addEventListener("resize",function(){if(window.currentPage==="graph")drawGraph(window.graphMode||1);});
 Object.keys(pages).forEach(function(k){pages[k].style.display="none";});
