@@ -344,7 +344,7 @@ user="";accounts();$("loginPage").style.display="flex";
 }
 function tick(id){
 var d=day(),was=!!d.t[id];d.t[id]=!was;if(id=="water")d.w=d.t[id]?8:0;
-if(id==="work")privateWorkoutSyncFromTask(d.t[id]);
+if(id==="work"&&!privateWorkoutUpdatingFromTracker)privateWorkoutSyncFromTask(d.t[id]);
 render();if(d.t[id]&&!was)praiseTask(id);check();if(window.currentPage==="privateActivity")renderPrivateActivity();
 }
 function setWater(n){
@@ -467,13 +467,14 @@ var privateWorkoutDays=[
 {day:"Sunday",title:"Rest",kind:"rest",note:"Full rest. Sapadu, thanni, nalla thookkam. Rest is part of a balanced routine.",items:[
 {id:"sun_rest",name:"Rest Done",dose:"One check-in for today",gear:"No equipment",icon:"🌙"}]}
 ];
-var privateWorkoutSelected=0,privateWorkoutLines=["Super bro, next one!","Form focus pannu bro!","Innum konjam dhaan!","Strong aagura bro!","Last set, full power!","Strong Body is a Strong Weapon!"],privateWorkoutLineIndex=0;
+var privateWorkoutUpdatingFromTracker=false,privateWorkoutSelected=0,privateWorkoutLines=["Super bro, next one!","Form focus pannu bro!","Innum konjam dhaan!","Strong aagura bro!","Last set, full power!","Strong Body is a Strong Weapon!"],privateWorkoutLineIndex=0;
 function privateWorkoutToday(){return(new Date().getDay()+6)%7;}
 function privateWorkoutKey(){return K(new Date());}
 function privateWorkoutData(){if(!S.privateWorkoutByDate||typeof S.privateWorkoutByDate!=="object"||Array.isArray(S.privateWorkoutByDate))S.privateWorkoutByDate={};var k=privateWorkoutKey();if(!S.privateWorkoutByDate[k]||typeof S.privateWorkoutByDate[k]!=="object"||Array.isArray(S.privateWorkoutByDate[k]))S.privateWorkoutByDate[k]={};return S.privateWorkoutByDate[k];}
 function privateWorkoutAllDone(dayData,done){return dayData.items.every(function(item){return !!done[item.id];});}
 function privateWorkoutSyncFromTask(checked){var dayData=privateWorkoutDays[privateWorkoutToday()],done=privateWorkoutData();dayData.items.forEach(function(item){done[item.id]=!!checked;});save();}
-function privateWorkoutUpdateTask(){var dayData=privateWorkoutDays[privateWorkoutToday()],done=privateWorkoutData(),complete=privateWorkoutAllDone(dayData,done),isTaskDone=!!day().t.work;if(complete!==isTaskDone)tick("work");}
+function privateWorkoutUpdateTask(){var dayData=privateWorkoutDays[privateWorkoutToday()],done=privateWorkoutData(),complete=privateWorkoutAllDone(dayData,done),isTaskDone=!!day().t.work;if(complete!==isTaskDone){privateWorkoutUpdatingFromTracker=true;try{tick("work");}finally{privateWorkoutUpdatingFromTracker=false;}}}
+function privateWorkoutBurst(row,icon){var burst=document.createElement("span");burst.className="private-tick-confetti";burst.textContent="✨ 🔥 "+icon+" ✨";row.appendChild(burst);setTimeout(function(){if(burst.parentNode)burst.parentNode.removeChild(burst);},700);}
 function privateWorkoutRenderSchedule(){
 var root=$("privateWorkoutSchedule");if(!root)return;var dayData=privateWorkoutDays[privateWorkoutSelected],todayIndex=privateWorkoutToday(),isToday=privateWorkoutSelected===todayIndex,done=privateWorkoutData(),count=dayData.items.filter(function(item){return !!done[item.id];}).length,total=dayData.items.length,percent=Math.round(count/total*100);
 root.textContent="";
@@ -496,7 +497,7 @@ row.appendChild(copy);
 var cb=document.createElement("input");cb.type="checkbox";cb.checked=checked;cb.disabled=!isToday;cb.setAttribute("aria-label","Mark "+item.name+" complete");cb.addEventListener("change",function(){
 if(!isToday)return;var latest=privateWorkoutData();latest[item.id]=cb.checked;save();privateWorkoutLineIndex=(privateWorkoutLineIndex+1)%privateWorkoutLines.length;
 var line=$("privateWorkoutMotivation");if(line)line.textContent=privateWorkoutLines[privateWorkoutLineIndex];
-row.classList.toggle("is-done",cb.checked);row.classList.remove("tick-burst");void row.offsetWidth;if(cb.checked)row.classList.add("tick-burst");
+row.classList.toggle("is-done",cb.checked);row.classList.remove("tick-burst");void row.offsetWidth;if(cb.checked){row.classList.add("tick-burst");privateWorkoutBurst(row,item.icon);}
 privateWorkoutRenderSchedule();privateWorkoutUpdateTask();
 var remaining=dayData.items.find(function(x){return !privateWorkoutData()[x.id];});
 if(remaining){var target=$("private-exercise-"+remaining.id);if(target)target.scrollIntoView({behavior:window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});}
@@ -506,7 +507,7 @@ else{privateWorkoutComplete();}
 var motivation=document.createElement("p");motivation.id="privateWorkoutMotivation";motivation.className="private-workout-motivation";motivation.textContent=privateWorkoutLines[privateWorkoutLineIndex];root.appendChild(motivation);
 if(dayData.kind==="rest"&&count===total){var moon=document.createElement("div");moon.className="private-rest-moon";moon.textContent="🌙";moon.setAttribute("aria-label","Rest day complete");root.appendChild(moon);}
 }
-function privateWorkoutComplete(){var root=$("privateWorkoutSchedule");if(!root||root.querySelector(".private-workout-complete"))return;var panel=document.createElement("div");panel.className="private-workout-complete";var line=document.createElement("strong");line.textContent="STRONG BODY IS A STRONG WEAPON!";panel.appendChild(line);var sub=document.createElement("span");sub.textContent="Workout Complete";panel.appendChild(sub);root.appendChild(panel);}
+function privateWorkoutComplete(){var root=$("privateWorkoutSchedule");if(!root||root.querySelector(".private-workout-complete"))return;var panel=document.createElement("div");panel.className="private-workout-complete";var line=document.createElement("strong");var isRest=privateWorkoutDays[privateWorkoutToday()].kind==="rest";line.textContent=isRest?"REST DAY COMPLETE":"STRONG BODY IS A STRONG WEAPON!";panel.appendChild(line);var sub=document.createElement("span");sub.textContent=isRest?"Rest is part of progress":"Workout Complete";panel.appendChild(sub);root.appendChild(panel);}
 function renderPrivateActivity(){
 var todayIndex=privateWorkoutToday(),todayData=privateWorkoutData(),tabRoot=$("privateWorkoutTimetable"),page=$("privateActivityPage");if(!tabRoot||!page)return;
 privateWorkoutSelected=todayIndex;tabRoot.textContent="";

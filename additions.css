@@ -102,6 +102,11 @@
 .private-activity-row input{width:19px;height:19px;margin:0;flex:0 0 19px;accent-color:#8b7cff}
 
 /* PRIVATE WEEKLY WORKOUT TRACKER */
+
+.private-exercise{position:relative;overflow:visible}
+.private-tick-confetti{position:absolute;right:38px;top:-15px;z-index:2;pointer-events:none;font-size:15px;font-weight:900;color:#ffe8a3;text-shadow:0 0 8px #ff9d35;animation:privateConfetti .68s ease-out forwards}
+@keyframes privateConfetti{0%{opacity:0;transform:translateY(12px) scale(.45) rotate(-15deg)}25%{opacity:1}100%{opacity:0;transform:translateY(-24px) scale(1.2) rotate(12deg)}}
+
 .private-workout-page{background:linear-gradient(155deg,#111a35f2,#10162bf2);border-color:#7775ff55;max-width:760px;margin:12px auto;padding:14px}
 .private-workout-page .private-head{align-items:flex-start;margin-bottom:12px}
 .private-workout-page .private-head h2{font-size:17px;line-height:1.3;color:#e7eaff;max-width:72%}
