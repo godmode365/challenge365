@@ -78,7 +78,46 @@ nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:900;f
 body.screenShake{animation:screenJolt .38s linear 2}
 @keyframes screenJolt{0%,100%{transform:translate(0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,-3px)}}
 </style><link rel="stylesheet" href="./polish.css?v=6">
-<link rel="stylesheet" href="./additions.css?v=6"></head><body>
+<link rel="stylesheet" href="./additions.css?v=6">
+<style id="life365-part1-style">
+:root{--v2-bg:#0b1020;--v2-card:#141d32;--v2-line:#263552;--v2-text:#f5f7ff;--v2-muted:#a9b5ca;--v2-accent:#6685ff}
+body{background:var(--v2-bg)!important;color:var(--v2-text)!important;padding-bottom:88px!important}
+.card,.loginCard,.private-section{background:var(--v2-card)!important;border:1px solid var(--v2-line)!important;border-radius:22px!important;box-shadow:0 12px 30px #02061755}
+button{transition:transform .18s cubic-bezier(.2,.8,.2,1),background .18s,border-color .18s}
+button:active{transform:scale(.97)}
+.v2-page{display:none;min-height:50vh;animation:v2-enter .34s cubic-bezier(.2,.8,.2,1) both}
+.v2-page.active{display:block}
+@keyframes v2-enter{0%{opacity:.7;transform:translateY(12px) scale(.99)}100%{opacity:1;transform:translateY(0) scale(1)}}
+#mainNav{position:fixed!important;z-index:80;left:10px;right:10px;bottom:10px;display:flex!important;justify-content:space-around;gap:2px;padding:8px;background:#111a2beF!important;border:1px solid #314365;border-radius:20px;backdrop-filter:blur(16px);box-shadow:0 10px 35px #0008}
+#mainNav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;color:#aab7ce;text-decoration:none;border-radius:13px;font-size:11px}
+#mainNav a.active{background:#263b70;color:white}
+#mainNav .nav-icon{font-size:19px;line-height:1.1}
+#home,#system,#timerPage,#graphPage,#progress,#sharePage,#musicPage,#gamePage{width:min(100%,760px);margin:12px auto;padding:clamp(16px,4vw,26px)}
+#home h1{font-size:clamp(25px,6vw,38px)}
+#rank{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:clamp(12px,3vw,16px)}
+.home-quote-v2,.tasks-banner-v2,.focus-quote-v2{display:block;width:100%;border:1px solid #314365;border-radius:18px;overflow:hidden;background:#0a1428;padding:0;margin:16px 0;cursor:pointer}
+.home-quote-v2 img,.tasks-banner-v2 img,.focus-quote-v2 img{display:block;width:100%;height:auto;max-height:220px;object-fit:contain}
+.tasks-banner-v2 img{max-height:150px}
+.v2-focus-card{padding:15px;margin:12px 0 18px;border:1px solid var(--v2-line);border-radius:18px;background:#101a2e}
+.v2-focus-card strong{display:block;margin-bottom:4px}
+.task-edit{font-size:10px!important;line-height:1!important;min-width:13px!important;width:13px!important;height:18px!important;padding:0!important;margin-left:2px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:.42}
+.task-edit:active,.task-edit:focus{opacity:1}
+.task{gap:7px}
+.v2-next-strip{margin:26px 0 4px;padding:10px 12px;border-top:1px solid var(--v2-line);color:var(--v2-muted);font-size:12px}
+.v2-next-strip b{color:var(--v2-text)}
+.v2-fullscreen{position:fixed;inset:0;z-index:9999;background:#030712f5;display:none;align-items:center;justify-content:center;padding:18px}
+.v2-fullscreen.open{display:flex}
+.v2-fullscreen img{max-width:100%;max-height:calc(100dvh - 65px);width:auto;height:auto;object-fit:contain}
+.v2-fullscreen button{position:absolute;right:18px;top:18px;z-index:2;background:#1d2b48;color:white;border:1px solid #50658d;border-radius:12px;padding:10px 14px}
+#loginPage{background:linear-gradient(#071126aa,#071126ee),url('Meta_AI_981607985_1685142331346096_1573296004665294258_n_20261224_135311.webp') center/contain no-repeat fixed!important}
+#loginPage .loginCard{background:#0b1428eF!important;backdrop-filter:blur(12px)}
+#introOverlay .videoSkip{background:#dbe7ff22!important;border:1px solid #ffffff80!important;backdrop-filter:blur(18px);border-radius:16px!important;padding:12px 22px!important}
+#taskPopup{display:none!important}
+.v2-water-cups .cup{transition:transform .2s,filter .2s}
+.v2-water-cups .cup.fill{filter:drop-shadow(0 0 5px #6685ff);transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){.v2-page,button{animation:none!important;transition:none!important}}
+</style>
+</head><body>
 
 <!-- ===== SPLASH ANIMATION ===== -->
 <div id="splash"><div class="logo">365</div>
@@ -1013,4 +1052,83 @@ window.life365Bridge = {
 };
 initializeAuth();
 })();
-</script><script src="./polish.js?v=8" defer></script></body></html>
+</script><script src="./polish.js?v=8" defer></script>
+<script id="life365-part1-script">
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var images={
+quote:"Meta_AI_981905867_2495280937881763_277011503396026654_n_20261224_135341.webp",
+boss:"Meta_AI_935258549_2192002538080318_2399514534915998293_n_20261224_135334.webp",
+secret:"Meta_AI_981770266_1185783403997405_2739028067975731771_n_20261224_135326.webp",
+focus:"Meta_AI_934716284_2454458411967767_6900474793277959294_n_20261224_135319.webp",
+login:"Meta_AI_981607985_1685142331346096_1573296004665294258_n_20261224_135311.webp",
+banner:"Meta_AI_936119282_1159791746923529_2228319834758599313_n_20261224_135305.webp"
+};
+var nodes={home:$("home"),task:$("system"),timer:$("timerPage"),graph:$("graphPage"),progress:$("progress"),share:$("sharePage"),music:$("musicPage"),game:$("gamePage")};
+var oldShow=window.showPage,oldEnter=window.enter,oldRender=window.render;
+var shell=document.createElement("main");shell.id="life365PageShell";
+var pageNames=["home","task","progress","focus","profile"],pages={};
+pageNames.forEach(function(name){var section=document.createElement("section");section.className="v2-page";section.id="v2-"+name;shell.appendChild(section);pages[name]=section;});
+var nav=$("mainNav");
+document.body.insertBefore(shell,nav);
+function move(node,target){if(node&&target)target.appendChild(node);}
+move(nodes.home,pages.home);
+move(nodes.task,pages.task);
+move(nodes.graph,pages.progress);
+move(nodes.progress,pages.progress);
+move(nodes.timer,pages.focus);
+move(nodes.music,pages.focus);
+move(nodes.game,pages.focus);
+move(nodes.share,pages.profile);
+var profileCard=document.createElement("div");profileCard.className="card";profileCard.innerHTML="<h2>Profile</h2><p>Manage your account and personal settings.</p><p>Your existing backup, restore and theme controls remain available in Progress while the profile tools are expanded in Part 2.</p><button class='big alt' type='button' onclick='logout()'>Log out</button>";
+pages.profile.appendChild(profileCard);
+var quote=document.createElement("button");quote.type="button";quote.className="home-quote-v2";quote.innerHTML='<img loading="lazy" decoding="async" alt="You will not always feel strong" src="'+images.quote+'">';
+quote.addEventListener("click",function(){openViewer(images.quote,"You will not always feel strong");});
+pages.home.appendChild(quote);
+var banner=document.createElement("button");banner.type="button";banner.className="tasks-banner-v2";banner.innerHTML='<img loading="lazy" decoding="async" alt="Do not quit" src="'+images.banner+'">';
+banner.addEventListener("click",function(){openViewer(images.banner,"Do not quit");});
+pages.task.insertBefore(banner,nodes.task.firstChild);
+var focusCard=document.createElement("button");focusCard.type="button";focusCard.className="focus-quote-v2";focusCard.innerHTML='<img loading="lazy" decoding="async" alt="Keep training and get stronger" src="'+images.focus+'">';
+focusCard.addEventListener("click",function(){openViewer(images.focus,"Keep training and get stronger");});
+pages.focus.appendChild(focusCard);
+var focusLabel=document.createElement("p");focusLabel.className="small";focusLabel.textContent="Focus timer, music and maths practice";pages.focus.insertBefore(focusLabel,nodes.timer);
+var focusPanel=document.createElement("div");focusPanel.className="v2-focus-card";focusPanel.innerHTML="<strong>Today Focus</strong><span>Choose one important task and give it your full attention.</span>";
+pages.task.insertBefore(focusPanel,nodes.task.querySelector(".task-head")||nodes.task.firstChild);
+var next=document.createElement("div");next.className="v2-next-strip";next.id="v2NextTask";next.textContent="Next task will appear here.";pages.task.appendChild(next);
+var full=document.createElement("div");full.className="v2-fullscreen";full.id="v2ImageViewer";full.innerHTML='<button type="button" aria-label="Close image">Close ✕</button><img alt="">';document.body.appendChild(full);
+full.querySelector("button").addEventListener("click",closeViewer);
+full.addEventListener("click",function(e){if(e.target===full)closeViewer();});
+function openViewer(src,alt){var img=full.querySelector("img");img.src=src;img.alt=alt;full.classList.add("open");document.body.style.overflow="hidden";}
+function closeViewer(){full.classList.remove("open");full.querySelector("img").removeAttribute("src");document.body.style.overflow="";}
+window.openLife365Image=openViewer;
+function buildNav(){nav.innerHTML="";var labels={home:"Home",task:"Tasks",progress:"Progress",focus:"Focus",profile:"Profile"},icons={home:"⌂",task:"✓",progress:"▥",focus:"◷",profile:"○"};pageNames.forEach(function(name){var a=document.createElement("a");a.href="#";a.dataset.page=name;a.innerHTML='<span class="nav-icon">'+icons[name]+'</span><span class="nav-label">'+labels[name]+'</span>';a.addEventListener("click",function(e){e.preventDefault();window.showPage(name);});nav.appendChild(a);});}
+buildNav();
+window.showPage=function(name){
+ if(name==="task")name="task";if(name==="timer"||name==="music"||name==="game")name="focus";if(name==="graph")name="progress";if(name==="share")name="profile";
+ if(!pages[name])name="home";
+ pageNames.forEach(function(k){pages[k].classList.toggle("active",k===name);});
+ Array.prototype.forEach.call(nav.querySelectorAll("a"),function(a){a.classList.toggle("active",a.dataset.page===name);});
+ window.currentPage=name;
+ if(name==="progress"&&typeof window.drawGraph==="function")window.drawGraph(window.graphMode||1);
+ if(name==="profile"&&typeof window.renderSharePoster==="function")window.renderSharePoster();
+ window.scrollTo(0,0);
+};
+window.enter=function(){if(typeof oldEnter==="function")oldEnter();window.showPage("home");};
+window.render=function(){if(typeof oldRender==="function")oldRender();updateNext();};
+function updateNext(){var box=$("v2NextTask");if(!box||!window.T)return;var d=window.day?window.day():null;if(!d)return;var item=window.T.find(function(t){return !d.t[t[0]];});box.innerHTML=item?"<b>Next Task</b> · "+String(window.life365TaskLabel?window.life365TaskLabel(item[0]):item[1]).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];}):"<b>All tasks completed</b>";}
+window.praiseTask=function(id){try{if(window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance("Super bro. Nice bro. Keep it.");u.lang="en-US";u.rate=.95;speechSynthesis.speak(u);}}catch(e){}};
+window.waterHero=function(){};
+var oldCheck=window.check;
+if(typeof oldCheck==="function"){window.check=function(){oldCheck();};}
+function ensurePage(){if($("loginPage").style.display!=="none")return;if(!window.currentPage||window.currentPage==="login")window.showPage("home");}
+var originalInitialize=window.initializeAuth;
+if(typeof originalInitialize==="function"){window.initializeAuth=function(){var result=originalInitialize.apply(this,arguments);Promise.resolve(result).then(ensurePage);return result;};}
+var loginCard=$("loginPage").querySelector(".loginCard");
+if(loginCard){var remember=$("rememberMe");if(remember){remember.disabled=false;remember.checked=true;}}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeViewer();});
+var list=$("list");if(list){var observer=new MutationObserver(updateNext);observer.observe(list,{childList:true,subtree:true});}
+setTimeout(function(){if($("loginPage").style.display==="none")ensurePage();updateNext();},100);
+})();
+</script>
+</body></html>
