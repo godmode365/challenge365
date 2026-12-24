@@ -353,7 +353,8 @@
     const markSeen=()=>{try{localStorage.setItem(key,today);}catch(_){}};
     const close=()=>{markSeen();try{video.pause();}catch(_){}overlay.remove();};
     let seen='';try{seen=localStorage.getItem(key)||'';}catch(_){}
-    if(seen===today){overlay.remove();return;}
+    const forceIntro=new URLSearchParams(location.search).get('intro')==='1';
+    if(seen===today&&!forceIntro){overlay.remove();return;}
     setOverlay(overlay,true);overlay.style.zIndex='75';
     video.removeAttribute('autoplay');video.removeAttribute('muted');video.muted=true;
     video.playsInline=true;video.setAttribute('playsinline','');video.preload='metadata';
@@ -516,11 +517,11 @@
       const d=new Date(Date.now()-(6-i)*86400000),k=dateKey(d),entry=state.days[k];
       return {label:String(d.getDate()),value:entry&&Array.isArray(entry.tasks)?Math.round(entry.tasks.filter(Boolean).length/12*100):0};
     });
-    const goku=new Image();goku.src='Meta_AI_936119282_1159791746923529_2228319834758599313_n_20261224_135305.webp';
+    const goku=new Image();goku.crossOrigin='anonymous';goku.src='Meta_AI_936119282_1159791746923529_2228319834758599313_n_20261224_135305.webp';
     const round=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);};
     const text=(s,x,y,font,color,align='left')=>{ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(s,x,y);};
     const panelBox=(x,y,w,h)=>{round(x,y,w,h,28);ctx.fillStyle=panel;ctx.fill();ctx.strokeStyle=line;ctx.lineWidth=2;ctx.stroke();};
-    const draw=()=>{
+    const draw=(includePhoto=true)=>{
       ctx.clearRect(0,0,W,H);
       const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#090e1b');bg.addColorStop(1,'#0d1222');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
       ctx.save();ctx.strokeStyle='rgba(150,164,205,.12)';ctx.lineWidth=2;
@@ -540,7 +541,7 @@
       const baseY=1140,barW=48,gap=72,startX=205;
       last7.forEach((item,i)=>{const x=startX+i*(barW+gap),height=Math.max(item.value?8:3,item.value*1.1);text(item.value+'%',x+barW/2,baseY-height-12,'500 17px Arial','#dce2f5','center');round(x,baseY-height,barW,height,10);ctx.fillStyle=accent;ctx.fill();text(item.label,x+barW/2,1175,'500 17px Arial',muted,'center');});
       panelBox(48,1225,984,220);
-      if(goku.complete&&goku.naturalWidth){ctx.save();ctx.beginPath();ctx.arc(160,1335,74,0,Math.PI*2);ctx.clip();const s=Math.max(148/goku.width,148/goku.height);ctx.drawImage(goku,160-goku.width*s/2,1335-goku.height*s/2,goku.width*s,goku.height*s);ctx.restore();}
+      ctx.save();ctx.beginPath();ctx.arc(160,1335,74,0,Math.PI*2);ctx.clip();if(includePhoto&&goku.complete&&goku.naturalWidth){const s=Math.max(148/goku.width,148/goku.height);ctx.drawImage(goku,160-goku.width*s/2,1335-goku.height*s/2,goku.width*s,goku.height*s);}else{const glow=ctx.createRadialGradient(160,1335,8,160,1335,78);glow.addColorStop(0,accent);glow.addColorStop(1,'#171e30');ctx.fillStyle=glow;ctx.fillRect(86,1261,148,148);ctx.strokeStyle=accent;ctx.lineWidth=5;ctx.beginPath();ctx.arc(160,1335,69,0,Math.PI*2);ctx.stroke();ctx.font='700 76px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor=accent;ctx.shadowBlur=18;ctx.fillText('⚡',160,1335);}ctx.restore();
       text('See the bigger picture: control your response',600,1315,'italic 600 27px Arial','#fff5df','center');
       text('when pressure rises.',600,1355,'italic 600 27px Arial','#fff5df','center');text("TODAY'S MOTIVATION",600,1410,'500 18px Arial',accent,'center');
       panelBox(48,1470,984,300);text('MY IMPROVEMENT',88,1530,'600 34px Arial',accent);
@@ -548,8 +549,11 @@
       text(xp+' XP  •  LEVEL '+level+'  •  STREAK '+streak+'  •  '+instagramId,540,1840,'600 24px Arial','#e9edf8','center');
       text('ONE DAY AT A TIME',540,1885,'500 17px Arial','#a7afc2','center');
     };
-    if(goku.complete)draw();else{goku.onload=draw;goku.onerror=draw;}
-    screen.hidden=false;screen.style.display='flex';
+    canvas.__redrawPosterWithoutPhoto=()=>{canvas.width=W;canvas.height=H;draw(false);};
+    const show=()=>{try{draw(true);}catch(_){try{canvas.__redrawPosterWithoutPhoto();}catch(__){}}screen.hidden=false;screen.style.display='flex';};
+    const fallback=()=>{try{draw(false);}catch(_){canvas.width=W;canvas.height=H;draw(false);}screen.hidden=false;screen.style.display='flex';};
+    if(goku.complete){if(goku.naturalWidth)show();else fallback();}else{goku.onload=show;goku.onerror=fallback;}
+
   }
   const INSTAGRAM_ID_KEY='my-life-instagram-id-v1';
   function normalizeInstagramId(value){
@@ -577,7 +581,60 @@
       instagramInput.addEventListener('blur',saveInstagramId);
       instagramInput.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();saveInstagramId();instagramInput.blur();}});
     }
-    $('#poster-button')?.addEventListener('click',makePoster);$('#poster-close')?.addEventListener('click',()=>{$('#poster-screen').hidden=true;});$('#poster-download')?.addEventListener('click',()=>{const c=$('#progress-poster');if(!c)return;c.toBlob(b=>{if(!b){showToast('Poster export failed.');return;}const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='my-life-system-progress.png';a.click();URL.revokeObjectURL(u);},'image/png');});$('#poster-share')?.addEventListener('click',async()=>{const c=$('#progress-poster');if(!c)return;try{const b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)throw Error('No poster');const file=new File([b],'my-life-system-progress.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share)await navigator.share({files:[file],title:'My Life System progress'});else{$('#poster-download').click();showToast('Sharing unavailable; poster downloaded.');}}catch(e){if(e.name!=='AbortError')showToast('Share unavailable. Use Download poster.');}});}
+    const loading=$('#poster-loading'),countEl=$('#poster-loading-count'),bar=$('#poster-loading-bar'),energy=$('#poster-loading-energy');
+    let loadingFrame=0;
+    const hideLoading=()=>{if(loadingFrame)cancelAnimationFrame(loadingFrame);loadingFrame=0;if(loading){loading.hidden=true;loading.style.display='none';}};
+    const showLoading=()=>{
+      if(!loading||!countEl||!bar||!energy){makePoster();return;}
+      hideLoading();loading.hidden=false;loading.style.display='flex';countEl.textContent='0';bar.style.width='0%';energy.textContent='TICK TICK TICK';
+      const start=performance.now(),duration=3000;
+      const tick=now=>{
+        try{
+          const progress=Math.min(1,(now-start)/duration),value=Math.min(100,Math.floor(progress*100));
+          countEl.textContent=String(value);bar.style.width=value+'%';
+          if(progress<1){loadingFrame=requestAnimationFrame(tick);return;}
+          energy.textContent='FULL ENERGY';
+          setTimeout(()=>{hideLoading();try{makePoster();}catch(_){hideLoading();showToast('Poster could not be created.');}},180);
+        }catch(_){hideLoading();showToast('Poster could not be created.');}
+      };
+      loadingFrame=requestAnimationFrame(tick);
+    };
+    $('#poster-button')?.addEventListener('click',showLoading);
+    $('#poster-close')?.addEventListener('click',()=>{$('#poster-screen').hidden=true;});
+    const getPosterBlob=async canvas=>{
+      try{
+        const first=await new Promise((resolve,reject)=>{try{canvas.toBlob(blob=>resolve(blob),'image/png');}catch(error){reject(error);}});
+        if(first)return first;
+      }catch(error){
+        if(error&&error.name==='SecurityError'){
+          try{canvas.__redrawPosterWithoutPhoto?.();}catch(_){}
+          try{const retry=await new Promise((resolve,reject)=>{try{canvas.toBlob(blob=>resolve(blob),'image/png');}catch(e){reject(e);}});if(retry)return retry;}catch(_){}
+        }else throw error;
+      }
+      if(canvas.__redrawPosterWithoutPhoto){
+        try{canvas.__redrawPosterWithoutPhoto();const clean=await new Promise((resolve,reject)=>{try{canvas.toBlob(blob=>resolve(blob),'image/png');}catch(error){reject(error);}});if(clean)return clean;}catch(_){}
+      }
+      throw new Error('Poster export failed');
+    };
+    const downloadBlob=blob=>{
+      const url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download='my-life-system-progress.png';a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    };
+    $('#poster-download')?.addEventListener('click',async()=>{
+      const canvas=$('#progress-poster');if(!canvas)return;
+      try{downloadBlob(await getPosterBlob(canvas));}
+      catch(_){showToast('Poster export failed. Please try again.');}
+    });
+    $('#poster-share')?.addEventListener('click',async()=>{
+      const canvas=$('#progress-poster');if(!canvas)return;
+      try{
+        const blob=await getPosterBlob(canvas),file=new File([blob],'my-life-system-progress.png',{type:'image/png'});
+        if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share)await navigator.share({files:[file],title:'My Life System progress'});
+        else{downloadBlob(blob);showToast('Sharing unavailable; poster downloaded.');}
+      }catch(error){if(error.name!=='AbortError')showToast('Share unavailable. Try Download poster.');}
+    });
+  }
   function initBackupRestore(){const input=$('#restore-file');$('#backup-button')?.addEventListener('click',()=>{if(!state)return;const b=new Blob([JSON.stringify({format:'my-life-system-backup',version:1,exportedAt:new Date().toISOString(),state},null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='my-life-system-backup.json';a.click();URL.revokeObjectURL(u);showToast('Backup downloaded.');});$('#restore-button')?.addEventListener('click',()=>input?.click());input?.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;try{const p=JSON.parse(await file.text()),c=p&&p.format==='my-life-system-backup'?p.state:p,ok=c&&c.account&&typeof c.account.name==='string'&&typeof c.account.password==='string'&&c.days&&typeof c.days==='object'&&Number.isFinite(Number(c.totalXP))&&Number(c.totalXP)>=0&&typeof c.createdAt==='string'&&Object.values(c.days).every(d=>d&&Array.isArray(d.tasks)&&d.tasks.length===12&&d.tasks.every(v=>typeof v==='boolean')&&Array.isArray(d.earnedTasks)&&d.earnedTasks.length===12);if(!ok){showToast('Invalid backup. Nothing changed.');return;}if(!confirm('Restore this backup and replace saved progress on this device? This cannot be undone.'))return;state=c;saveAppState();refreshReview();updateDashboard();renderProgress();showToast('Backup restored.');}catch(_){showToast('Could not read backup. Nothing changed.');}finally{input.value='';}});}
   function renderProgress(){renderCalendar();renderGraphs();renderBadges();}
   function initInstall(){let promptEvent=null;const b=$('#install-button');if(!b)return;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;});b.addEventListener('click',async()=>{if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null;return;}showToast('Use browser menu → Add to Home screen / Install app.');});if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>showToast('Offline install setup could not start.'));}
