@@ -189,6 +189,38 @@ button:active{transform:scale(.97)}
 #loginPage{z-index:190}
 #introOverlay{z-index:210}
 </style>
+<style id="life365-phone-test-fix-2">
+#home>h1,#home>.quote,#home>#hello,#home>#leftText,#home>#scoreMsg,#home .mini:has(#leftDays),#home #todayBossReplay{display:none!important}
+#home{gap:9px}#home .ring{order:2;margin:8px auto}
+#home .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#home .home-quote-v2{display:block;width:min(100%,230px);margin:5px auto 0;padding:5px;border:1px solid var(--line);border-radius:14px;background:#080d12;line-height:0}
+#home .home-quote-v2 img{display:block;width:100%;height:105px;object-fit:contain}
+#life365LevelProgress{margin:0 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.035)}
+#life365LevelProgress .level-track{height:8px;margin-top:7px;border-radius:99px;background:#ffffff18;overflow:hidden}
+#life365LevelProgress .level-fill{height:100%;width:0;background:var(--a);border-radius:99px;transition:width .25s ease}
+#system .tasks-banner-v2{display:block;width:100%;margin:0 auto 10px;padding:5px;border:1px solid var(--line);border-radius:14px;background:#080d12;line-height:0}
+#system .tasks-banner-v2 img{display:block;width:100%;height:105px;max-height:105px;object-fit:contain}
+#system .v2-focus-card{margin:0 0 10px}
+#system .v2-next-strip{margin-top:10px;padding:7px 10px;font-size:11px;line-height:1.25;min-height:0;border-radius:10px}
+#v2-focus .focus-quote-v2{display:block;width:min(100%,230px);margin:0 auto 12px;padding:5px;border:1px solid var(--line);border-radius:14px;background:#080d12;line-height:0}
+#v2-focus .focus-quote-v2 img{display:block;width:100%;height:115px;max-height:115px;object-fit:contain}
+#v2-focus #gamePage{display:none;position:relative;inset:auto;z-index:1;width:100%;min-height:0;margin:12px auto;background:transparent;padding:0;overflow:visible}
+#v2-focus #gamePage .loginCard{width:100%;max-width:100%;animation:none}
+#v2-focus #life365StartMath{display:block;width:100%;margin:8px 0 12px}
+#p2aCalendar{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;overflow:hidden;border-radius:14px;padding:9px;background:#07101dcc}
+#p2aCalendar>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.19;z-index:-1;pointer-events:none}
+#p2aCalendar .p2a-day{position:relative;z-index:1;display:grid;place-items:center;min-width:0;min-height:30px;border:1px solid #ffffff25;border-radius:6px;background:#07111ddd;color:#f8fbff;font-size:10px;font-weight:800;text-shadow:0 1px 3px #000}
+#p2aCalendar .p2a-day.today{outline:2px solid #7db7ff;background:#173b67}
+#p2aCalendar .p2a-day.done{background:#145da9;border-color:#76baff;box-shadow:0 0 8px #258bff88}
+#graphPage .row button.active{outline:2px solid #9bc7ff;filter:brightness(1.12)}
+#mainNav{grid-template-columns:repeat(5,minmax(0,1fr))!important;overflow:hidden}
+.videoOverlay{background:#000}
+.videoOverlay video{display:block;max-width:100%;max-height:100%;object-fit:contain;background:#000}
+.videoOverlay .life365-video-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;z-index:1;background:#071126}
+.videoOverlay .videoSkip{z-index:5;background:rgba(220,235,255,.16)!important;border:1px solid rgba(255,255,255,.72)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:16px!important}
+#introOverlay .videoSkip{position:absolute;right:18px;top:calc(env(safe-area-inset-top,0px) + 18px)}
+#bossOverlay .videoSkip{position:absolute;right:18px;top:calc(env(safe-area-inset-top,0px) + 18px)}
+</style>
 </head><body>
 
 <!-- ===== SPLASH ANIMATION ===== -->
@@ -1220,7 +1252,7 @@ function draw(id,arr,key,tipId,suffix){var svg=document.getElementById(id);if(!s
 function show(el){var day=Number(el.getAttribute("data-day")),p=arr[day-1];var t=document.getElementById(tipId);if(t&&p)t.textContent="Day "+day+" · "+p[key]+suffix;}
 svg.addEventListener("click",function(e){var c=e.target.closest("circle[data-day]");if(c)show(c)});svg.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches("circle[data-day]")){e.preventDefault();show(e.target)}});}
 function render(){var arr=points();draw("p2aDaily",arr.slice(-14),"pct","p2aDailyTip","%");draw("p2aXP",arr,"xp","p2aXPTip"," XP");
-var cal=document.getElementById("p2aCalendar");if(cal){var html="";for(var i=1;i<=365;i++){var complete=!!data()[dateForDay(i)]&&pct(data()[dateForDay(i)])===100;html+='<div class="p2a-day'+(complete?" done":"")+(i===startDay()?" today":"")+'" title="Day '+i+(complete?" · Completed":"")+'">'+i+'</div>';}cal.insertAdjacentHTML("beforeend",html);}
+var cal=document.getElementById("p2aCalendar");if(cal){var html="";for(var i=1;i<=365;i++){var complete=!!data()[dateForDay(i)]&&pct(data()[dateForDay(i)])===100;html+='<div class="p2a-day'+(complete?" done":"")+(i===startDay()?" today":"")+'" title="Day '+i+(complete?" · Completed":"")+'">'+i+'</div>';}cal.querySelectorAll(".p2a-day").forEach(function(n){n.remove();});cal.insertAdjacentHTML("beforeend",html);}
 var badges=[["🌱","First Step",1],["🔥","7-Day Streak",7],["⚡","14-Day Streak",14],["🏆","30-Day Streak",30],["💎","100-Day Streak",100],["👑","365-Day Streak",365]],st=typeof streak==="function"?streak():0,b=document.getElementById("p2aBadges");if(b)b.innerHTML=badges.map(function(x){var on=st>=x[2]||(x[2]===1&&arr.some(function(p){return p.pct>0}));return '<div class="p2a-badge'+(on?" unlocked":"")+'"><b>'+x[0]+'</b>'+x[1]+'</div>'}).join("");
 var w=document.getElementById("p2aWeeks");if(w){var weeks=[];for(var j=0;j<4;j++){var vals=arr.slice(Math.max(0,arr.length-28+j*7),Math.max(0,arr.length-28+(j+1)*7));var avg=vals.length?Math.round(vals.reduce(function(a,p){return a+p.pct},0)/vals.length):0;weeks.push(avg);}w.innerHTML=weeks.map(function(v,i){return '<div class="p2a-bar-row"><span>Week '+(i+1)+'</span><div class="p2a-track"><div class="p2a-fill" data-width="'+v+'%"></div></div><b>'+v+'%</b></div>'}).join("");requestAnimationFrame(function(){Array.prototype.forEach.call(w.querySelectorAll(".p2a-fill"),function(el){el.style.width=el.dataset.width})});}
 }
@@ -1322,6 +1354,75 @@ window.finishIntro=afterIntro;
 if(video&&intro){nav.style.display="none";if(login)login.style.display="none";names.forEach(function(k){pages[k].classList.remove("active");});intro.style.display="flex";video.src="Meta_AI_intro_20261223_163413.mp4";video.currentTime=0;video.onended=afterIntro;video.onerror=afterIntro;var play=video.play();if(play&&play.catch)play.catch(function(){});}else{if(login)login.style.display="flex";nav.style.display="none";}
 window.openGame=function(){showPage("focus");if(typeof window.newMath==="function")window.newMath();};var oldClose=window.closeGame;if(typeof oldClose==="function")window.closeGame=function(){oldClose.apply(this,arguments);showPage("focus");};
 window.life365PhonePageTest=function(){return names.every(function(name){return !!pages[name]&&pages[name].classList.contains("v2-page");})&&nav.querySelectorAll("a[data-page]").length===5&&Array.prototype.every.call(nav.querySelectorAll(".nav-label"),function(x){return !!x.textContent.trim();});};
+})();
+</script>
+<script id="life365-phone-test-fix-2">
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)},home=$("home"),task=$("system"),focus=$("v2-focus"),cal=$("p2aCalendar");
+if(!home||!task||!focus)return;
+["h1",".quote","#hello","#leftText","#scoreMsg","#todayBossReplay"].forEach(function(sel){home.querySelectorAll(":scope > "+sel).forEach(function(n){n.remove();});});
+home.querySelectorAll(':scope > button[onclick*="logout"]').forEach(function(n){n.remove();});
+var left=home.querySelector(".mini:has(#leftDays)");if(left)left.remove();
+var homeGrid=home.querySelector(".grid");if(homeGrid){homeGrid.style.gridTemplateColumns="repeat(4,minmax(0,1fr))";homeGrid.querySelectorAll(".mini").forEach(function(n){n.style.display="";});}
+var level=$("life365LevelProgress");if(!level){level=document.createElement("section");level.id="life365LevelProgress";level.innerHTML='<div><b>Level Progress</b> <span id="life365LevelText"></span></div><div class="level-track"><div class="level-fill" id="life365LevelFill"></div></div>';var ring=$("ring");if(ring&&ring.parentNode===home)ring.insertAdjacentElement("afterend",level);else home.insertBefore(level,homeGrid);}
+function updateLevel(){var total=Number(($("xp")&&$("xp").textContent)||0),current=total%200,fill=$("life365LevelFill"),label=$("life365LevelText");if(fill)fill.style.width=(current/2)+"%";if(label)label.textContent=current+" / 200 XP";}
+var oldRender=window.render;if(typeof oldRender==="function"&&!oldRender.__phoneFix2){var wrapped=function(){var r=oldRender.apply(this,arguments);updateLevel();return r;};wrapped.__phoneFix2=true;window.render=wrapped;}updateLevel();
+var homeImg=home.querySelector(".home-quote-v2 img");if(homeImg){homeImg.loading="lazy";homeImg.decoding="async";homeImg.style.objectFit="contain";homeImg.style.height="105px";}
+var banner=task.querySelector(".tasks-banner-v2");if(banner){task.insertBefore(banner,task.firstChild);var bi=banner.querySelector("img");if(bi){bi.style.objectFit="contain";bi.style.height="105px";bi.loading="lazy";bi.decoding="async";}}
+var focusPanel=task.querySelector(".v2-focus-card");if(focusPanel&&banner)banner.insertAdjacentElement("afterend",focusPanel);
+var next=task.querySelector("#v2NextTask");if(next){task.appendChild(next);next.style.fontSize="11px";}
+var goku=focus.querySelector(".focus-quote-v2");if(goku){var gi=goku.querySelector("img");if(gi){gi.style.objectFit="contain";gi.style.height="115px";gi.style.maxHeight="115px";}}
+var game=$("gamePage");if(game){game.style.display="none";game.style.position="relative";game.style.inset="auto";game.style.width="100%";game.style.minHeight="0";
+var start=$("life365StartMath");if(!start){start=document.createElement("button");start.id="life365StartMath";start.type="button";start.textContent="▶ Start Maths Game";if(goku)goku.insertAdjacentElement("afterend",start);else focus.insertBefore(start,game);}
+start.addEventListener("click",function(){game.style.display="block";if(typeof window.newMath==="function")window.newMath();else if(typeof newMath==="function")newMath();game.scrollIntoView({behavior:"smooth",block:"start"});});
+var close=game.querySelector('button[onclick*="closeGame"]');if(close)close.textContent="← Back to Focus";
+var oldClose=window.closeGame;window.closeGame=function(){if(typeof oldClose==="function")oldClose.apply(this,arguments);game.style.display="none";if(window.showPage)window.showPage("focus");};
+window.openGame=function(){if(window.showPage)window.showPage("focus");game.style.display="block";if(typeof window.newMath==="function")window.newMath();else if(typeof newMath==="function")newMath();};}
+if(cal){var bg=cal.querySelector("img");if(bg){bg.style.position="absolute";bg.style.inset="0";bg.style.width="100%";bg.style.height="100%";bg.style.objectFit="cover";bg.style.opacity=".19";bg.style.zIndex="-1";}}
+var oldDraw=window.drawGraph;if(typeof oldDraw==="function"){window.drawGraph=function(mode){mode=Number(mode)===2?2:1;var out=oldDraw(mode),caption=$("graphCaption");if(caption)caption.textContent=mode===1?"Graph 1 · Last 7 days task completion (%)":"Graph 2 · XP growth (cumulative)";var buttons=$("graphPage")&&$("graphPage").querySelectorAll(".row button");if(buttons&&buttons.length>=2){buttons[0].classList.toggle("active",mode===1);buttons[1].classList.toggle("active",mode===2);}return out;};}
+var shareToggle=$("lifePosterBg");if(shareToggle&&!shareToggle.checked){shareToggle.checked=true;shareToggle.dispatchEvent(new Event("change",{bubbles:true}));}
+if(typeof window.renderSharePoster==="function")window.renderSharePoster();
+var rank=$("rank"),rankTarget=rank&&rank.parentElement;if(rankTarget){rankTarget.style.touchAction="manipulation";rankTarget.setAttribute("aria-label","Press and hold Rank for 2 seconds to open Private");}
+var IMG5="Meta_AI_981607985_1685142331346096_1573296004665294258_n_20261224_135311.webp";
+var IMG2="Meta_AI_935258549_2192002538080318_2399514534915998293_n_20261224_135334.webp";
+function setupVideo(id,filename,fallbackSrc){
+ var v=$(id);if(!v)return;
+ var overlay=v.parentElement,skip=overlay&&overlay.querySelector(".videoSkip");
+ v.muted=true;v.defaultMuted=true;v.playsInline=true;v.autoplay=true;v.preload="auto";
+ v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.setAttribute("autoplay","");v.setAttribute("preload","auto");
+ v.poster=fallbackSrc;
+ var fallback=overlay.querySelector(".life365-video-fallback");
+ if(!fallback){fallback=document.createElement("img");fallback.className="life365-video-fallback";fallback.alt="Video preview";fallback.src=fallbackSrc;overlay.insertBefore(fallback,skip||null);}
+ function showFallback(){fallback.style.display="block";v.style.visibility="hidden";if(skip)skip.style.display="block";}
+ function hideFallback(){fallback.style.display="none";v.style.visibility="visible";}
+ v.addEventListener("loadeddata",hideFallback);v.addEventListener("playing",hideFallback);
+ v.addEventListener("error",showFallback);
+ v.addEventListener("stalled",function(){if(v.readyState===0)showFallback();});
+ v.addEventListener("loadstart",function(){v.style.visibility="visible";fallback.style.display="none";});
+ function start(){v.muted=true;var p=v.play();if(p&&typeof p.catch==="function")p.catch(showFallback);}
+ if(filename){v.src=filename;v.load();}
+ return {video:v,play:start,fallback:showFallback};
+}
+var intro=setupVideo("introVideo","Meta_AI_intro_20261223_163413.mp4",IMG5);
+var boss=setupVideo("bossVideo",null,IMG2);
+if(intro){
+ var introOverlay=$("introOverlay"),oldFinish=window.finishIntro;
+ function finishIntroSafe(){if(intro.video)intro.video.pause();if(typeof oldFinish==="function")oldFinish();}
+ window.finishIntro=finishIntroSafe;
+ var wasVisible=introOverlay&&getComputedStyle(introOverlay).display!=="none";
+ if(wasVisible){introOverlay.style.display="flex";intro.play();}
+ var originalPlay=intro.video.play.bind(intro.video);
+ intro.video.play=function(){intro.video.muted=true;return originalPlay();};
+ intro.video.addEventListener("canplay",function(){if(introOverlay&&getComputedStyle(introOverlay).display!=="none")intro.play();});
+}
+if(boss){
+ var bv=boss.video,originalBossPlay=bv.play.bind(bv);
+ bv.play=function(){bv.muted=true;return originalBossPlay();};
+ bv.addEventListener("loadedmetadata",function(){bv.muted=true;});
+}
+window.life365PhoneTest2=function(){return !!(home.querySelector("#dayTag")&&home.querySelector("#ring")&&home.querySelector("#xp")&&home.querySelector("#level")&&home.querySelector("#rank")&&home.querySelector("#streak")&&$("life365LevelProgress")&&task.querySelector(".tasks-banner-v2")&&focus.querySelector(".focus-quote-v2")&&game&&$("life365StartMath")&&cal&&cal.querySelectorAll(".p2a-day").length===365&&intro&&intro.video.hasAttribute("playsinline")&&intro.video.hasAttribute("muted")&&boss&&boss.video.hasAttribute("playsinline"));};
+if(typeof window.render==="function")window.render();
 })();
 </script>
 </body></html>
