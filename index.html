@@ -220,6 +220,33 @@ button:active{transform:scale(.97)}
 .videoOverlay .videoSkip{z-index:5;background:rgba(220,235,255,.16)!important;border:1px solid rgba(255,255,255,.72)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:16px!important}
 #introOverlay .videoSkip{position:absolute;right:18px;top:calc(env(safe-area-inset-top,0px) + 18px)}
 #bossOverlay .videoSkip{position:absolute;right:18px;top:calc(env(safe-area-inset-top,0px) + 18px)}
+
+/* Consolidated mobile bug fixes */
+#home .home-poster-card{display:none!important}
+#home .home-quote-v2{width:min(100%,190px)!important;margin:4px auto!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#home .home-quote-v2 img{width:100%;height:86px!important;max-height:86px;object-fit:contain}
+#home .grid>.mini:has(#rank){white-space:nowrap;min-width:0}
+#rank{white-space:nowrap!important;word-break:keep-all!important;overflow:visible}
+#system #list{display:block!important;visibility:visible!important;min-height:20px}
+#system #list .task-group{display:block;width:100%}
+#system #list .task{display:flex!important;visibility:visible!important;opacity:1!important}
+#system .task-edit{font-size:9px!important;width:12px!important;min-width:12px!important;height:14px!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:.38}
+#p2aCalendar{background:rgba(5,12,24,.76)!important}
+#p2aCalendar>img{z-index:0!important;opacity:.22!important}
+#p2aCalendar .p2a-day{z-index:1!important;background:rgba(4,12,25,.82)!important;color:#fff!important}
+#privateActivityPage.private-page-active{display:block!important;position:relative;z-index:20}
+.videoOverlay .videoSkip,.videoOverlay .video-audio-toggle{position:absolute;z-index:8;min-height:0!important;padding:5px 7px!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff!important;font-size:12px!important;font-weight:800;text-shadow:0 1px 8px #000,0 0 12px #000;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;line-height:1.2}
+#introOverlay .videoSkip,#bossOverlay .videoSkip{right:12px;top:calc(env(safe-area-inset-top,0px) + 10px)}
+#introOverlay .video-audio-toggle,#bossOverlay .video-audio-toggle{left:12px;top:calc(env(safe-area-inset-top,0px) + 10px)}
+.v2-page{animation:v2-phone-enter .24s cubic-bezier(.2,.85,.25,1) both}
+@keyframes v2-phone-enter{0%{opacity:0;transform:translate3d(0,10px,0) scale(.985)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+.v2-page.active>.card,.v2-page.active>#system{animation:phone-card-spring .32s cubic-bezier(.18,.9,.25,1) both}
+.v2-page.active>.card:nth-child(2){animation-delay:25ms}
+.v2-page.active>.card:nth-child(3){animation-delay:50ms}
+@keyframes phone-card-spring{0%{opacity:0;transform:translateY(8px) scale(.985)}75%{opacity:1;transform:translateY(-1px) scale(1.002)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.task.done .tick{animation:phone-tick-draw .22s ease both}
+@keyframes phone-tick-draw{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 0 0 0)}}
+@media(prefers-reduced-motion:reduce){.v2-page,.v2-page.active>.card,.task.done .tick{animation:none!important}}
 </style>
 </head><body>
 
@@ -350,11 +377,13 @@ button:active{transform:scale(.97)}
 </div>
 <div id="introOverlay" class="videoOverlay" style="display:none">
 <video id="introVideo" playsinline preload="none"></video>
+<button type="button" class="video-audio-toggle" id="introSoundButton" onclick="toggleIntroSound()">🔇 Sound</button>
 <button class="videoSkip introSkip" onclick="finishIntro()">Skip <span aria-hidden="true">→</span></button>
 </div>
 <div id="bossOverlay" class="videoOverlay" style="display:none">
 <video id="bossVideo" playsinline preload="none"></video>
 <div id="bossLabel">BOSS CHALLENGE</div>
+<button type="button" class="video-audio-toggle" id="bossSoundButton" onclick="toggleBossSound()">🔇 Sound</button>
 <button class="videoSkip" onclick="finishBoss()">Skip / Close ✕</button>
 </div>
 <div id="homePosterViewer" class="home-poster-viewer" onclick="closeHomePoster()" aria-label="Poster full screen"><button type="button" class="home-poster-close" onclick="event.stopPropagation();closeHomePoster()">✕ Close</button><img data-src="Meta_AI_938275945_2762609987507349_2907522618586205114_n_20261223_154703.webp" alt="Five Vices. One Will. full poster" onclick="event.stopPropagation();closeHomePoster()"></div>
@@ -611,7 +640,7 @@ var privatePinMode="setup";
 window.closePrivatePin=function(){$("privatePinDialog").classList.remove("active");};
 function openPrivatePin(mode){privatePinMode=mode;$("privatePinHeading").textContent=mode==="setup"?"Create private PIN":mode==="change"?"Change private PIN":"Enter private PIN";$("privatePinCurrent").style.display=mode==="setup"?"none":"block";$("privatePinNew").style.display=mode==="open"?"none":"block";$("privatePinConfirm").style.display=mode==="open"?"none":"block";$("privatePinCurrent").value="";$("privatePinNew").value="";$("privatePinConfirm").value="";$("privatePinMessage").textContent="";$("privatePinDialog").classList.add("active");}
 async function pinHash(pin,salt){return makePasswordVerifier(pin,salt);}
-function showPrivateActivity(){Object.keys(pages).forEach(function(k){pages[k].style.display="none";});$("privateActivityPage").style.display="block";$("mainNav").style.display="none";window.currentPage="privateActivity";privateWallIndex=0;privateNoteEditingId="";privateNoteOpenId="";privateNoteFormReset();renderPrivatePage();window.scrollTo(0,0);}
+function showPrivateActivity(){var privatePage=$("privateActivityPage");document.querySelectorAll("#life365PageShell .v2-page").forEach(function(page){page.classList.remove("active");page.style.display="none";});if(privatePage){privatePage.style.display="block";privatePage.classList.add("private-page-active");}var nav=$("mainNav");if(nav)nav.style.display="none";window.currentPage="privateActivity";privateWallIndex=0;privateNoteEditingId="";privateNoteOpenId="";privateNoteFormReset();renderPrivatePage();window.scrollTo(0,0);}
 window.submitPrivatePin=async function(){var one=$("privatePinNew").value,two=$("privatePinConfirm").value;try{if(privatePinMode==="setup"){if(!/^[0-9]{4}$/.test(one)||one!==two){$("privatePinMessage").textContent="Enter the same 4 digit PIN twice.";return;}var salt=newSalt();S.privatePinSalt=salt;S.privatePinVerifier=await pinHash(one,salt);save();$("privatePinDialog").classList.remove("active");showPrivateActivity();return;}if(privatePinMode==="open"){one=$("privatePinCurrent").value;if(!/^[0-9]{4}$/.test(one)){$("privatePinMessage").textContent="Enter your 4 digit PIN.";return;}var candidate=await pinHash(one,S.privatePinSalt);if(!sameVerifier(candidate,S.privatePinVerifier)){var pinCard=$("privatePinDialog").querySelector(".reset-card");if(pinCard){pinCard.classList.remove("p2c-pin-shake");void pinCard.offsetWidth;pinCard.classList.add("p2c-pin-shake");}$("privatePinMessage").textContent="Wrong PIN. Try again.";return;}$("privatePinDialog").classList.remove("active");showPrivateActivity();return;}var current=$("privatePinCurrent").value;if(!/^[0-9]{4}$/.test(current)||!sameVerifier(await pinHash(current,S.privatePinSalt),S.privatePinVerifier)){$("privatePinMessage").textContent="Current PIN is incorrect.";return;}if(!/^[0-9]{4}$/.test(one)||one!==two){$("privatePinMessage").textContent="Enter matching new 4 digit PINs.";return;}var newSaltValue=newSalt();S.privatePinSalt=newSaltValue;S.privatePinVerifier=await pinHash(one,newSaltValue);save();$("privatePinDialog").classList.remove("active");toast("Private PIN changed.");}catch(e){$("privatePinMessage").textContent="Secure PIN storage is unavailable in this browser.";}}
 window.changePrivatePin=function(){openPrivatePin("change");};
 
@@ -920,12 +949,11 @@ window.showPage=showPage;
 window.render=function(){var scoreNode=$("score"),oldPercent=scoreNode?parseInt(scoreNode.textContent,10)||0:0;if(oldRender)oldRender();groupTasks();updateBossReplayButton();if(window.currentPage==="share")renderSharePoster();var newPercent=scoreNode?parseInt(scoreNode.textContent,10)||0:0;if(scoreNode&&oldPercent!==newPercent){var start=performance.now(),duration=220;function countFrame(now){var p=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-p,3);scoreNode.textContent=Math.round(oldPercent+(newPercent-oldPercent)*ease)+"%";if(p<1)requestAnimationFrame(countFrame);}requestAnimationFrame(countFrame);}};
 function groupTasks(){
  var list=$("list");if(!list)return;
- var rows=Array.prototype.slice.call(list.querySelectorAll(":scope > .task"));
- if(!rows.length)return;
- var groups=[{name:"MORNING",ids:["wake","phone","water","meditate"]},{name:"DAY",ids:["work","food","study1","study2","read"]},{name:"NIGHT",ids:["journal","cleanroom","sleep"]}];
- var map={};rows.forEach(function(row,i){var btn=row.querySelector("button.tick");var onclick=btn&&btn.getAttribute("onclick")||"";var m=onclick.match(/tick\('([^']+)'\)/);if(m)map[m[1]]=row;});
+ var rows=Array.prototype.slice.call(list.querySelectorAll(".task"));if(!rows.length){list.innerHTML="";return;}
+ var groups=[{name:"MORNING",ids:["wake","phone","water","meditate"]},{name:"AFTERNOON",ids:["work","food","study1","study2","read"]},{name:"EVENING",ids:["journal","cleanroom","sleep"]}],map={};
+ rows.forEach(function(row){var btn=row.querySelector("button.tick"),onclick=btn&&btn.getAttribute("onclick")||"",m=onclick.match(/tick\(["']([^"']+)["']\)/);if(m)map[m[1]]=row;});
  list.innerHTML="";
- groups.forEach(function(g){var section=document.createElement("section");var heading=document.createElement("div");heading.className="groupTitle";heading.textContent=g.name;section.appendChild(heading);g.ids.forEach(function(id){if(map[id])section.appendChild(map[id]);});if(section.querySelector(".task"))list.appendChild(section);});
+ groups.forEach(function(g){var section=document.createElement("section"),heading=document.createElement("div");section.className="task-group";heading.className="groupTitle";heading.textContent=g.name;section.appendChild(heading);g.ids.forEach(function(id){if(map[id])section.appendChild(map[id]);});if(section.querySelector(".task"))list.appendChild(section);});
  rows.forEach(function(row){if(!row.parentNode)list.appendChild(row);});
 }
 window.enter=function(){if(oldEnter)oldEnter();bossTriggeredAt100=score(day())===100;showPage("home");maybeIntro();};
@@ -1181,8 +1209,6 @@ move(nodes.timer,pages.focus);
 move(nodes.music,pages.focus);
 move(nodes.game,pages.focus);
 move(nodes.share,pages.profile);
-var profileCard=document.createElement("div");profileCard.className="card";profileCard.innerHTML="<h2>Profile</h2><p>Manage your account and personal settings.</p><p>Your existing backup, restore and theme controls remain available in Progress while the profile tools are expanded in Part 2.</p><button class='big alt' type='button' onclick='logout()'>Log out</button>";
-pages.profile.appendChild(profileCard);
 var quote=document.createElement("button");quote.type="button";quote.className="home-quote-v2";quote.innerHTML='<img loading="lazy" decoding="async" alt="You will not always feel strong" src="'+images.quote+'">';
 quote.addEventListener("click",function(){openViewer(images.quote,"You will not always feel strong");});
 pages.home.appendChild(quote);
@@ -1337,7 +1363,6 @@ var pages={};names.forEach(function(name){var page=$("v2-"+name);if(!page){page=
 function move(id,target){var node=$(id);if(node&&target&&node.parentNode!==target)target.appendChild(node);}
 Object.keys(ids).forEach(function(name){ids[name].forEach(function(id){move(id,pages[name]);});});
 var profile=pages.profile;
-if(!profile.querySelector(".profile-section")&&!profile.querySelector(".profile-card-fallback")){var fallback=document.createElement("section");fallback.className="profile-section profile-card-fallback";fallback.innerHTML="<h2>Profile</h2><p class='small'>Account, sharing and app settings.</p><button type='button' class='big alt' id='phoneFixLogout'>Log out</button>";profile.insertBefore(fallback,profile.firstChild);var logout=$("phoneFixLogout");if(logout)logout.addEventListener("click",function(){if(typeof window.logout==="function")window.logout();});}
 var backup=$("progress")&&$("progress").querySelector(".backup-tools");if(backup&&!profile.contains(backup))profile.appendChild(backup);
 var game=$("gamePage");if(game){game.style.position="relative";game.style.inset="auto";game.style.zIndex="1";game.style.background="transparent";game.style.padding="0";game.style.overflow="visible";}
 function normalize(name){if(name==="timer"||name==="music"||name==="game")return"focus";if(name==="graph")return"progress";if(name==="share")return"profile";return names.indexOf(name)>=0?name:"home";}
@@ -1368,10 +1393,10 @@ var homeGrid=home.querySelector(".grid");if(homeGrid){homeGrid.style.gridTemplat
 var level=$("life365LevelProgress");if(!level){level=document.createElement("section");level.id="life365LevelProgress";level.innerHTML='<div><b>Level Progress</b> <span id="life365LevelText"></span></div><div class="level-track"><div class="level-fill" id="life365LevelFill"></div></div>';var ring=$("ring");if(ring&&ring.parentNode===home)ring.insertAdjacentElement("afterend",level);else home.insertBefore(level,homeGrid);}
 function updateLevel(){var total=Number(($("xp")&&$("xp").textContent)||0),current=total%200,fill=$("life365LevelFill"),label=$("life365LevelText");if(fill)fill.style.width=(current/2)+"%";if(label)label.textContent=current+" / 200 XP";}
 var oldRender=window.render;if(typeof oldRender==="function"&&!oldRender.__phoneFix2){var wrapped=function(){var r=oldRender.apply(this,arguments);updateLevel();return r;};wrapped.__phoneFix2=true;window.render=wrapped;}updateLevel();
-var homeImg=home.querySelector(".home-quote-v2 img");if(homeImg){homeImg.loading="lazy";homeImg.decoding="async";homeImg.style.objectFit="contain";homeImg.style.height="105px";}
+home.querySelectorAll(".home-poster-card,#todayFocus,#nextTask,.today-focus,.next-task").forEach(function(n){n.remove();});home.querySelectorAll("#life365LevelProgress").forEach(function(n,i){if(i)n.remove();});var homeImg=home.querySelector(".home-quote-v2 img");if(homeImg){homeImg.loading="lazy";homeImg.decoding="async";homeImg.style.objectFit="contain";homeImg.style.height="86px";homeImg.style.maxHeight="86px";}var homeQuote=home.querySelector(".home-quote-v2");if(homeQuote){homeQuote.style.width="min(100%,190px)";homeQuote.style.margin="4px auto";}
 var banner=task.querySelector(".tasks-banner-v2");if(banner){task.insertBefore(banner,task.firstChild);var bi=banner.querySelector("img");if(bi){bi.style.objectFit="contain";bi.style.height="105px";bi.loading="lazy";bi.decoding="async";}}
 var focusPanel=task.querySelector(".v2-focus-card");if(focusPanel&&banner)banner.insertAdjacentElement("afterend",focusPanel);
-var next=task.querySelector("#v2NextTask");if(next){task.appendChild(next);next.style.fontSize="11px";}
+var next=task.querySelector("#v2NextTask");if(next){task.appendChild(next);next.style.fontSize="10px";next.style.marginTop="8px";}var listNode=$("list");if(listNode){listNode.style.display="block";listNode.style.visibility="visible";listNode.querySelectorAll(".task").forEach(function(row){row.style.display="flex";row.style.visibility="visible";});}
 var goku=focus.querySelector(".focus-quote-v2");if(goku){var gi=goku.querySelector("img");if(gi){gi.style.objectFit="contain";gi.style.height="115px";gi.style.maxHeight="115px";}}
 var game=$("gamePage");if(game){game.style.display="none";game.style.position="relative";game.style.inset="auto";game.style.width="100%";game.style.minHeight="0";
 var start=$("life365StartMath");if(!start){start=document.createElement("button");start.id="life365StartMath";start.type="button";start.textContent="▶ Start Maths Game";if(goku)goku.insertAdjacentElement("afterend",start);else focus.insertBefore(start,game);}
@@ -1379,11 +1404,11 @@ start.addEventListener("click",function(){game.style.display="block";if(typeof w
 var close=game.querySelector('button[onclick*="closeGame"]');if(close)close.textContent="← Back to Focus";
 var oldClose=window.closeGame;window.closeGame=function(){if(typeof oldClose==="function")oldClose.apply(this,arguments);game.style.display="none";if(window.showPage)window.showPage("focus");};
 window.openGame=function(){if(window.showPage)window.showPage("focus");game.style.display="block";if(typeof window.newMath==="function")window.newMath();else if(typeof newMath==="function")newMath();};}
-if(cal){var bg=cal.querySelector("img");if(bg){bg.style.position="absolute";bg.style.inset="0";bg.style.width="100%";bg.style.height="100%";bg.style.objectFit="cover";bg.style.opacity=".19";bg.style.zIndex="-1";}}
+if(cal){var bg=cal.querySelector("img");if(bg){bg.style.position="absolute";bg.style.inset="0";bg.style.width="100%";bg.style.height="100%";bg.style.objectFit="cover";bg.style.opacity=".22";bg.style.zIndex="0";bg.style.pointerEvents="auto";bg.loading="lazy";bg.decoding="async";bg.addEventListener("click",function(e){e.stopPropagation();if(window.openLife365Image)window.openLife365Image(bg.currentSrc||bg.src,"365-day calendar background");});}cal.style.position="relative";cal.style.isolation="isolate";cal.querySelectorAll(".p2a-day").forEach(function(day){day.style.position="relative";day.style.zIndex="1";});}
 var oldDraw=window.drawGraph;if(typeof oldDraw==="function"){window.drawGraph=function(mode){mode=Number(mode)===2?2:1;var out=oldDraw(mode),caption=$("graphCaption");if(caption)caption.textContent=mode===1?"Graph 1 · Last 7 days task completion (%)":"Graph 2 · XP growth (cumulative)";var buttons=$("graphPage")&&$("graphPage").querySelectorAll(".row button");if(buttons&&buttons.length>=2){buttons[0].classList.toggle("active",mode===1);buttons[1].classList.toggle("active",mode===2);}return out;};}
 var shareToggle=$("lifePosterBg");if(shareToggle&&!shareToggle.checked){shareToggle.checked=true;shareToggle.dispatchEvent(new Event("change",{bubbles:true}));}
 if(typeof window.renderSharePoster==="function")window.renderSharePoster();
-var rank=$("rank"),rankTarget=rank&&rank.parentElement;if(rankTarget){rankTarget.style.touchAction="manipulation";rankTarget.setAttribute("aria-label","Press and hold Rank for 2 seconds to open Private");}
+var rank=$("rank"),rankTarget=rank&&rank.parentElement;if(rankTarget){rankTarget.style.touchAction="manipulation";rankTarget.style.whiteSpace="nowrap";rankTarget.style.minWidth="0";rankTarget.setAttribute("aria-label","Press and hold Rank for 2 seconds to open Private");}if(rank){rank.style.whiteSpace="nowrap";rank.style.wordBreak="keep-all";rank.style.display="block";}
 var IMG5="Meta_AI_981607985_1685142331346096_1573296004665294258_n_20261224_135311.webp";
 var IMG2="Meta_AI_935258549_2192002538080318_2399514534915998293_n_20261224_135334.webp";
 function setupVideo(id,filename,fallbackSrc){
@@ -1422,7 +1447,14 @@ if(boss){
  bv.addEventListener("loadedmetadata",function(){bv.muted=true;});
 }
 window.life365PhoneTest2=function(){return !!(home.querySelector("#dayTag")&&home.querySelector("#ring")&&home.querySelector("#xp")&&home.querySelector("#level")&&home.querySelector("#rank")&&home.querySelector("#streak")&&$("life365LevelProgress")&&task.querySelector(".tasks-banner-v2")&&focus.querySelector(".focus-quote-v2")&&game&&$("life365StartMath")&&cal&&cal.querySelectorAll(".p2a-day").length===365&&intro&&intro.video.hasAttribute("playsinline")&&intro.video.hasAttribute("muted")&&boss&&boss.video.hasAttribute("playsinline"));};
-if(typeof window.render==="function")window.render();
+
+ function bindVideoSound(videoId,buttonId){var v=$(videoId),b=$(buttonId);if(!v||!b)return;function refresh(){var on=!v.muted;b.textContent=on?"🔊 Sound":"🔇 Sound";b.setAttribute("aria-pressed",on?"true":"false");}function toggle(){var on=v.muted;v.muted=!on;v.defaultMuted=!on;if(on){v.volume=1;var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;refresh();});}v.dataset.soundOn=on?"1":"0";refresh();}b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();toggle();});v.addEventListener("click",toggle);v.addEventListener("loadedmetadata",refresh);refresh();var oldPlay=v.play.bind(v);v.play=function(){v.muted=v.dataset.soundOn!=="1";return oldPlay();};}
+ bindVideoSound("introVideo","introSoundButton");bindVideoSound("bossVideo","bossSoundButton");
+ document.querySelectorAll(".home-quote-v2 img,.tasks-banner-v2 img,.focus-quote-v2 img,#privateWallGallery img").forEach(function(img){img.loading="lazy";img.decoding="async";img.style.objectFit="contain";});
+ var levelBlocks=home.querySelectorAll("#life365LevelProgress");levelBlocks.forEach(function(el,i){if(i)el.remove();});
+ home.querySelectorAll(".v2-focus-card,.v2-next-strip").forEach(function(el){el.remove();});
+ var profileRoot=$("v2-profile");if(profileRoot)profileRoot.querySelectorAll(".profile-card-fallback").forEach(function(el){el.remove();});
+ if(typeof window.render==="function")window.render();
 })();
 </script>
 </body></html>
