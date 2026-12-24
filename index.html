@@ -78,7 +78,7 @@ nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:900;f
 body.screenShake{animation:screenJolt .38s linear 2}
 @keyframes screenJolt{0%,100%{transform:translate(0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,-3px)}}
 </style><link rel="stylesheet" href="./polish.css?v=5">
-<link rel="stylesheet" href="./additions.css?v=4"></head><body>
+<link rel="stylesheet" href="./additions.css?v=5"></head><body>
 
 <!-- ===== SPLASH ANIMATION ===== -->
 <div id="splash"><div class="logo">365</div>
@@ -146,7 +146,42 @@ body.screenShake{animation:screenJolt .38s linear 2}
 <div class="toast" id="toast"></div><div id="taskPopup"><img src="hero-blue.webp" alt="Blue masked hero"><div class="bubble" id="taskDialogue"></div></div>
 
 <div id="privatePinDialog" class="reset-dialog"><div class="reset-card"><h3 id="privatePinHeading">Private access</h3><input id="privatePinCurrent" type="password" inputmode="numeric" maxlength="4" placeholder="Current 4 digit PIN" style="display:none"><input id="privatePinNew" type="password" inputmode="numeric" maxlength="4" placeholder="Create 4 digit PIN"><input id="privatePinConfirm" type="password" inputmode="numeric" maxlength="4" placeholder="Confirm PIN"><p id="privatePinMessage" class="small" aria-live="polite"></p><div class="reset-actions"><button class="alt" onclick="closePrivatePin()">Cancel</button><button onclick="submitPrivatePin()">Continue</button></div></div></div>
-<div id="privateActivityPage" class="card appPage private-page" style="display:none"><div class="private-head"><h2>Private</h2><button class="alt" onclick="showPage('home')">← Home</button></div><p class="private-coming-soon">Coming soon</p><button class="big alt" onclick="changePrivatePin()">Change PIN</button></div>
+<div id="privateActivityPage" class="card appPage private-page" style="display:none">
+<div class="private-head"><h2>Private</h2><button class="alt" onclick="showPage('home')">← Home</button></div>
+<section class="private-section private-wall-card">
+<h3>Motivation Wall</h3>
+<div id="privateWallLine" class="private-wall-line" aria-live="polite"></div>
+<button type="button" class="private-action" onclick="privateWallNext()">Next line</button>
+<div class="private-owner-line-form"><input id="privateWallNewLine" type="text" maxlength="120" placeholder="Add your own line"><button type="button" class="private-action" onclick="privateWallAdd()">Add line</button></div>
+<div id="privateWallOwnedLines" class="private-owned-lines"></div>
+</section>
+<section class="private-section private-goal-card">
+<h3>Goal Vault</h3>
+<div id="privateGoalDisplay" class="private-goal-display"></div>
+<div id="privateGoalEditor" class="private-goal-editor">
+<textarea id="privateGoalInput" maxlength="180" rows="3" placeholder="Type your big goal bro"></textarea>
+<label class="private-date-label" for="privateGoalDate">Target date (optional)</label>
+<input id="privateGoalDate" type="date">
+<button type="button" class="private-action" onclick="privateGoalSave()">Save goal</button>
+</div>
+<button type="button" id="privateGoalEditButton" class="private-action private-goal-edit-button" onclick="privateGoalEdit()" style="display:none">Edit goal</button>
+</section>
+<section class="private-section private-notes-card">
+<h3>Private Notes</h3>
+<input id="privateNoteSearch" type="search" placeholder="Search private notes..." oninput="privateNotesRender()">
+<div class="private-note-editor">
+<input id="privateNoteTitle" type="text" maxlength="80" placeholder="Note title">
+<textarea id="privateNoteText" rows="4" placeholder="Write a private note..." oninput="privateNoteCount()"></textarea>
+<div id="privateNoteCount" class="private-note-count">0 / 2000</div>
+<p id="privateNoteWarning" class="private-note-warning" role="status"></p>
+<div class="private-note-actions"><button type="button" class="private-action" onclick="privateNoteSave()">Save note</button><button type="button" id="privateNoteCancel" class="private-action private-secondary" onclick="privateNoteCancelEdit()" style="display:none">Cancel edit</button></div>
+</div>
+<div id="privateNoteDetail" class="private-note-detail" style="display:none"></div>
+<div id="privateNotesList" class="private-notes-list"></div>
+</section>
+<p class="private-backup-warning">Backup file safe-aa vechuko bro, private notes irukku.</p>
+<button class="big alt private-change-pin" onclick="changePrivatePin()">Change PIN</button>
+</div>
 <nav id="mainNav" aria-label="Main navigation">
 <a href="#" data-page="home" onclick="showPage('home');return false"><span class="nav-icon">⌂</span><span class="nav-label">Home</span></a>
 <a href="#" data-page="task" onclick="showPage('task');return false"><span class="nav-icon">✓</span><span class="nav-label">Task</span></a>
@@ -431,9 +466,110 @@ var privatePinMode="setup";
 window.closePrivatePin=function(){$("privatePinDialog").classList.remove("active");};
 function openPrivatePin(mode){privatePinMode=mode;$("privatePinHeading").textContent=mode==="setup"?"Create private PIN":mode==="change"?"Change private PIN":"Enter private PIN";$("privatePinCurrent").style.display=mode==="setup"?"none":"block";$("privatePinNew").style.display=mode==="open"?"none":"block";$("privatePinConfirm").style.display=mode==="open"?"none":"block";$("privatePinCurrent").value="";$("privatePinNew").value="";$("privatePinConfirm").value="";$("privatePinMessage").textContent="";$("privatePinDialog").classList.add("active");}
 async function pinHash(pin,salt){return makePasswordVerifier(pin,salt);}
-function showPrivateActivity(){Object.keys(pages).forEach(function(k){pages[k].style.display="none";});$("privateActivityPage").style.display="block";$("mainNav").style.display="none";window.currentPage="privateActivity";window.scrollTo(0,0);}
+function showPrivateActivity(){Object.keys(pages).forEach(function(k){pages[k].style.display="none";});$("privateActivityPage").style.display="block";$("mainNav").style.display="none";window.currentPage="privateActivity";privateWallIndex=0;privateNoteEditingId="";privateNoteOpenId="";privateNoteFormReset();renderPrivatePage();window.scrollTo(0,0);}
 window.submitPrivatePin=async function(){var one=$("privatePinNew").value,two=$("privatePinConfirm").value;try{if(privatePinMode==="setup"){if(!/^[0-9]{4}$/.test(one)||one!==two){$("privatePinMessage").textContent="Enter the same 4 digit PIN twice.";return;}var salt=newSalt();S.privatePinSalt=salt;S.privatePinVerifier=await pinHash(one,salt);save();$("privatePinDialog").classList.remove("active");showPrivateActivity();return;}if(privatePinMode==="open"){one=$("privatePinCurrent").value;if(!/^[0-9]{4}$/.test(one)){$("privatePinMessage").textContent="Enter your 4 digit PIN.";return;}var candidate=await pinHash(one,S.privatePinSalt);if(!sameVerifier(candidate,S.privatePinVerifier)){$("privatePinMessage").textContent="Wrong PIN. Try again.";return;}$("privatePinDialog").classList.remove("active");showPrivateActivity();return;}var current=$("privatePinCurrent").value;if(!/^[0-9]{4}$/.test(current)||!sameVerifier(await pinHash(current,S.privatePinSalt),S.privatePinVerifier)){$("privatePinMessage").textContent="Current PIN is incorrect.";return;}if(!/^[0-9]{4}$/.test(one)||one!==two){$("privatePinMessage").textContent="Enter matching new 4 digit PINs.";return;}var newSaltValue=newSalt();S.privatePinSalt=newSaltValue;S.privatePinVerifier=await pinHash(one,newSaltValue);save();$("privatePinDialog").classList.remove("active");toast("Private PIN changed.");}catch(e){$("privatePinMessage").textContent="Secure PIN storage is unavailable in this browser.";}}
 window.changePrivatePin=function(){openPrivatePin("change");};
+
+/* Private-only data. Stored inside the signed-in account data object and never read by public pages. */
+var privateWallDefaults=["Strong Body is a Strong Weapon!","Super bro, next one!","Form focus pannu bro!","Innum konjam dhaan!","Strong aagura bro!","Last set, full power!","Never give up bro!"];
+var privateWallIndex=0,privateNoteEditingId="",privateNoteOpenId="";
+function privateVaultData(){
+ if(!S.privateVault||typeof S.privateVault!=="object"||Array.isArray(S.privateVault))S.privateVault={};
+ var v=S.privateVault;
+ if(!v.goal||typeof v.goal!=="object"||Array.isArray(v.goal))v.goal={text:"",date:""};
+ if(typeof v.goal.text!=="string")v.goal.text="";
+ v.goal.text=v.goal.text.slice(0,180);
+ if(typeof v.goal.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v.goal.date)||isNaN(Date.parse(v.goal.date+"T00:00:00")))v.goal.date="";
+ if(!Array.isArray(v.notes))v.notes=[];
+ v.notes=v.notes.filter(function(n){return n&&typeof n==="object"&&!Array.isArray(n);}).slice(0,500).map(function(n,i){
+  var created=typeof n.createdAt==="string"&& !isNaN(Date.parse(n.createdAt))?n.createdAt:new Date().toISOString();
+  var updated=typeof n.updatedAt==="string"&& !isNaN(Date.parse(n.updatedAt))?n.updatedAt:created;
+  return{id:typeof n.id==="string"?n.id:"legacy-"+i,title:typeof n.title==="string"?n.title.slice(0,80):"",text:typeof n.text==="string"?n.text.slice(0,2000):"",createdAt:created,updatedAt:updated};
+ });
+ if(!Array.isArray(v.ownerLines))v.ownerLines=[];
+ v.ownerLines=v.ownerLines.filter(function(x){return typeof x==="string"&&x.trim();}).slice(0,50).map(function(x){return x.trim().slice(0,120);});
+ return v;
+}
+function privateDateLabel(value){if(!value)return"";var d=new Date(value);return isNaN(d.getTime())?"":d.toLocaleString();}
+function privateRenderPage(){privateWallRender();privateGoalRender();privateNotesRender();privateNoteCount();}
+function privateWallLines(){return privateWallDefaults.concat(privateVaultData().ownerLines);}
+function privateWallRender(){
+ var line=$("privateWallLine"),all=privateWallLines();if(!line)return;
+ if(privateWallIndex<0||privateWallIndex>=all.length)privateWallIndex=0;
+ line.classList.remove("private-wall-change");void line.offsetWidth;line.textContent=all[privateWallIndex];line.classList.add("private-wall-change");
+ var own=$("privateWallOwnedLines");if(!own)return;own.textContent="";
+ privateVaultData().ownerLines.forEach(function(value,index){
+  var row=document.createElement("div");row.className="private-owned-line";
+  var label=document.createElement("span");label.textContent=value;row.appendChild(label);
+  var del=document.createElement("button");del.type="button";del.className="private-delete-line";del.textContent="Delete";
+  del.addEventListener("click",function(){if(!window.confirm("Delete this custom motivation line?"))return;var v=privateVaultData();v.ownerLines.splice(index,1);save();var max=privateWallLines().length;privateWallIndex=max?Math.min(privateWallIndex,max-1):0;privateWallRender();});
+  row.appendChild(del);own.appendChild(row);
+ });
+}
+window.privateWallNext=function(){var all=privateWallLines();if(!all.length)return;privateWallIndex=(privateWallIndex+1)%all.length;privateWallRender();};
+window.privateWallAdd=function(){
+ var input=$("privateWallNewLine"),value=input.value.trim();if(!value){toast("Type your line first.");return;}if(value.length>120){toast("Maximum 120 characters.");return;}
+ var v=privateVaultData();if(v.ownerLines.length>=50){toast("Maximum 50 custom lines.");return;}
+ v.ownerLines.push(value);save();privateWallIndex=privateWallDefaults.length+v.ownerLines.length-1;input.value="";privateWallRender();
+};
+function privateGoalRender(){
+ var v=privateVaultData(),display=$("privateGoalDisplay"),editor=$("privateGoalEditor"),edit=$("privateGoalEditButton");if(!display||!editor||!edit)return;
+ display.textContent="";editor.style.display=v.goal.text?"none":"block";edit.style.display=v.goal.text?"inline-flex":"none";
+ if(v.goal.text){var goal=document.createElement("div");goal.className="private-goal-text";goal.textContent=v.goal.text;display.appendChild(goal);
+  if(v.goal.date){var target=new Date(v.goal.date+"T00:00:00"),now=new Date();now.setHours(0,0,0,0);var left=Math.round((target.getTime()-now.getTime())/86400000);var days=document.createElement("div");days.className="private-goal-days";days.textContent=left>0?left+" days left":left===0?"Target date is today":"Target date passed";display.appendChild(days);}
+ }
+ $("privateGoalInput").value=v.goal.text;$("privateGoalDate").value=v.goal.date;
+}
+window.privateGoalEdit=function(){$("privateGoalEditor").style.display="block";$("privateGoalEditButton").style.display="none";$("privateGoalInput").focus();};
+window.privateGoalSave=function(){
+ var text=$("privateGoalInput").value.trim(),date=$("privateGoalDate").value;
+ if(!text){toast("Type your goal before saving.");return;}if(text.length>180){toast("Goal must be 180 characters or less.");return;}
+ if(date&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(Date.parse(date+"T00:00:00")))){toast("Choose a valid target date.");return;}
+ var v=privateVaultData();v.goal={text:text,date:date};save();privateGoalRender();toast("Goal saved privately.");
+};
+function privateNoteFormReset(){var title=$("privateNoteTitle"),body=$("privateNoteText"),warning=$("privateNoteWarning"),cancel=$("privateNoteCancel");if(title)title.value="";if(body)body.value="";if(warning)warning.textContent="";if(cancel)cancel.style.display="none";privateNoteEditingId="";privateNoteCount();}
+window.privateNoteCount=function(){var body=$("privateNoteText"),counter=$("privateNoteCount"),warning=$("privateNoteWarning");if(!body||!counter||!warning)return;var n=body.value.length;counter.textContent=n+" / 2000";warning.textContent=n>2000?"Maximum 2000 characters. Shorten your note before saving.":"";};
+window.privateNoteCancelEdit=function(){privateNoteFormReset();};
+window.privateNoteSave=function(){
+ var title=$("privateNoteTitle").value.trim(),textValue=$("privateNoteText").value;
+ if(!title){$("privateNoteWarning").textContent="Add a note title first.";return;}
+ if(!textValue.trim()){$("privateNoteWarning").textContent="Write your note before saving.";return;}
+ if(textValue.length>2000){$("privateNoteWarning").textContent="Maximum 2000 characters. Shorten your note before saving.";return;}
+ var v=privateVaultData(),now=new Date().toISOString(),existing=v.notes.find(function(n){return n.id===privateNoteEditingId;});
+ if(existing){existing.title=title;existing.text=textValue;existing.updatedAt=now;}
+ else{v.notes.push({id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9),title:title,text:textValue,createdAt:now,updatedAt:now});}
+ privateNoteOpenId=existing?existing.id:"";save();privateNoteFormReset();privateNotesRender();toast(existing?"Private note updated.":"Private note saved.");
+};
+window.privateNoteEdit=function(id){
+ var n=privateVaultData().notes.find(function(x){return x.id===id;});if(!n)return;
+ privateNoteEditingId=id;$("privateNoteTitle").value=n.title;$("privateNoteText").value=n.text;$("privateNoteCancel").style.display="inline-flex";$("privateNoteWarning").textContent="";privateNoteCount();$("privateNoteTitle").focus();
+};
+window.privateNoteDelete=function(id){
+ if(!window.confirm("Delete this private note? This cannot be undone."))return;
+ var v=privateVaultData();v.notes=v.notes.filter(function(n){return n.id!==id;});if(privateNoteOpenId===id)privateNoteOpenId="";if(privateNoteEditingId===id)privateNoteFormReset();save();privateNotesRender();toast("Private note deleted.");
+};
+window.privateNoteOpen=function(id){privateNoteOpenId=privateNoteOpenId===id?"":id;privateNotesRender();};
+function privateNotesRender(){
+ var list=$("privateNotesList"),detail=$("privateNoteDetail"),search=$("privateNoteSearch");if(!list||!detail)return;
+ var v=privateVaultData(),query=search?search.value.trim().toLowerCase():"",items=v.notes.slice().sort(function(a,b){return Date.parse(b.updatedAt)-Date.parse(a.updatedAt);});
+ list.textContent="";var filtered=items.filter(function(n){return !query||(n.title+" "+n.text).toLowerCase().indexOf(query)!==-1;});
+ if(!filtered.length){var empty=document.createElement("p");empty.className="private-notes-empty";empty.textContent=v.notes.length?"No matching private notes.":"No private notes yet bro";list.appendChild(empty);}
+ filtered.forEach(function(n){
+  var row=document.createElement("div");row.className="private-note-row";
+  var open=document.createElement("button");open.type="button";open.className="private-note-open";open.textContent=n.title;open.addEventListener("click",function(){privateNoteOpen(n.id);});row.appendChild(open);
+  var date=document.createElement("small");date.className="private-note-date";date.textContent=privateDateLabel(n.updatedAt);row.appendChild(date);list.appendChild(row);
+ });
+ var selected=v.notes.find(function(n){return n.id===privateNoteOpenId;});
+ if(selected&&!query){detail.style.display="block";detail.textContent="";
+  var title=document.createElement("h4");title.textContent=selected.title;detail.appendChild(title);
+  var date=document.createElement("small");date.className="private-note-date";date.textContent=privateDateLabel(selected.updatedAt);detail.appendChild(date);
+  var body=document.createElement("p");body.className="private-note-fulltext";body.textContent=selected.text;detail.appendChild(body);
+  var actions=document.createElement("div");actions.className="private-note-actions";
+  var edit=document.createElement("button");edit.type="button";edit.className="private-action";edit.textContent="Edit";edit.addEventListener("click",function(){privateNoteEdit(selected.id);});actions.appendChild(edit);
+  var del=document.createElement("button");del.type="button";del.className="private-action private-danger";del.textContent="Delete";del.addEventListener("click",function(){privateNoteDelete(selected.id);});actions.appendChild(del);detail.appendChild(actions);
+ }else{detail.style.display="none";detail.textContent="";}
+}
+
 (function(){var rank=$("rank");if(!rank)return;var target=rank.parentElement,timer=null;function clear(){if(timer)clearTimeout(timer);timer=null;}target.addEventListener("pointerdown",function(){timer=setTimeout(function(){if(!user||!acc[user])return;openPrivatePin(S.privatePinVerifier?"open":"setup");},2000);});target.addEventListener("pointermove",clear);target.addEventListener("pointerup",clear);target.addEventListener("pointercancel",clear);target.addEventListener("contextmenu",function(e){e.preventDefault();});})();
 
 </script>
@@ -867,4 +1003,4 @@ window.life365Bridge = {
 };
 initializeAuth();
 })();
-</script><script src="./polish.js?v=6" defer></script></body></html>
+</script><script src="./polish.js?v=7" defer></script></body></html>
