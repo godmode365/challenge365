@@ -12,9 +12,12 @@ self.addEventListener("fetch",event=>{
  const url=new URL(request.url);
  if(url.origin!==self.location.origin)return;
  if(request.mode==="navigate"){
-  event.respondWith(fetch(request).then(response=>{
-   const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put("./index.html",copy));return response;
-  }).catch(()=>caches.match("./index.html")));
+  const updatePromise=fetch(request).then(response=>{
+   if(response&&response.ok){const copy=response.clone();return caches.open(CACHE_NAME).then(cache=>cache.put("./index.html",copy)).then(()=>response);}
+   return response;
+  }).catch(()=>null);
+  event.waitUntil(updatePromise.then(()=>undefined));
+  event.respondWith(caches.match("./index.html").then(cached=>cached||updatePromise.then(response=>response||caches.match("./index.html"))));
   return;
  }
  if(APP_SHELL.some(path=>new URL(path,self.location.href).href===url.href)){
