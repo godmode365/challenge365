@@ -159,6 +159,7 @@
   if(duration)frame=requestAnimationFrame(tick);else paint(1);
  }
  window.drawGraph=function(mode){draw(mode===2?2:1,true);};
+ document.addEventListener("visibilitychange",function(){if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;}else if(window.currentPage==="graph")draw(currentMode,false);});
  canvas.addEventListener("pointerdown",function(event){
   if(!points.length)return;
   var rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top,best=-1,dist=Infinity;
