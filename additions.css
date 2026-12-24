@@ -64,3 +64,7 @@
 @media(prefers-reduced-motion:reduce){
  .life-streak-flame,.life-level-fill{animation:none!important;transition:none!important}
 }
+
+/* Remember Me login control */
+.remember-row{display:flex;align-items:center;justify-content:center;gap:9px;margin:10px auto 4px;color:#dce5ff;font-size:14px;font-weight:750;cursor:pointer}
+.remember-row input[type=checkbox]{width:18px;height:18px;margin:0;padding:0;accent-color:#8b7cff;flex:0 0 18px}
