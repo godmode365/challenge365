@@ -384,7 +384,88 @@
   }
   function initTimer(){const display=$('.timer-display'),toggle=$('#timer-toggle'),reset=$('#timer-reset');if(!display||!toggle||!reset)return;let remaining=1500,running=false,interval=null;const render=()=>{display.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');toggle.textContent=running?'Pause':'Start focus';};const stop=()=>{running=false;if(interval!==null)clearInterval(interval);interval=null;render();};toggle.addEventListener('click',()=>{if(running){stop();return;}if(remaining<=0)remaining=1500;running=true;render();interval=setInterval(()=>{remaining=Math.max(0,remaining-1);render();if(remaining===0){stop();showToast('Focus session complete.');}},1000);});reset.addEventListener('click',()=>{stop();remaining=1500;render();});$$('.timer-presets [data-minutes]').forEach(btn=>btn.addEventListener('click',()=>{stop();remaining=Number(btn.dataset.minutes)*60;$$('.timer-presets button').forEach(b=>b.classList.toggle('selected',b===btn));render();}));render();}
   function initThemes(){const key='my-life-system-theme',valid=['green','blue','purple','yellow'];let selected='blue';try{const saved=localStorage.getItem(key);if(valid.includes(saved))selected=saved;}catch(_){}const apply=name=>{selected=name;document.body.dataset.theme=name;$$('.theme-swatch').forEach(btn=>btn.classList.toggle('is-selected',btn.classList.contains('theme-'+name)));try{localStorage.setItem(key,name);}catch(_){}};$$('.theme-swatch').forEach(btn=>btn.addEventListener('click',()=>{const name=valid.find(n=>btn.classList.contains('theme-'+n));if(name)apply(name);}));apply(selected);}
-  function initMaths(){const q=$('#math-question'),a=$('#math-answer'),feedback=$('#math-feedback');let answer=20;const next=()=>{const x=10+Math.floor(Math.random()*40),y=5+Math.floor(Math.random()*35);answer=x+y;q.textContent=x+' + '+y+' = ?';a.value='';feedback.textContent='Solve to warm up your focus.';};$('#math-new')?.addEventListener('click',next);$('#math-check')?.addEventListener('click',()=>{if(!a.value){feedback.textContent='Enter your answer first.';return;}feedback.textContent=Number(a.value)===answer?'Correct. Nice work!':'Not quite. Try again.';});next();}
+  function launchConfetti(){
+    let layer=$('.confetti-layer');
+    if(!layer){layer=document.createElement('div');layer.className='confetti-layer';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer);}
+    layer.replaceChildren();
+    for(let i=0;i<46;i++){
+      const piece=document.createElement('i');piece.className='confetti-piece';
+      piece.style.left=(Math.random()*100)+'%';
+      piece.style.setProperty('--drift',((Math.random()-.5)*180)+'px');
+      piece.style.animationDelay=(Math.random()*.28)+'s';
+      piece.style.background=['#ffcf70','#7de3c0','#91a4ff','#f28ac7','#ffffff'][i%5];
+      layer.appendChild(piece);
+    }
+    window.setTimeout(()=>{if(layer&&layer.isConnected)layer.remove();},1900);
+  }
+  function initMaths(){
+    const q=$('#math-question'),a=$('#math-answer'),feedback=$('#math-feedback'),check=$('#math-check');
+    if(!q||!a||!feedback||!check)return;
+    let answer=20,solved=false;
+    const next=()=>{const x=10+Math.floor(Math.random()*40),y=5+Math.floor(Math.random()*35);answer=x+y;solved=false;q.textContent=x+' + '+y+' = ?';a.value='';feedback.textContent='Solve to warm up your focus.';};
+    $('#math-new')?.addEventListener('click',next);
+    check.addEventListener('click',()=>{
+      if(!a.value){feedback.textContent='Enter your answer first.';return;}
+      if(Number(a.value)===answer){feedback.textContent='Correct. Nice work!';if(!solved){solved=true;launchConfetti();}}
+      else feedback.textContent='Not quite. Try again.';
+    });
+    a.addEventListener('keydown',event=>{if(event.key==='Enter')check.click();});
+    next();
+  }
+  function initSecret(){
+    const trigger=$('#secret-rank-trigger'),overlay=$('#secret-screen'),panel=$('#secret-pin-panel'),gallery=$('#secret-gallery');
+    const input=$('#secret-pin-input'),submit=$('#secret-pin-submit'),title=$('#secret-pin-title'),feedback=$('#secret-pin-feedback');
+    const close=$('#secret-close'),key='my-life-secret-pin-v1';
+    if(!trigger||!overlay||!panel||!gallery||!input||!submit)return;
+    let holdTimer=null,opened=false,mode='create';
+    const cancelHold=()=>{if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null;}};
+    const open=()=>{
+      if(opened)return;opened=true;
+      const hasPin=Boolean(localStorage.getItem(key));mode=hasPin?'verify':'create';
+      panel.hidden=false;gallery.hidden=true;input.value='';feedback.textContent='';
+      title.textContent=hasPin?'Enter PIN':'Create PIN';submit.textContent=hasPin?'Unlock':'Save PIN';
+      setOverlay(overlay,true);input.focus();
+    };
+    const startHold=event=>{if(event&&event.button!==undefined&&event.button!==0)return;cancelHold();holdTimer=window.setTimeout(open,2000);};
+    trigger.addEventListener('pointerdown',startHold);
+    ['pointerup','pointerleave','pointercancel','contextmenu'].forEach(type=>trigger.addEventListener(type,event=>{cancelHold();if(type==='contextmenu')event.preventDefault();}));
+    trigger.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();startHold({});}});
+    trigger.addEventListener('keyup',cancelHold);
+    submit.addEventListener('click',()=>{
+      const pin=input.value.trim();
+      if(!/^\d{4,8}$/.test(pin)){feedback.textContent='Use 4–8 digits.';return;}
+      if(mode==='create'){
+        try{localStorage.setItem(key,pin);}catch(_){feedback.textContent='PIN could not be saved on this device.';return;}
+        mode='confirm';title.textContent='Confirm PIN';submit.textContent='Confirm';input.value='';feedback.textContent='Enter the same PIN again.';return;
+      }
+      if(mode==='confirm'){
+        if(pin!==localStorage.getItem(key)){feedback.textContent='PINs do not match.';input.value='';return;}
+        panel.hidden=true;gallery.hidden=false;feedback.textContent='';mode='unlocked';return;
+      }
+      if(pin===localStorage.getItem(key)){panel.hidden=true;gallery.hidden=false;feedback.textContent='';}
+      else{feedback.textContent='Incorrect PIN.';input.value='';}
+    });
+    input.addEventListener('keydown',event=>{if(event.key==='Enter')submit.click();});
+    close?.addEventListener('click',()=>{opened=false;cancelHold();setOverlay(overlay,false);});
+    overlay.addEventListener('click',event=>{if(event.target===overlay){opened=false;setOverlay(overlay,false);}});
+  }
+  function initBoss(){
+    const overlay=$('#boss-screen'),video=$('#boss-video'),source=video?$('source',video):null;
+    const launch=$('#boss-launch'),skip=overlay?$('.overlay-skip',overlay):null,mute=overlay?$('.overlay-mute',overlay):null;
+    const quote=$('#boss-quote'),close=$('#boss-close');
+    if(!overlay||!video||!source||!launch||!quote)return;
+    const clips=['Meta_AI_boss-1_20261223_163420.mp4','Meta_AI_boss-2_20261223_163427.mp4','Meta_AI_boss-3_20261223_163440.mp4','Meta_AI_boss-4_20261223_163446.mp4'];
+    let index=0;
+    const showQuote=()=>{try{video.pause();}catch(_){}video.style.display='none';quote.hidden=false;if(skip)skip.hidden=true;if(mute)mute.hidden=true;if(close)close.hidden=false;};
+    const playCurrent=()=>{source.src=clips[index];video.style.display='block';quote.hidden=true;if(close)close.hidden=true;video.load();const p=video.play();if(p&&p.catch)p.catch(showQuote);};
+    const finish=()=>{index=clips.length-1;showQuote();};
+    launch.addEventListener('click',()=>{index=0;setOverlay(overlay,true);if(skip)skip.hidden=false;if(mute)mute.hidden=false;video.muted=true;playCurrent();});
+    video.addEventListener('ended',()=>{index+=1;if(index<clips.length)playCurrent();else showQuote();});
+    video.addEventListener('error',()=>{if(index<clips.length-1){index+=1;playCurrent();}else showQuote();});
+    skip?.addEventListener('click',finish);
+    mute?.addEventListener('click',()=>{video.muted=!video.muted;mute.textContent=video.muted?'♪':'♫';mute.setAttribute('aria-label',video.muted?'Unmute boss videos':'Mute boss videos');});
+    close?.addEventListener('click',()=>{try{video.pause();}catch(_){}setOverlay(overlay,false);});
+  }
   function initMusic(){const audio=$('#focus-audio'),track=$('#music-track'),toggle=$('#music-toggle');if(!audio||!track||!toggle)return;const setTrack=()=>{audio.pause();audio.src=track.value;toggle.textContent='Play music';};track.addEventListener('change',setTrack);toggle.addEventListener('click',async()=>{if(!audio.src||!audio.src.endsWith(track.value))setTrack();if(!audio.paused){audio.pause();toggle.textContent='Play music';}else{try{await audio.play();toggle.textContent='Pause music';}catch(_){showToast('Music could not play on this device.');}}});audio.addEventListener('ended',()=>{toggle.textContent='Play music';});setTrack();}
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
@@ -400,6 +481,8 @@
     safeInit('themes',initThemes);
     safeInit('maths',initMaths);
     safeInit('music',initMusic);
+    safeInit('secret',initSecret);
+    safeInit('boss',initBoss);
     if (state) { updateDashboard(); showPage('home'); }
     const initial = location.hash.replace('#','');
     if (state && initial) showPage(initial);
