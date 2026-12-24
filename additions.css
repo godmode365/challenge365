@@ -100,3 +100,41 @@
 .private-activity-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 10px;margin:6px 0;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08;font-size:13px}
 .private-activity-row.today{border-color:#8b7cff;background:#6d5bff22;box-shadow:0 0 12px #6d5bff33}
 .private-activity-row input{width:19px;height:19px;margin:0;flex:0 0 19px;accent-color:#8b7cff}
+
+/* PRIVATE WEEKLY WORKOUT TRACKER */
+.private-workout-page{background:linear-gradient(155deg,#111a35f2,#10162bf2);border-color:#7775ff55;max-width:760px;margin:12px auto;padding:14px}
+.private-workout-page .private-head{align-items:flex-start;margin-bottom:12px}
+.private-workout-page .private-head h2{font-size:17px;line-height:1.3;color:#e7eaff;max-width:72%}
+.private-workout-timetable{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.private-day-tab{min-width:0;padding:10px 8px;border:1px solid #8b9bd744;border-radius:12px;background:#111c36;color:#c9d5f4;font-size:11px;font-weight:800;text-align:left;line-height:1.35}
+.private-day-tab.is-today{border-color:#b9a7ff;background:linear-gradient(120deg,#5544b944,#292b59);box-shadow:0 0 14px #806bff44;color:#fff}
+.private-day-tab.is-selected{outline:2px solid #a89bff;outline-offset:1px}
+.private-workout-card{padding:13px;margin:8px 0 11px;border:1px solid #8797c544;border-radius:15px;background:linear-gradient(145deg,#222e50,#111a30)}
+.private-workout-card h3{margin:0 0 7px;font-size:16px;color:#f0efff}
+.private-workout-progress-label{font-size:12px;color:#c4d2f3;font-weight:800}
+.private-workout-progress{height:8px;border-radius:20px;background:#ffffff20;overflow:hidden;margin:8px 0}
+.private-workout-progress span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#56d7ff,#8b75ff);box-shadow:0 0 12px #8b75ff88;transition:width .2s}
+.private-workout-note,.private-workout-viewonly{font-size:11px;line-height:1.5;color:#bdc9e4;margin:8px 0 0}
+.private-workout-viewonly{color:#f6d68a}
+.private-exercise{display:flex;align-items:center;gap:9px;padding:11px 9px;margin:7px 0;border:1px solid #8190b633;border-radius:13px;background:#101a31;color:#f2f5ff;transition:border-color .18s,background .18s,box-shadow .18s}
+.private-exercise.is-next{border-color:#a89bff;box-shadow:0 0 0 1px #a89bff55,0 0 15px #7865ff33}
+.private-exercise.is-done{background:#163a3a;border-color:#54d6ba88}
+.private-exercise-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:#6d5bff22;font-size:19px}
+.private-exercise-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.private-exercise-copy strong{font-size:13px;line-height:1.25}
+.private-exercise-dose{font-size:11px;color:#c4d3f2}
+.private-exercise-gear{align-self:flex-start;font-size:9px;color:#aebcff;background:#6575bb22;border:1px solid #8997d633;padding:3px 6px;border-radius:20px}
+.private-exercise input{width:21px;height:21px;flex:0 0 21px;margin:0;accent-color:#8b7cff}
+.private-exercise.tick-burst{animation:privateTickGlow .42s ease-out}
+@keyframes privateTickGlow{0%{box-shadow:0 0 0 #a78bfa00;filter:brightness(1)}45%{box-shadow:0 0 24px #9c83ffcc;filter:brightness(1.35)}100%{box-shadow:0 0 0 #a78bfa00;filter:brightness(1)}}
+.private-exercise.is-done .private-exercise-icon{animation:privateIconPop .32s ease-out}
+@keyframes privateIconPop{50%{transform:scale(1.22) rotate(-8deg)}}
+.private-workout-motivation{text-align:center;font-size:13px;font-weight:800;color:#d9d4ff;margin:14px 4px;padding:10px;border-radius:12px;background:#7662ff16}
+.private-workout-complete{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;margin:14px 0;padding:22px 13px;border:1px solid #b6a2ff;border-radius:16px;background:radial-gradient(circle,#5142a855,#111a31 72%);animation:privateCompleteGlow 1.8s ease-in-out infinite alternate}
+.private-workout-complete strong{font-size:20px;line-height:1.35;color:#fff;text-shadow:0 0 8px #a78bfa,0 0 20px #765bff}
+.private-workout-complete span{font-size:13px;color:#c8f7ec;font-weight:900;letter-spacing:1px}
+@keyframes privateCompleteGlow{to{box-shadow:0 0 25px #8b72ff99,0 0 40px #5e4bba55}}
+.private-rest-moon{text-align:center;font-size:46px;margin:15px auto;animation:privateMoonFloat 3s ease-in-out infinite}
+@keyframes privateMoonFloat{50%{transform:translateY(-5px);filter:drop-shadow(0 0 12px #b5c8ff)}}
+@media(max-width:380px){.private-workout-page{padding:10px}.private-day-tab{font-size:10px;padding:9px 6px}.private-exercise{gap:7px;padding:9px 7px}.private-exercise-copy strong{font-size:12px}.private-exercise-gear{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.private-workout-page *, .private-workout-page *::before,.private-workout-page *::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
