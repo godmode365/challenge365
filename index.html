@@ -334,8 +334,8 @@ enter();
 function logout(){save();try{sessionStorage.removeItem("leaderUser");localStorage.removeItem(REMEMBER_KEY);}catch(e){}user="";location.reload();}
 async function initializeAuth(){
 Object.keys(pages).forEach(function(k){pages[k].style.display="none";});
-$("loginPage").style.display="flex";
-if(!accountsStorageValid){$("loginMsg").textContent="Account storage read panna mudiyala. Existing data overwrite/delete pannala.";return;}
+$("loginPage").style.display="none";
+if(!accountsStorageValid){$("loginMsg").textContent="Account storage read panna mudiyala. Existing data overwrite/delete pannala.";$("loginPage").style.display="flex";return;}
 accounts();
 var migration=await migrateLegacyAccounts();
 if(!migration.ok){$("loginMsg").textContent="One or more accounts could not be migrated yet. Their data is preserved; sign in to an account whose secure migration is available.";}
@@ -424,7 +424,7 @@ this.value=this.value.replace(/\D/g,"").slice(0,6);
 accounts();drawT();
 var loadValue=0;
 var loadTimer=setInterval(function(){loadValue=Math.min(100,loadValue+2);var p=$("loadPercent"),f=$("loadFill");if(p)p.innerHTML=loadValue+"%";if(f)f.style.width=loadValue+"%";if(loadValue>=100)clearInterval(loadTimer)},28);
-setTimeout(function(){var s=$("splash");if(s){s.style.display="none";s.style.pointerEvents="none"}if(user&&acc[user])enter();else{$("loginPage").style.display="flex";render()}toast("✅ System Ready Bro")},760);
+setTimeout(function(){var s=$("splash");if(s){s.style.display="none";s.style.pointerEvents="none"}if(user&&acc[user])enter();toast("✅ System Ready Bro")},760);
 window.addEventListener("beforeunload",function(){save()});
 /* PIN-gated private activity log: no visible navigation item or hint is added. */
 var privatePinMode="setup";
