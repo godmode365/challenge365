@@ -78,7 +78,7 @@ nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:900;f
 body.screenShake{animation:screenJolt .38s linear 2}
 @keyframes screenJolt{0%,100%{transform:translate(0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,-3px)}}
 </style><link rel="stylesheet" href="./polish.css?v=5">
-<link rel="stylesheet" href="./additions.css?v=3"></head><body>
+<link rel="stylesheet" href="./additions.css?v=4"></head><body>
 
 <!-- ===== SPLASH ANIMATION ===== -->
 <div id="splash"><div class="logo">365</div>
@@ -146,7 +146,7 @@ body.screenShake{animation:screenJolt .38s linear 2}
 <div class="toast" id="toast"></div><div id="taskPopup"><img src="hero-blue.webp" alt="Blue masked hero"><div class="bubble" id="taskDialogue"></div></div>
 
 <div id="privatePinDialog" class="reset-dialog"><div class="reset-card"><h3 id="privatePinHeading">Private access</h3><input id="privatePinCurrent" type="password" inputmode="numeric" maxlength="4" placeholder="Current 4 digit PIN" style="display:none"><input id="privatePinNew" type="password" inputmode="numeric" maxlength="4" placeholder="Create 4 digit PIN"><input id="privatePinConfirm" type="password" inputmode="numeric" maxlength="4" placeholder="Confirm PIN"><p id="privatePinMessage" class="small" aria-live="polite"></p><div class="reset-actions"><button class="alt" onclick="closePrivatePin()">Cancel</button><button onclick="submitPrivatePin()">Continue</button></div></div></div>
-<div id="privateActivityPage" class="card appPage private-workout-page" style="display:none"><div class="private-head"><h2>Aesthetic Physique Weekly Split - Exact</h2><button class="alt" onclick="showPage('home')">← Home</button></div><div id="privateWorkoutTimetable" class="private-workout-timetable"></div><div id="privateWorkoutSchedule"></div><button class="big alt" onclick="changePrivatePin()">Change PIN</button></div>
+<div id="privateActivityPage" class="card appPage private-page" style="display:none"><div class="private-head"><h2>Private</h2><button class="alt" onclick="showPage('home')">← Home</button></div><p class="private-coming-soon">Coming soon</p><button class="big alt" onclick="changePrivatePin()">Change PIN</button></div>
 <nav id="mainNav" aria-label="Main navigation">
 <a href="#" data-page="home" onclick="showPage('home');return false"><span class="nav-icon">⌂</span><span class="nav-label">Home</span></a>
 <a href="#" data-page="task" onclick="showPage('task');return false"><span class="nav-icon">✓</span><span class="nav-label">Task</span></a>
@@ -344,8 +344,7 @@ user="";accounts();$("loginPage").style.display="flex";
 }
 function tick(id){
 var d=day(),was=!!d.t[id];d.t[id]=!was;if(id=="water")d.w=d.t[id]?8:0;
-if(id==="work"&&!privateWorkoutUpdatingFromTracker)privateWorkoutSyncFromTask(d.t[id]);
-render();if(d.t[id]&&!was)praiseTask(id);check();if(window.currentPage==="privateActivity")renderPrivateActivity();
+render();if(d.t[id]&&!was)praiseTask(id);check();
 }
 function setWater(n){
 var d=day(),was=!!d.t.water;d.w=d.w==n?n-1:n;d.t.water=d.w>=8;render();
@@ -432,89 +431,7 @@ var privatePinMode="setup";
 window.closePrivatePin=function(){$("privatePinDialog").classList.remove("active");};
 function openPrivatePin(mode){privatePinMode=mode;$("privatePinHeading").textContent=mode==="setup"?"Create private PIN":mode==="change"?"Change private PIN":"Enter private PIN";$("privatePinCurrent").style.display=mode==="setup"?"none":"block";$("privatePinNew").style.display=mode==="open"?"none":"block";$("privatePinConfirm").style.display=mode==="open"?"none":"block";$("privatePinCurrent").value="";$("privatePinNew").value="";$("privatePinConfirm").value="";$("privatePinMessage").textContent="";$("privatePinDialog").classList.add("active");}
 async function pinHash(pin,salt){return makePasswordVerifier(pin,salt);}
-function showPrivateActivity(){Object.keys(pages).forEach(function(k){pages[k].style.display="none";});$("privateActivityPage").style.display="block";$("mainNav").style.display="none";window.currentPage="privateActivity";renderPrivateActivity();window.scrollTo(0,0);}
-var privateWorkoutDays=[
-{day:"Monday",title:"Full Body A",kind:"workout",note:"Form first bro. Pain vandha stop pannu. Rest mukkiyam. Comfortable reps only, stop before failure.",items:[
-{id:"mon_squat",name:"Bodyweight Squats",dose:"2 sets × 8–10 reps",gear:"Bodyweight",icon:"🦵"},
-{id:"mon_push",name:"Incline Push-Ups",dose:"2 sets × 6–10 reps",gear:"Bodyweight · sturdy wall/counter",icon:"💪"},
-{id:"mon_bridge",name:"Glute Bridges",dose:"2 sets × 10–12 reps",gear:"Bodyweight · mat optional",icon:"🌉"},
-{id:"mon_deadbug",name:"Dead Bug",dose:"2 sets × 6 reps per side",gear:"Bodyweight · mat optional",icon:"🧩"}]},
-{day:"Tuesday",title:"Recovery",kind:"recovery",note:"Keep everything comfortable. Skip any movement that causes pain.",items:[
-{id:"tue_walk",name:"Comfortable Walk",dose:"10–15 minutes",gear:"Comfortable shoes",icon:"🚶"},
-{id:"tue_shoulder",name:"Shoulder Mobility",dose:"1 set × 5 slow circles each way",gear:"No equipment",icon:"🔄"},
-{id:"tue_hip",name:"Hip Mobility",dose:"1 set × 5 gentle reps per side",gear:"No equipment",icon:"🧘"},
-{id:"tue_ankle",name:"Ankle Circles",dose:"1 set × 8 circles per ankle",gear:"No equipment",icon:"🦶"}]},
-{day:"Wednesday",title:"Full Body B",kind:"workout",note:"Form first bro. Pain vandha stop pannu. Rest mukkiyam. Comfortable reps only, stop before failure.",items:[
-{id:"wed_row",name:"Supported Backpack Rows",dose:"2 sets × 8–10 reps",gear:"Very light backpack",icon:"🎒"},
-{id:"wed_wall",name:"Wall Push-Ups",dose:"2 sets × 6–10 reps",gear:"Bodyweight · wall",icon:"💪"},
-{id:"wed_sitstand",name:"Chair Sit-to-Stand",dose:"2 sets × 8–10 reps",gear:"Stable chair",icon:"🪑"},
-{id:"wed_bird",name:"Bird Dog",dose:"2 sets × 6 reps per side",gear:"Bodyweight · mat optional",icon:"🐦"}]},
-{day:"Thursday",title:"Recovery",kind:"recovery",note:"Easy recovery day. No need to push intensity.",items:[
-{id:"thu_walk",name:"Comfortable Walk",dose:"10–15 minutes",gear:"Comfortable shoes",icon:"🚶"},
-{id:"thu_neck",name:"Gentle Shoulder Rolls",dose:"1 set × 5 slow reps",gear:"No equipment",icon:"🔄"},
-{id:"thu_hip",name:"Gentle Hip Mobility",dose:"1 set × 5 reps per side",gear:"No equipment",icon:"🧘"},
-{id:"thu_breath",name:"Calm Breathing",dose:"2 minutes",gear:"No equipment",icon:"🌿"}]},
-{day:"Friday",title:"Full Body C",kind:"workout",note:"Form first bro. Pain vandha stop pannu. Rest mukkiyam. Comfortable reps only, stop before failure.",items:[
-{id:"fri_bridge",name:"Glute Bridges",dose:"2 sets × 10–12 reps",gear:"Bodyweight · mat optional",icon:"🌉"},
-{id:"fri_wall",name:"Wall Push-Ups",dose:"2 sets × 8–10 reps",gear:"Bodyweight · wall",icon:"💪"},
-{id:"fri_row",name:"Supported Backpack Rows",dose:"2 sets × 8–10 reps",gear:"Very light backpack",icon:"🎒"},
-{id:"fri_deadbug",name:"Dead Bug",dose:"2 sets × 6 reps per side",gear:"Bodyweight · mat optional",icon:"🧩"}]},
-{day:"Saturday",title:"Active Recovery",kind:"recovery",note:"Gentle movement only. Keep it easy and comfortable.",items:[
-{id:"sat_walk",name:"Light Walking",dose:"10–15 minutes",gear:"Comfortable shoes",icon:"🚶"},
-{id:"sat_full",name:"Full-Body Gentle Stretching",dose:"1 easy round · 10–15 seconds each",gear:"No equipment",icon:"🌿"},
-{id:"sat_shoulder",name:"Shoulder Mobility",dose:"1 set × 5 slow reps",gear:"No equipment",icon:"🔄"},
-{id:"sat_hip",name:"Hip and Ankle Mobility",dose:"1 set × 5 gentle reps each",gear:"No equipment",icon:"🦶"}]},
-{day:"Sunday",title:"Rest",kind:"rest",note:"Full rest. Sapadu, thanni, nalla thookkam. Rest is part of a balanced routine.",items:[
-{id:"sun_rest",name:"Rest Done",dose:"One check-in for today",gear:"No equipment",icon:"🌙"}]}
-];
-var privateWorkoutUpdatingFromTracker=false,privateWorkoutSelected=0,privateWorkoutLines=["Super bro, next one!","Form focus pannu bro!","Innum konjam dhaan!","Strong aagura bro!","Last set, full power!","Strong Body is a Strong Weapon!"],privateWorkoutLineIndex=0;
-function privateWorkoutToday(){return(new Date().getDay()+6)%7;}
-function privateWorkoutKey(){return K(new Date());}
-function privateWorkoutData(){if(!S.privateWorkoutByDate||typeof S.privateWorkoutByDate!=="object"||Array.isArray(S.privateWorkoutByDate))S.privateWorkoutByDate={};var k=privateWorkoutKey();if(!S.privateWorkoutByDate[k]||typeof S.privateWorkoutByDate[k]!=="object"||Array.isArray(S.privateWorkoutByDate[k]))S.privateWorkoutByDate[k]={};return S.privateWorkoutByDate[k];}
-function privateWorkoutAllDone(dayData,done){return dayData.items.every(function(item){return !!done[item.id];});}
-function privateWorkoutSyncFromTask(checked){var dayData=privateWorkoutDays[privateWorkoutToday()],done=privateWorkoutData();dayData.items.forEach(function(item){done[item.id]=!!checked;});save();}
-function privateWorkoutUpdateTask(){var dayData=privateWorkoutDays[privateWorkoutToday()],done=privateWorkoutData(),complete=privateWorkoutAllDone(dayData,done),isTaskDone=!!day().t.work;if(complete!==isTaskDone){privateWorkoutUpdatingFromTracker=true;try{tick("work");}finally{privateWorkoutUpdatingFromTracker=false;}}}
-function privateWorkoutBurst(row,icon){var burst=document.createElement("span");burst.className="private-tick-confetti";burst.textContent="✨ 🔥 "+icon+" ✨";row.appendChild(burst);setTimeout(function(){if(burst.parentNode)burst.parentNode.removeChild(burst);},700);}
-function privateWorkoutRenderSchedule(){
-var root=$("privateWorkoutSchedule");if(!root)return;var dayData=privateWorkoutDays[privateWorkoutSelected],todayIndex=privateWorkoutToday(),isToday=privateWorkoutSelected===todayIndex,done=privateWorkoutData(),count=dayData.items.filter(function(item){return !!done[item.id];}).length,total=dayData.items.length,percent=Math.round(count/total*100);
-root.textContent="";
-var head=document.createElement("section");head.className="private-workout-card";
-var title=document.createElement("h3");title.textContent=dayData.day+" · "+dayData.title;head.appendChild(title);
-var meta=document.createElement("div");meta.className="private-workout-progress-label";meta.textContent=count+" / "+total+" done · "+percent+"%";head.appendChild(meta);
-var track=document.createElement("div");track.className="private-workout-progress";var fill=document.createElement("span");fill.style.width=percent+"%";track.appendChild(fill);head.appendChild(track);
-var note=document.createElement("p");note.className="private-workout-note";note.textContent=dayData.note;head.appendChild(note);
-if(!isToday){var view=document.createElement("p");view.className="private-workout-viewonly";view.textContent="History view · this day is read-only.";head.appendChild(view);}
-root.appendChild(head);
-var next=dayData.items.find(function(item){return !done[item.id];});
-dayData.items.forEach(function(item,index){
-var checked=!!done[item.id],row=document.createElement("label");row.className="private-exercise"+(checked?" is-done":"")+(next&&next.id===item.id?" is-next":"");row.id="private-exercise-"+item.id;
-var mark=document.createElement("span");mark.className="private-exercise-icon";mark.textContent=item.icon;row.appendChild(mark);
-var copy=document.createElement("span");copy.className="private-exercise-copy";
-var name=document.createElement("strong");name.textContent=item.name;copy.appendChild(name);
-var dose=document.createElement("span");dose.className="private-exercise-dose";dose.textContent=item.dose;copy.appendChild(dose);
-var gear=document.createElement("span");gear.className="private-exercise-gear";gear.textContent=item.gear;copy.appendChild(gear);
-row.appendChild(copy);
-var cb=document.createElement("input");cb.type="checkbox";cb.checked=checked;cb.disabled=!isToday;cb.setAttribute("aria-label","Mark "+item.name+" complete");cb.addEventListener("change",function(){
-if(!isToday)return;var latest=privateWorkoutData();latest[item.id]=cb.checked;save();privateWorkoutLineIndex=(privateWorkoutLineIndex+1)%privateWorkoutLines.length;
-var line=$("privateWorkoutMotivation");if(line)line.textContent=privateWorkoutLines[privateWorkoutLineIndex];
-row.classList.toggle("is-done",cb.checked);row.classList.remove("tick-burst");void row.offsetWidth;if(cb.checked){row.classList.add("tick-burst");privateWorkoutBurst(row,item.icon);}
-privateWorkoutRenderSchedule();privateWorkoutUpdateTask();
-var remaining=dayData.items.find(function(x){return !privateWorkoutData()[x.id];});
-if(remaining){var target=$("private-exercise-"+remaining.id);if(target)target.scrollIntoView({behavior:window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});}
-else{privateWorkoutComplete();}
-});row.appendChild(cb);root.appendChild(row);
-});
-var motivation=document.createElement("p");motivation.id="privateWorkoutMotivation";motivation.className="private-workout-motivation";motivation.textContent=privateWorkoutLines[privateWorkoutLineIndex];root.appendChild(motivation);
-if(dayData.kind==="rest"&&count===total){var moon=document.createElement("div");moon.className="private-rest-moon";moon.textContent="🌙";moon.setAttribute("aria-label","Rest day complete");root.appendChild(moon);}
-}
-function privateWorkoutComplete(){var root=$("privateWorkoutSchedule");if(!root||root.querySelector(".private-workout-complete"))return;var panel=document.createElement("div");panel.className="private-workout-complete";var line=document.createElement("strong");var isRest=privateWorkoutDays[privateWorkoutToday()].kind==="rest";line.textContent=isRest?"REST DAY COMPLETE":"STRONG BODY IS A STRONG WEAPON!";panel.appendChild(line);var sub=document.createElement("span");sub.textContent=isRest?"Rest is part of progress":"Workout Complete";panel.appendChild(sub);root.appendChild(panel);}
-function renderPrivateActivity(){
-var todayIndex=privateWorkoutToday(),todayData=privateWorkoutData(),tabRoot=$("privateWorkoutTimetable"),page=$("privateActivityPage");if(!tabRoot||!page)return;
-privateWorkoutSelected=todayIndex;tabRoot.textContent="";
-privateWorkoutDays.forEach(function(item,index){var b=document.createElement("button");b.type="button";b.className="private-day-tab"+(index===todayIndex?" is-today":"")+(index===privateWorkoutSelected?" is-selected":"");b.textContent=item.day+" · "+item.title;b.addEventListener("click",function(){privateWorkoutSelected=index;Array.prototype.forEach.call(tabRoot.children,function(x,i){x.classList.toggle("is-selected",i===index);});privateWorkoutRenderSchedule();});tabRoot.appendChild(b);});
-if(day().t.work){privateWorkoutSyncFromTask(true);}
-privateWorkoutRenderSchedule();
-}
+function showPrivateActivity(){Object.keys(pages).forEach(function(k){pages[k].style.display="none";});$("privateActivityPage").style.display="block";$("mainNav").style.display="none";window.currentPage="privateActivity";window.scrollTo(0,0);}
 window.submitPrivatePin=async function(){var one=$("privatePinNew").value,two=$("privatePinConfirm").value;try{if(privatePinMode==="setup"){if(!/^[0-9]{4}$/.test(one)||one!==two){$("privatePinMessage").textContent="Enter the same 4 digit PIN twice.";return;}var salt=newSalt();S.privatePinSalt=salt;S.privatePinVerifier=await pinHash(one,salt);save();$("privatePinDialog").classList.remove("active");showPrivateActivity();return;}if(privatePinMode==="open"){one=$("privatePinCurrent").value;if(!/^[0-9]{4}$/.test(one)){$("privatePinMessage").textContent="Enter your 4 digit PIN.";return;}var candidate=await pinHash(one,S.privatePinSalt);if(!sameVerifier(candidate,S.privatePinVerifier)){$("privatePinMessage").textContent="Wrong PIN. Try again.";return;}$("privatePinDialog").classList.remove("active");showPrivateActivity();return;}var current=$("privatePinCurrent").value;if(!/^[0-9]{4}$/.test(current)||!sameVerifier(await pinHash(current,S.privatePinSalt),S.privatePinVerifier)){$("privatePinMessage").textContent="Current PIN is incorrect.";return;}if(!/^[0-9]{4}$/.test(one)||one!==two){$("privatePinMessage").textContent="Enter matching new 4 digit PINs.";return;}var newSaltValue=newSalt();S.privatePinSalt=newSaltValue;S.privatePinVerifier=await pinHash(one,newSaltValue);save();$("privatePinDialog").classList.remove("active");toast("Private PIN changed.");}catch(e){$("privatePinMessage").textContent="Secure PIN storage is unavailable in this browser.";}}
 window.changePrivatePin=function(){openPrivatePin("change");};
 (function(){var rank=$("rank");if(!rank)return;var target=rank.parentElement,timer=null;function clear(){if(timer)clearTimeout(timer);timer=null;}target.addEventListener("pointerdown",function(){timer=setTimeout(function(){if(!user||!acc[user])return;openPrivatePin(S.privatePinVerifier?"open":"setup");},2000);});target.addEventListener("pointermove",clear);target.addEventListener("pointerup",clear);target.addEventListener("pointercancel",clear);target.addEventListener("contextmenu",function(e){e.preventDefault();});})();
@@ -928,7 +845,7 @@ function restoreUserData(file){
 window.backupUserData=backupUserData;
 var restoreInput=$("restoreDataFile");if(restoreInput)restoreInput.addEventListener("change",function(){if(this.files&&this.files[0])restoreUserData(this.files[0]);});
 /* ===== PWA SERVICE WORKER REGISTRATION ===== */
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=7").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=8").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
 
 window.addEventListener("resize",function(){if(window.currentPage==="graph")drawGraph(window.graphMode||1);});
 Object.keys(pages).forEach(function(k){pages[k].style.display="none";});
