@@ -328,7 +328,7 @@ var migration=await migrateLegacyAccounts();
 if(!migration.ok){$("loginMsg").textContent="Some account security migration could not finish. Data is safe; login is paused until secure migration works.";return;}
 var sessionName="";try{sessionName=sessionStorage.getItem("leaderUser")||"";}catch(e){}
 var remembered="";try{remembered=localStorage.getItem(REMEMBER_KEY)||"";}catch(e){}
-var candidate=sessionName||remembered;
+var candidate=remembered;
 if(candidate&&acc[candidate]&&validAccountRecord(acc[candidate])&&typeof acc[candidate].salt==="string"&&typeof acc[candidate].verifier==="string"){
 user=candidate;try{sessionStorage.setItem("leaderUser",candidate);}catch(e){}
 $("loginPage").style.display="none";enter();return;
@@ -828,7 +828,7 @@ function restoreUserData(file){
 window.backupUserData=backupUserData;
 var restoreInput=$("restoreDataFile");if(restoreInput)restoreInput.addEventListener("change",function(){if(this.files&&this.files[0])restoreUserData(this.files[0]);});
 /* ===== PWA SERVICE WORKER REGISTRATION ===== */
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=5").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=6").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
 
 window.addEventListener("resize",function(){if(window.currentPage==="graph")drawGraph(window.graphMode||1);});
 Object.keys(pages).forEach(function(k){pages[k].style.display="none";});
