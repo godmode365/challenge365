@@ -77,8 +77,8 @@ nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:900;f
 @keyframes villainPulse{to{transform:scale(1.035)}}
 body.screenShake{animation:screenJolt .38s linear 2}
 @keyframes screenJolt{0%,100%{transform:translate(0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,-3px)}}
-</style><link rel="stylesheet" href="./polish.css?v=5">
-<link rel="stylesheet" href="./additions.css?v=5"></head><body>
+</style><link rel="stylesheet" href="./polish.css?v=6">
+<link rel="stylesheet" href="./additions.css?v=6"></head><body>
 
 <!-- ===== SPLASH ANIMATION ===== -->
 <div id="splash"><div class="logo">365</div>
@@ -110,7 +110,7 @@ body.screenShake{animation:screenJolt .38s linear 2}
 <div class="card mini">🔥 Streak<b id="streak">0</b></div>
 <div class="card mini">⭐ XP<b id="xp">0</b></div>
 <div class="card mini">🏆 Level<b id="level">1</b></div>
-<div class="card mini">📅 Meedhi Days<b id="leftDays">365</b></div><div class="card mini">🎖️ Rank<b id="rank">Starter</b></div><div class="home-poster-card"><button type="button" class="home-poster-open" onclick="openHomePoster()" aria-label="Open full poster"><img src="Meta_AI_938275945_2762609987507349_2907522618586205114_n_20261223_154703.webp" alt="Five Vices. One Will. — hero and five bosses poster"></button></div><button id="todayBossReplay" class="today-boss-replay" style="display:none" onclick="replayTodaysBoss()">▶ Today&#39;s Boss</button>
+<div class="card mini">📅 Meedhi Days<b id="leftDays">365</b></div><div class="card mini">🎖️ Rank<b id="rank">Starter</b></div><div class="home-poster-card"><button type="button" class="home-poster-open" onclick="openHomePoster()" aria-label="Open full poster"><img loading="lazy" decoding="async" src="Meta_AI_938275945_2762609987507349_2907522618586205114_n_20261223_154703.webp" alt="Five Vices. One Will. — hero and five bosses poster"></button></div><button id="todayBossReplay" class="today-boss-replay" style="display:none" onclick="replayTodaysBoss()">▶ Today&#39;s Boss</button>
 </div>
 <button class="big gold" onclick="openGame()">🧠 Maths Game</button>
 <button class="big alt" onclick="logout()">👤 Logout</button>
@@ -143,7 +143,7 @@ body.screenShake{animation:screenJolt .38s linear 2}
 </div></div>
 
 <div id="scene"><div class="loginCard" id="sceneBox"></div></div>
-<div class="toast" id="toast"></div><div id="taskPopup"><img src="hero-blue.webp" alt="Blue masked hero"><div class="bubble" id="taskDialogue"></div></div>
+<div class="toast" id="toast"></div><div id="taskPopup"><img data-src="hero-blue.webp" alt="Blue masked hero"><div class="bubble" id="taskDialogue"></div></div>
 
 <div id="privatePinDialog" class="reset-dialog"><div class="reset-card"><h3 id="privatePinHeading">Private access</h3><input id="privatePinCurrent" type="password" inputmode="numeric" maxlength="4" placeholder="Current 4 digit PIN" style="display:none"><input id="privatePinNew" type="password" inputmode="numeric" maxlength="4" placeholder="Create 4 digit PIN"><input id="privatePinConfirm" type="password" inputmode="numeric" maxlength="4" placeholder="Confirm PIN"><p id="privatePinMessage" class="small" aria-live="polite"></p><div class="reset-actions"><button class="alt" onclick="closePrivatePin()">Cancel</button><button onclick="submitPrivatePin()">Continue</button></div></div></div>
 <div id="privateActivityPage" class="card appPage private-page" style="display:none">
@@ -206,15 +206,15 @@ body.screenShake{animation:screenJolt .38s linear 2}
 <div class="row"><button onclick="musicPrevious()">⏮ Previous</button><button onclick="musicPlay()">▶ Play</button><button onclick="musicPause()" class="alt">⏸ Pause</button><button onclick="musicNext()">⏭ Next</button></div>
 </div>
 <div id="introOverlay" class="videoOverlay" style="display:none">
-<video id="introVideo" playsinline preload="metadata"></video>
+<video id="introVideo" playsinline preload="none"></video>
 <button class="videoSkip introSkip" onclick="finishIntro()">Skip <span aria-hidden="true">→</span></button>
 </div>
 <div id="bossOverlay" class="videoOverlay" style="display:none">
-<video id="bossVideo" playsinline preload="metadata"></video>
+<video id="bossVideo" playsinline preload="none"></video>
 <div id="bossLabel">BOSS CHALLENGE</div>
 <button class="videoSkip" onclick="finishBoss()">Skip / Close ✕</button>
 </div>
-<div id="homePosterViewer" class="home-poster-viewer" onclick="closeHomePoster()" aria-label="Poster full screen"><button type="button" class="home-poster-close" onclick="event.stopPropagation();closeHomePoster()">✕ Close</button><img src="Meta_AI_938275945_2762609987507349_2907522618586205114_n_20261223_154703.webp" alt="Five Vices. One Will. full poster" onclick="event.stopPropagation();closeHomePoster()"></div>
+<div id="homePosterViewer" class="home-poster-viewer" onclick="closeHomePoster()" aria-label="Poster full screen"><button type="button" class="home-poster-close" onclick="event.stopPropagation();closeHomePoster()">✕ Close</button><img data-src="Meta_AI_938275945_2762609987507349_2907522618586205114_n_20261223_154703.webp" alt="Five Vices. One Will. full poster" onclick="event.stopPropagation();closeHomePoster()"></div>
 <div id="quoteBreakOverlay" aria-live="polite"><div id="quoteCracks" aria-hidden="true"></div><div id="quoteBurst" class="quote-burst"><div id="quoteEmoji" class="quote-emoji"></div><div id="quoteHeading" class="quote-heading"></div><div id="quoteText" class="quote-text"></div><div id="quoteTamil" class="quote-tamil"></div><div id="quoteActions" class="quote-actions" style="display:none"><button class="quote-next" onclick="nextBreakQuote()">Next Quote</button><button class="quote-normal" onclick="closeBreakQuotes()">Go To Normal Page</button></div></div></div>
 
 
@@ -366,16 +366,21 @@ if(!await rememberSuccessfulLogin(n))$("loginMsg").textContent="Login successful
 enter();
 }catch(e){$("loginMsg").textContent="❌ Secure login/migration unavailable. Account data safe-ah irukku; try again in a secure browser tab.";}
 }
-function logout(){save();try{sessionStorage.removeItem("leaderUser");localStorage.removeItem(REMEMBER_KEY);}catch(e){}user="";location.reload();}
+function logout(){save();try{sessionStorage.removeItem("leaderUser");localStorage.removeItem(REMEMBER_KEY);}catch(e){}user="";S=fresh();Object.keys(pages).forEach(function(k){pages[k].style.display="none";});$("privateActivityPage").style.display="none";$("privatePinDialog").classList.remove("active");$("mainNav").style.display="none";$("loginName").value="";$("loginPass").value="";$("loginMsg").textContent="";accounts();$("loginPage").style.display="flex";window.currentPage="login";window.scrollTo(0,0);}
 async function initializeAuth(){
-Object.keys(pages).forEach(function(k){pages[k].style.display="none";});
-$("loginPage").style.display="none";
-if(!accountsStorageValid){$("loginMsg").textContent="Account storage read panna mudiyala. Existing data overwrite/delete pannala.";$("loginPage").style.display="flex";return;}
-accounts();
-var migration=await migrateLegacyAccounts();
-if(!migration.ok){$("loginMsg").textContent="One or more accounts could not be migrated yet. Their data is preserved; sign in to an account whose secure migration is available.";}
-if(await validateDeviceSession()){$("loginPage").style.display="none";enter();return;}
-user="";accounts();$("loginPage").style.display="flex";
+ Object.keys(pages).forEach(function(k){pages[k].style.display="none";});
+ var splash=$("splash");if(splash){splash.style.display="none";splash.style.pointerEvents="none";}
+ $("mainNav").style.display="none";$("loginPage").style.display="flex";
+ if(!accountsStorageValid){$("loginMsg").textContent="Account storage read panna mudiyala. Existing data overwrite/delete pannala.";return;}
+ accounts();
+ var manualLoginStarted=false,sessionCheck;
+ window.__life365AuthManualStart=function(){manualLoginStarted=true;};
+ try{sessionCheck=validateDeviceSession();}catch(e){sessionCheck=Promise.resolve(false);}
+ var timeoutId;var fallback=new Promise(function(resolve){timeoutId=setTimeout(function(){resolve(false);},1800);});
+ var valid=await Promise.race([sessionCheck,fallback]);clearTimeout(timeoutId);
+ if(valid){$("loginPage").style.display="none";enter();return;}
+ user="";accounts();$("loginPage").style.display="flex";
+ sessionCheck.then(function(ok){if(ok&&!user&&!manualLoginStarted){$("loginPage").style.display="none";enter();}}).catch(function(){});
 }
 function tick(id){
 var d=day(),was=!!d.t[id];d.t[id]=!was;if(id=="water")d.w=d.t[id]?8:0;
@@ -431,6 +436,7 @@ function startTimer(){clearInterval(tInt);tInt=setInterval(function(){if(sec>0){
 function pauseTimer(){clearInterval(tInt)}
 function resetTimer(){clearInterval(tInt);sec=timerMode*60;drawT()}
 var gs=0,gst=0,gl=1,ga=0,gt=15,gInt=null;
+document.addEventListener("visibilitychange",function(){if(document.hidden){pauseTimer();if(gInt){clearInterval(gInt);gInt=null;}}});
 function R(a,b){return Math.floor(Math.random()*(b-a+1))+a}
 function openGame(){$("gamePage").style.display="flex";gs=0;gst=0;gl=1;newMath()}
 function closeGame(){clearInterval(gInt);$("gamePage").style.display="none";toast("🧠 Maths Score: "+gs+" bro!")}
@@ -457,9 +463,7 @@ $("loginPass").addEventListener("input",function(){
 this.value=this.value.replace(/\D/g,"").slice(0,6);
 });
 accounts();drawT();
-var loadValue=0;
-var loadTimer=setInterval(function(){loadValue=Math.min(100,loadValue+2);var p=$("loadPercent"),f=$("loadFill");if(p)p.innerHTML=loadValue+"%";if(f)f.style.width=loadValue+"%";if(loadValue>=100)clearInterval(loadTimer)},28);
-setTimeout(function(){var s=$("splash");if(s){s.style.display="none";s.style.pointerEvents="none"}if(user&&acc[user])enter();toast("✅ System Ready Bro")},760);
+// Authentication initialization owns the splash/login transition; no competing startup timer.
 window.addEventListener("beforeunload",function(){save()});
 /* PIN-gated private activity log: no visible navigation item or hint is added. */
 var privatePinMode="setup";
@@ -571,7 +575,7 @@ function privateNotesRender(){
 }
 window.privateNotesRender=privateNotesRender;
 
-(function(){var rank=$("rank");if(!rank)return;var target=rank.parentElement,timer=null;function clear(){if(timer)clearTimeout(timer);timer=null;}target.addEventListener("pointerdown",function(){timer=setTimeout(function(){if(!user||!acc[user])return;openPrivatePin(S.privatePinVerifier?"open":"setup");},2000);});target.addEventListener("pointermove",clear);target.addEventListener("pointerup",clear);target.addEventListener("pointercancel",clear);target.addEventListener("contextmenu",function(e){e.preventDefault();});})();
+(function(){var rank=$("rank");if(!rank)return;var target=rank.parentElement,timer=null,startX=0,startY=0,pointerId=null;function clear(){if(timer)clearTimeout(timer);timer=null;pointerId=null;}target.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse"&&e.button!==0)return;clear();startX=e.clientX;startY=e.clientY;pointerId=e.pointerId;timer=setTimeout(function(){timer=null;if(!user||!acc[user])return;openPrivatePin(S.privatePinVerifier?"open":"setup");},2000);});target.addEventListener("pointermove",function(e){if(timer&&pointerId===e.pointerId&&Math.hypot(e.clientX-startX,e.clientY-startY)>14)clear();});target.addEventListener("pointerup",function(e){if(pointerId===e.pointerId)clear();});target.addEventListener("pointercancel",function(e){if(pointerId===e.pointerId)clear();});target.addEventListener("contextmenu",function(e){e.preventDefault();});target.addEventListener("selectstart",function(e){e.preventDefault();});})();
 
 </script>
 
@@ -864,14 +868,14 @@ window.praiseTask=function(id){
  if(d.popupSeen.indexOf(id)!==-1)return;
  d.popupSeen.push(id);save();
  var words=["GREAT!","SUPER!","YOU DID IT!","WELL DONE!","KEEP GOING!"];
- var box=$("taskPopup"),line=$("taskDialogue");
+ var box=$("taskPopup"),line=$("taskDialogue"),heroImage=box&&box.querySelector("img");if(heroImage&&heroImage.dataset.src&&!heroImage.getAttribute("src"))heroImage.setAttribute("src",heroImage.dataset.src);
  line.textContent=id==="water"?"Great bro!":words[Math.floor(Math.random()*words.length)];
  box.style.display="flex";clearTimeout(popupTimer);
  popupTimer=setTimeout(function(){box.style.display="none";},2000);
  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance((window.life365TaskLabel?window.life365TaskLabel(id):id)+". "+line.textContent);u.lang="en-US";u.rate=.95;speechSynthesis.speak(u);}catch(e){}
 };
 
-window.openHomePoster=function(){var v=$("homePosterViewer");if(v)v.classList.add("active");};window.closeHomePoster=function(){var v=$("homePosterViewer");if(v)v.classList.remove("active");};
+window.openHomePoster=function(){var v=$("homePosterViewer"),img=v&&v.querySelector("img");if(img&&img.dataset.src&&!img.getAttribute("src"))img.setAttribute("src",img.dataset.src);if(v)v.classList.add("active");};window.closeHomePoster=function(){var v=$("homePosterViewer");if(v)v.classList.remove("active");};
 
 window.askTaskReset=function(){$("taskResetDialog").classList.add("active");};
 window.cancelTaskReset=function(){$("taskResetDialog").classList.remove("active");};
@@ -887,11 +891,11 @@ function roundRect(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.moveTo(x+r,y);
 function posterText(ctx,txt,x,y,font,color,align){ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align||"left";ctx.fillText(String(txt),x,y);}
 function renderSharePoster(){
  var canvas=$("sharePosterCanvas");if(!canvas||!S||!user||!acc[user])return;
- var ctx=canvas.getContext("2d"),W=1080,d=day(),pct=score(d),dayNo=String(dn()).padStart(2,"0"),xpNow=xp(),levelNow=Math.floor(xpNow/200)+1,streakNow=streak(),accent=S.theme||"#22c55e";
+ var ctx=canvas.getContext("2d");if(!ctx){var noCtx=$("shareStatus");if(noCtx)noCtx.textContent="Poster canvas is not available in this browser.";return;}canvas.dataset.ready="false";var readyStatus=$("shareStatus");if(readyStatus)readyStatus.textContent="Preparing your progress poster…";var W=1080,d=day(),pct=score(d),dayNo=String(dn()).padStart(2,"0"),xpNow=xp(),levelNow=Math.floor(xpNow/200)+1,streakNow=streak(),accent=S.theme||"#22c55e";
  ctx.clearRect(0,0,W,1920);var bg=ctx.createLinearGradient(0,0,W,1920);bg.addColorStop(0,"#090d1a");bg.addColorStop(.52,"#11132a");bg.addColorStop(1,"#080b16");ctx.fillStyle=bg;ctx.fillRect(0,0,W,1920);
  ctx.strokeStyle="#ffffff12";ctx.lineWidth=2;for(var k=0;k<9;k++){ctx.beginPath();ctx.arc(930,150+k*4,90+k*36,0,Math.PI*2);ctx.stroke();}
  posterText(ctx,"MY LIFE SYSTEM",540,112,"900 65px Arial","#ffffff","center");posterText(ctx,"365",540,192,"900 76px Arial","#f6c453","center");ctx.fillStyle="#d9a93d";ctx.fillRect(420,222,240,4);
- posterText(ctx,"DAY "+dayNo+"  •  "+(pct===100?"PERFECT DAY":pct+"%"),540,286,"800 31px Arial","#f8e7b1","center");
+ posterText(ctx,S.instagramId?"@"+S.instagramId:String(user),540,250,"700 22px Arial","#b9c8e8","center");posterText(ctx,"DAY "+dayNo+"  •  "+(pct===100?"PERFECT DAY":pct+"%"),540,286,"800 31px Arial","#f8e7b1","center");
  roundRect(ctx,48,330,984,500,26,"#151b2d","#343c56");posterText(ctx,"TODAY COMPLETED",88,386,"900 31px Arial",accent);
  var rowH=Math.min(36,420/Math.max(1,T.length)),taskFont=T.length>14?17:20;
  T.forEach(function(t,i){var y=432+i*rowH,done=!!(d.t&&d.t[t[0]]);ctx.beginPath();ctx.arc(104,y-7,11,0,Math.PI*2);ctx.fillStyle=done?"#22c55e":"#667085";ctx.fill();if(done){ctx.strokeStyle="#062a16";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(98,y-7);ctx.lineTo(103,y-1);ctx.lineTo(112,y-14);ctx.stroke();}posterText(ctx,taskLabel(t),132,y,"700 "+taskFont+"px Arial",done?"#f2f6f3":"#9299a8");if(done)posterText(ctx,"DONE",970,y,"900 16px Arial","#4ade80","right");});
@@ -905,6 +909,7 @@ function renderSharePoster(){
  var focusSeconds=S.focusDate===today?(Number(S.focusSeconds)||0):0,focusMin=Math.floor(focusSeconds/60),focusPct=Math.min(100,focusMin/50*100),disciplinePct=pct,energyPct=Math.round((Number(d.w)||0)/8*100),rows=[["Focus",improvementStars(focusPct)],["Discipline",improvementStars(disciplinePct)],["Energy",improvementStars(energyPct)]];
  rows.forEach(function(r,i){var y=1580+i*55;posterText(ctx,r[0],100,y,"700 24px Arial","#e6eaf2");for(var s=1;s<=5;s++)posterText(ctx,s<=r[1]?"★":"☆",440+(s-1)*65,y+2,"900 33px Arial",s<=r[1]?"#f6c453":"#5c6474");});
  var footer=xpNow+" XP  •  LEVEL "+levelNow+"  •  STREAK "+streakNow+(S.instagramId?"  •  @"+S.instagramId:"");var footerSize=22;ctx.font="800 "+footerSize+"px Arial";while(ctx.measureText(footer).width>980&&footerSize>12){footerSize--;ctx.font="800 "+footerSize+"px Arial";}posterText(ctx,footer,540,1830,"800 "+footerSize+"px Arial","#e7eaf2","center");posterText(ctx,"ONE DAY AT A TIME",540,1874,"700 15px Arial","#9ca3af","center");
+ canvas.dataset.ready="true";if(readyStatus)readyStatus.textContent="Poster ready · "+pct+"% progress · "+streakNow+" day streak";
 }
 window.downloadSharePoster=function(){renderSharePoster();var canvas=$("sharePosterCanvas");if(!canvas)return;canvas.toBlob(function(blob){if(!blob){toast("Poster export failed.");return;}var url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="my-life-system-progress.png";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1500);$("shareStatus").textContent="Poster PNG downloaded (1080 × 1920).";},"image/png");};
 window.shareProgressPoster=function(){renderSharePoster();var canvas=$("sharePosterCanvas");if(!canvas)return;canvas.toBlob(async function(blob){if(!blob){toast("Poster export failed.");return;}var file=new File([blob],"my-life-system-progress.png",{type:"image/png"});try{if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"My Life System 365",text:"My daily progress"});$("shareStatus").textContent="Share sheet opened.";}else{downloadSharePoster();$("shareStatus").textContent="Phone share unavailable. Poster downloaded instead.";toast("Share unavailable — downloaded poster instead.");}}catch(e){if(e&&e.name==="AbortError"){$("shareStatus").textContent="Sharing cancelled.";}else{downloadSharePoster();toast("Share unavailable — downloaded poster instead.");}}},"image/png");};
@@ -982,7 +987,7 @@ function restoreUserData(file){
 window.backupUserData=backupUserData;
 var restoreInput=$("restoreDataFile");if(restoreInput)restoreInput.addEventListener("change",function(){if(this.files&&this.files[0])restoreUserData(this.files[0]);});
 /* ===== PWA SERVICE WORKER REGISTRATION ===== */
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=9").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=10").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
 
 window.addEventListener("resize",function(){if(window.currentPage==="graph")drawGraph(window.graphMode||1);});
 Object.keys(pages).forEach(function(k){pages[k].style.display="none";});
@@ -1004,4 +1009,4 @@ window.life365Bridge = {
 };
 initializeAuth();
 })();
-</script><script src="./polish.js?v=7" defer></script></body></html>
+</script><script src="./polish.js?v=8" defer></script></body></html>

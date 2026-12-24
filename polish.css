@@ -31,6 +31,12 @@ nav#mainNav a[aria-current="page"],nav#mainNav a.active{background:color-mix(in 
 .appPage{scroll-margin-top:14px}
 .toast{box-shadow:0 10px 28px #0006}
 #score{font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+ .card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+ nav#mainNav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .life365-flame-low,.life365-flame-high{animation:none!important}
+ .task.done{animation:none!important}
+}
 @media(max-width:390px){
  body{padding-bottom:112px}
  nav#mainNav{left:6px;right:6px;bottom:7px;padding:6px 3px}
@@ -170,3 +176,6 @@ nav#mainNav a[aria-current="page"],nav#mainNav a.active{background:color-mix(in 
 .life-review-grid{gap:6px}.life-review-stat{padding:10px 4px}.videoSkip{min-height:42px;min-width:78px}
 }
 @media(prefers-reduced-motion:reduce){.life-streak-flame,.life-level-fill{animation:none!important;transition:none!important}}
+
+/* Pause decorative motion while the tab is backgrounded. */
+body.page-hidden *,body.page-hidden *::before,body.page-hidden *::after{animation-play-state:paused!important;}

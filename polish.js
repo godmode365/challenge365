@@ -231,6 +231,7 @@ function update(){ensure();musicSetup();var x=ctx();if(!x){if(activeAccount){act
 var render=window.render;if(render&&!window.life365RenderWrapped){window.life365RenderWrapped=true;window.render=function(){var r=render.apply(this,arguments);try{update();}catch(e){}return r;};}
 var tick=window.tick;if(tick&&!window.life365TickWrapped){window.life365TickWrapped=true;window.tick=function(){var r=tick.apply(this,arguments);setTimeout(function(){try{update();}catch(e){}},0);return r;};}
 var show=window.showPage;if(show&&!window.life365ShowWrapped){window.life365ShowWrapped=true;window.showPage=function(n){var r=show.apply(this,arguments);if(n==="music")setTimeout(songLabel,0);return r;};}
-var list=document.getElementById("list");if(list&&window.MutationObserver){var ob=new MutationObserver(function(){try{update();}catch(e){}});ob.observe(list,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});}
-update();setInterval(function(){try{update();}catch(e){}},1200);
+update();
+document.addEventListener("visibilitychange",function(){document.body.classList.toggle("page-hidden",document.hidden);if(!document.hidden){try{update();}catch(e){}}});
+window.addEventListener("focus",function(){try{update();}catch(e){}});
 })();

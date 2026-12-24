@@ -88,7 +88,7 @@
 #system .title{font-size:14px}
 #system .desc{font-size:11px}
 .task-copy{min-width:0}
-.task-edit{width:32px;height:32px;min-width:32px;flex:0 0 32px;padding:0;border-radius:50%;border:1px solid #a5b4fc44;background:#a5b4fc12;color:#c7c4ff;font-size:14px;line-height:1;box-shadow:none}
+.task{position:relative;padding-right:39px}.task-edit{position:absolute;top:6px;right:6px;width:27px;height:27px;min-width:27px;flex:0 0 27px;padding:0;border-radius:7px;border:1px solid #b9c7ff38;background:rgba(174,190,255,.075);color:#cbd5ff;font-size:11px;line-height:1;box-shadow:none;display:grid;place-items:center}.task-edit:active{background:rgba(139,124,255,.2)}
 .task-edit:active{background:#8b7cff44}
 .remember-row{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;margin:9px auto 3px;font-size:13px}
 .remember-row input{width:18px;height:18px;flex:0 0 18px;margin:0;padding:0}
@@ -148,3 +148,6 @@
 .private-change-pin{margin-top:7px}
 @media(max-width:380px){.private-page{padding:9px}.private-section{padding:10px}.private-owner-line-form{flex-direction:column}.private-owner-line-form button{width:100%}.private-note-row{align-items:flex-start;flex-direction:column}.private-note-date{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.private-page *,.private-page *::before,.private-page *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Touch-safe private Rank long press without blocking vertical page scrolling. */
+#rank{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;}
