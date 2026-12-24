@@ -1,5 +1,13 @@
 (() => {
   'use strict';
+  window.onerror = function(message,source,line,column,error){
+    try {
+      let panel=document.getElementById('v2-diagnostic');
+      if(!panel){panel=document.createElement('div');panel.id='v2-diagnostic';panel.setAttribute('role','alert');panel.style.cssText='position:fixed;left:6px;right:6px;bottom:76px;z-index:99999;padding:6px 8px;background:rgba(80,12,20,.92);color:#fff;font:11px/1.35 monospace;overflow-wrap:anywhere;pointer-events:none;';document.body.appendChild(panel);}
+      panel.textContent='JS ERROR: '+String(error&&error.name||'Error')+' — '+String(message)+' ('+line+':'+column+')';
+    } catch(_) {}
+    return false;
+  };
   const STORAGE_KEY = 'my-life-system-v2';
   const TASK_NAMES = ['Wake Up','No Phone 1 Hour','Workout','Clean Food','Water 8 Glass','Study Block 1','Study Block 2','Read / Skill','Journal','Clean Room','Prayer / Meditation','Sleep Early'];
   const VOICE_LINES = ['Super bro','Nice bro','Keep it'];
@@ -61,11 +69,11 @@
     const allowed = ['home','tasks','progress','focus','profile'];
     if (!allowed.includes(pageName)) pageName = 'home';
     activePage = pageName;
-    $('[data-page]').forEach(page => {
+    $$('[data-page]').forEach(page => {
       const active = page.dataset.page === pageName;
       page.classList.toggle('is-active',active); page.hidden = !active;
     });
-    $('[data-nav]').forEach(link => {
+    $$('[data-nav]').forEach(link => {
       const active = link.dataset.nav === pageName;
       link.classList.toggle('is-active',active);
       if (active) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
@@ -103,8 +111,8 @@
     const now = new Date(todayKey()+'T00:00:00');
     const elapsed = Math.max(0,Math.floor((now-start)/86400000));
     const dayNumber = Math.min(365,elapsed+1);
-    $('.day-chip strong').forEach(node => node.textContent = String(dayNumber).padStart(2,'0'));
-    $('.date-label').forEach(node => {
+    $$('.day-chip strong').forEach(node => node.textContent = String(dayNumber).padStart(2,'0'));
+    $$('.date-label').forEach(node => {
       if (node.textContent.includes('DAY')) node.textContent = 'DAY '+String(dayNumber).padStart(2,'0')+' / 365';
     });
   }
@@ -192,7 +200,7 @@
     if (!card) return;
     const count = $('.water-head > strong',card);
     if (count) count.innerHTML = day.water+' <small>/ 8 glasses</small>';
-    $('.water-glasses span',card).forEach((glass,index) => {
+    $$('.water-glasses span',card).forEach((glass,index) => {
       const filled = index < day.water;
       glass.classList.toggle('is-filled',filled);
       glass.setAttribute('role','button'); glass.setAttribute('tabindex','0'); glass.setAttribute('aria-pressed',String(filled));
@@ -263,7 +271,7 @@
         state = existing;
       }
       state.remember = remember; saveAppState();
-      if (overlay) setOverlay(overlay,false);
+      if (overlay) overlay.remove();
       updateDashboard(); showPage('home'); showToast('Welcome, '+name+'.');
     };
     if (form) form.addEventListener('submit',event => { event.preventDefault(); submit(); });
@@ -271,7 +279,7 @@
     if (button) button.addEventListener('click',submit);
     const saved = loadAppState();
     if (saved && saved.remember) {
-      state = saved; if (overlay) overlay.style.display = 'none';
+      state = saved; if (overlay) overlay.remove();
       updateDashboard(); showPage('home');
     } else if (overlay) setOverlay(overlay,true);
   }
@@ -334,7 +342,7 @@
     if(!overlay||!video)return;
     const skip=$('.overlay-skip',overlay),mute=$('.intro-mute',overlay);
     let fallback=null;
-    const close=()=>{setOverlay(overlay,false);try{video.pause();}catch(_){}};
+    const close=()=>{try{video.pause();}catch(_){} overlay.remove();};
     const showFallback=(message)=>{
       video.style.display='none';
       if(!fallback){
@@ -387,7 +395,7 @@
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
     document.documentElement.dataset.v2Initialized = 'true';
-    $('.screen-overlay,.auth-overlay,.secret-overlay,#image-viewer').forEach(overlay=>setOverlay(overlay,false));
+    $$('.screen-overlay,.auth-overlay,.secret-overlay,#image-viewer').forEach(overlay=>setOverlay(overlay,false));
     safeInit('intro',initIntro);
     safeInit('navigation',initNavigation);
     safeInit('tasks',initTasks);
