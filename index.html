@@ -347,6 +347,7 @@ accounts();enter();
 }catch(e){$("loginMsg").textContent="❌ Secure storage unavailable. Account create pannala; password save pannala.";}
 }
 async function login(){
+if(window.__life365AuthManualStart)window.__life365AuthManualStart();
 var n=$("loginName").value.trim(),p=$("loginPass").value.trim(),a=acc[n];
 if(!n||!/^[0-9]{6}$/.test(p)){$("loginMsg").textContent="❌ Name + 6 digit password podu bro";return;}
 if(!a){$("loginMsg").textContent="❌ Indha name illa bro. Create Account pannu.";return;}
