@@ -93,3 +93,10 @@
 .remember-row{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;margin:9px auto 3px;font-size:13px}
 .remember-row input{width:18px;height:18px;flex:0 0 18px;margin:0;padding:0}
 @media(max-width:380px){#home .home-poster-open img{height:190px;max-height:190px}}
+
+.private-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.private-head h2{font-size:18px;margin:0}
+.private-head button{padding:9px 12px;font-size:12px}
+.private-activity-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 10px;margin:6px 0;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08;font-size:13px}
+.private-activity-row.today{border-color:#8b7cff;background:#6d5bff22;box-shadow:0 0 12px #6d5bff33}
+.private-activity-row input{width:19px;height:19px;margin:0;flex:0 0 19px;accent-color:#8b7cff}

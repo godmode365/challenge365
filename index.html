@@ -145,6 +145,8 @@ body.screenShake{animation:screenJolt .38s linear 2}
 <div id="scene"><div class="loginCard" id="sceneBox"></div></div>
 <div class="toast" id="toast"></div><div id="taskPopup"><img src="hero-blue.webp" alt="Blue masked hero"><div class="bubble" id="taskDialogue"></div></div>
 
+<div id="privatePinDialog" class="reset-dialog"><div class="reset-card"><h3 id="privatePinHeading">Private access</h3><input id="privatePinCurrent" type="password" inputmode="numeric" maxlength="4" placeholder="Current 4 digit PIN" style="display:none"><input id="privatePinNew" type="password" inputmode="numeric" maxlength="4" placeholder="Create 4 digit PIN"><input id="privatePinConfirm" type="password" inputmode="numeric" maxlength="4" placeholder="Confirm PIN"><p id="privatePinMessage" class="small" aria-live="polite"></p><div class="reset-actions"><button class="alt" onclick="closePrivatePin()">Cancel</button><button onclick="submitPrivatePin()">Continue</button></div></div></div>
+<div id="privateActivityPage" class="card appPage" style="display:none"><div class="private-head"><h2>Private Activity Log</h2><button class="alt" onclick="showPage('home')">← Home</button></div><p class="small">Gentle movement, recovery and rest check-in. Keep activity comfortable and take rest when needed.</p><div id="privateActivityRows"></div><button class="big alt" onclick="changePrivatePin()">Change PIN</button></div>
 <nav id="mainNav" aria-label="Main navigation">
 <a href="#" data-page="home" onclick="showPage('home');return false"><span class="nav-icon">⌂</span><span class="nav-label">Home</span></a>
 <a href="#" data-page="task" onclick="showPage('task');return false"><span class="nav-icon">✓</span><span class="nav-label">Task</span></a>
@@ -423,6 +425,17 @@ var loadValue=0;
 var loadTimer=setInterval(function(){loadValue=Math.min(100,loadValue+2);var p=$("loadPercent"),f=$("loadFill");if(p)p.innerHTML=loadValue+"%";if(f)f.style.width=loadValue+"%";if(loadValue>=100)clearInterval(loadTimer)},28);
 setTimeout(function(){var s=$("splash");if(s){s.style.display="none";s.style.pointerEvents="none"}if(user&&acc[user])enter();else{$("loginPage").style.display="flex";render()}toast("✅ System Ready Bro")},760);
 window.addEventListener("beforeunload",function(){save()});
+/* PIN-gated private activity log: no visible navigation item or hint is added. */
+var privatePinMode="setup";
+window.closePrivatePin=function(){$("privatePinDialog").classList.remove("active");};
+function openPrivatePin(mode){privatePinMode=mode;$("privatePinHeading").textContent=mode==="setup"?"Create private PIN":mode==="change"?"Change private PIN":"Enter private PIN";$("privatePinCurrent").style.display=mode==="change"?"block":"none";$("privatePinNew").style.display=mode==="open"?"none":"block";$("privatePinConfirm").style.display=mode==="open"?"none":"block";$("privatePinCurrent").value="";$("privatePinNew").value="";$("privatePinConfirm").value="";$("privatePinMessage").textContent="";$("privatePinDialog").classList.add("active");}
+async function pinHash(pin,salt){return makePasswordVerifier(pin,salt);}
+function showPrivateActivity(){Object.keys(pages).forEach(function(k){pages[k].style.display="none";});$("privateActivityPage").style.display="block";$("mainNav").style.display="none";window.currentPage="privateActivity";renderPrivateActivity();}
+function renderPrivateActivity(){var labels=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],items=["Gentle mobility","Comfortable walk or rest","Gentle mobility","Comfortable walk or rest","Optional light movement","Recovery and stretching","Rest"],todayIndex=(new Date().getDay()+6)%7,key=K(new Date()),saved=S.privateActivityByDate&&S.privateActivityByDate[key]||{},root=$("privateActivityRows");root.textContent="";labels.forEach(function(label,i){var row=document.createElement("label");row.className="private-activity-row"+(i===todayIndex?" today":"");var name=document.createElement("span");name.textContent=label+" · "+items[i];var cb=document.createElement("input");cb.type="checkbox";cb.checked=!!saved[i];cb.disabled=i!==todayIndex;cb.addEventListener("change",function(){if(!S.privateActivityByDate)S.privateActivityByDate={};if(!S.privateActivityByDate[key])S.privateActivityByDate[key]={};S.privateActivityByDate[key][i]=cb.checked;save();renderPrivateActivity();});row.appendChild(name);row.appendChild(cb);root.appendChild(row);});}
+window.submitPrivatePin=async function(){var one=$("privatePinNew").value,two=$("privatePinConfirm").value;try{if(privatePinMode==="setup"){if(!/^[0-9]{4}$/.test(one)||one!==two){$("privatePinMessage").textContent="Enter the same 4 digit PIN twice.";return;}var salt=newSalt();S.privatePinSalt=salt;S.privatePinVerifier=await pinHash(one,salt);save();$("privatePinDialog").classList.remove("active");showPrivateActivity();return;}if(privatePinMode==="open"){one=$("privatePinCurrent").value;if(!/^[0-9]{4}$/.test(one)){$("privatePinMessage").textContent="Enter your 4 digit PIN.";return;}var candidate=await pinHash(one,S.privatePinSalt);if(!sameVerifier(candidate,S.privatePinVerifier)){$("privatePinMessage").textContent="Wrong PIN. Try again.";return;}$("privatePinDialog").classList.remove("active");showPrivateActivity();return;}var current=$("privatePinCurrent").value;if(!/^[0-9]{4}$/.test(current)||!sameVerifier(await pinHash(current,S.privatePinSalt),S.privatePinVerifier)){$("privatePinMessage").textContent="Current PIN is incorrect.";return;}if(!/^[0-9]{4}$/.test(one)||one!==two){$("privatePinMessage").textContent="Enter matching new 4 digit PINs.";return;}var newSaltValue=newSalt();S.privatePinSalt=newSaltValue;S.privatePinVerifier=await pinHash(one,newSaltValue);save();$("privatePinDialog").classList.remove("active");toast("Private PIN changed.");}catch(e){$("privatePinMessage").textContent="Secure PIN storage is unavailable in this browser.";}}
+window.changePrivatePin=function(){openPrivatePin("change");};
+(function(){var rank=$("rank");if(!rank)return;var target=rank.parentElement,timer=null;function clear(){if(timer)clearTimeout(timer);timer=null;}target.addEventListener("pointerdown",function(){timer=setTimeout(function(){if(!user||!acc[user])return;openPrivatePin(S.privatePinVerifier?"open":"setup");},2000);});target.addEventListener("pointermove",clear);target.addEventListener("pointerup",clear);target.addEventListener("pointercancel",clear);target.addEventListener("contextmenu",function(e){e.preventDefault();});})();
+
 </script>
 
 <style>
@@ -595,7 +608,7 @@ input{max-width:100%;min-width:0;border-radius:12px}
 <script>
 (function(){
 var oldRender=window.render, oldEnter=window.enter, oldOpenGame=window.openGame, oldCloseGame=window.closeGame;
-var pageIds={home:"home",task:"system",timer:"timerPage",graph:"graphPage",music:"musicPage",game:"gamePage",progress:"progress",share:"sharePage"};
+var pageIds={home:"home",task:"system",timer:"timerPage",graph:"graphPage",music:"musicPage",game:"gamePage",progress:"progress",share:"sharePage",privateActivity:"privateActivityPage"};
 var pages={};
 Object.keys(pageIds).forEach(function(k){pages[k]=$(pageIds[k]);});
 var mainNav=$("mainNav");
