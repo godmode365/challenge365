@@ -1,4 +1,4 @@
-const CACHE_NAME="my-life-system-365-v11-v2";
+const CACHE_NAME="my-life-system-365-v12-v2";
 const APP_SHELL=["./v2.html","./v2.css","./v2.js","./manifest.webmanifest","./icon.svg","./Meta_AI_981607985_1685142331346096_1573296004665294258_n_20261224_135311.webp","./Meta_AI_936119282_1159791746923529_2228319834758599313_n_20261224_135305.webp"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("my-life-system-365-")&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
