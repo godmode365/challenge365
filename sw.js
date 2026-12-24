@@ -1,28 +1,5 @@
-const CACHE_NAME="my-life-system-365-v10";
-const APP_SHELL=["./","./index.html","./manifest.webmanifest","./icon.svg","./polish.css?v=6","./polish.js?v=8","./additions.css?v=6"];
-self.addEventListener("install",event=>{
- event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));
-});
-self.addEventListener("activate",event=>{
- event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
-});
-self.addEventListener("fetch",event=>{
- const request=event.request;
- if(request.method!=="GET")return;
- const url=new URL(request.url);
- if(url.origin!==self.location.origin)return;
- if(request.mode==="navigate"){
-  const updatePromise=fetch(request).then(response=>{
-   if(response&&response.ok){const copy=response.clone();return caches.open(CACHE_NAME).then(cache=>cache.put("./index.html",copy)).then(()=>response);}
-   return response;
-  }).catch(()=>null);
-  event.waitUntil(updatePromise.then(()=>undefined));
-  event.respondWith(caches.match("./index.html").then(cached=>cached||updatePromise.then(response=>response||caches.match("./index.html"))));
-  return;
- }
- if(APP_SHELL.some(path=>new URL(path,self.location.href).href===url.href)){
-  event.respondWith(caches.match(request).then(cached=>cached||fetch(request).then(response=>{
-   const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));return response;
-  })));
- }
-});
+const CACHE_NAME="my-life-system-365-v11-v2";
+const APP_SHELL=["./v2.html","./v2.css","./v2.js","./manifest.webmanifest","./icon.svg","./Meta_AI_981607985_1685142331346096_1573296004665294258_n_20261224_135311.webp","./Meta_AI_936119282_1159791746923529_2228319834758599313_n_20261224_135305.webp"];
+self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));});
+self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("my-life-system-365-")&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
+self.addEventListener("fetch",event=>{const req=event.request;if(req.method!=="GET")return;const url=new URL(req.url);if(url.origin!==self.location.origin)return;if(req.mode==="navigate"){const target=url.pathname.endsWith("/v2.html")?"./v2.html":url.pathname.endsWith("/")?"./v2.html":null;if(!target)return;event.respondWith(caches.match(target).then(cached=>cached||fetch(req).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(target,copy));}return response;})));return;}if(APP_SHELL.some(path=>new URL(path,self.location.href).href===url.href)){event.respondWith(caches.match(req).then(cached=>cached||fetch(req).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(req,copy));}return response;})));}});
