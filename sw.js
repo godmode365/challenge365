@@ -1,28 +1,49 @@
-const CACHE_NAME="my-life-system-365-v10";
-const APP_SHELL=["./","./index.html","./manifest.webmanifest","./icon.svg","./polish.css?v=6","./polish.js?v=8","./additions.css?v=6"];
+const CACHE_NAME="my-life-system-365-v13-main";
+const APP_SHELL=[
+  "./index.html",
+  "./v2.html",
+  "./v2.css",
+  "./v2.js",
+  "./manifest.webmanifest",
+  "./icon.svg",
+  "./AUD-20261223-WA0001.mp3",
+  "./AUD-20261223-WA0002.mp3",
+  "./Meta_AI_934716284_2454458411967767_6900474793277959294_n_20261224_135319.webp",
+  "./Meta_AI_935258549_2192002538080318_2399514534915998293_n_20261224_135334.webp",
+  "./Meta_AI_935258575_1497387255055124_2375738759956113521_n_20261221_164727.webp",
+  "./Meta_AI_936119096_2661769967632474_8766290306574970517_n_20261221_164731.webp",
+  "./Meta_AI_936119282_1159791746923529_2228319834758599313_n_20261224_135305.webp",
+  "./Meta_AI_938275945_2762609987507349_2907522618586205114_n_20261223_154703.webp",
+  "./Meta_AI_981607985_1685142331346096_1573296004665294258_n_20261224_135311.webp",
+  "./Meta_AI_981770266_1185783403997405_2739028067975731771_n_20261224_135326.webp",
+  "./Meta_AI_981905867_2495280937881763_277011503396026654_n_20261224_135341.webp",
+  "./Meta_AI_boss-1_20261223_163420.mp4",
+  "./Meta_AI_boss-2_20261223_163427.mp4",
+  "./Meta_AI_boss-3_20261223_163440.mp4",
+  "./Meta_AI_boss-4_20261223_163446.mp4",
+  "./Meta_AI_intro_20261223_163413.mp4"
+];
 self.addEventListener("install",event=>{
- event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));
 });
 self.addEventListener("activate",event=>{
- event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys=>Promise.all(
+    keys.filter(key=>key.startsWith("my-life-system-365-")&&key!==CACHE_NAME).map(key=>caches.delete(key))
+  )).then(()=>self.clients.claim()));
 });
 self.addEventListener("fetch",event=>{
- const request=event.request;
- if(request.method!=="GET")return;
- const url=new URL(request.url);
- if(url.origin!==self.location.origin)return;
- if(request.mode==="navigate"){
-  const updatePromise=fetch(request).then(response=>{
-   if(response&&response.ok){const copy=response.clone();return caches.open(CACHE_NAME).then(cache=>cache.put("./index.html",copy)).then(()=>response);}
-   return response;
-  }).catch(()=>null);
-  event.waitUntil(updatePromise.then(()=>undefined));
-  event.respondWith(caches.match("./index.html").then(cached=>cached||updatePromise.then(response=>response||caches.match("./index.html"))));
-  return;
- }
- if(APP_SHELL.some(path=>new URL(path,self.location.href).href===url.href)){
-  event.respondWith(caches.match(request).then(cached=>cached||fetch(request).then(response=>{
-   const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));return response;
-  })));
- }
+  const request=event.request;
+  if(request.method!=="GET")return;
+  const url=new URL(request.url);
+  if(url.origin!==self.location.origin)return;
+  if(request.mode==="navigate"){
+    event.respondWith(caches.match("./index.html").then(cached=>cached||fetch(request)));
+    return;
+  }
+  if(APP_SHELL.some(path=>new URL(path,self.location.href).href===url.href)){
+    event.respondWith(caches.match(request).then(cached=>cached||fetch(request).then(response=>{
+      if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));}
+      return response;
+    })));
+  }
 });
