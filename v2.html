@@ -46,7 +46,7 @@
           <article class="stat-card score-card"><span class="stat-label">TODAY SCORE</span><strong class="stat-value">0<span class="stat-unit">/100</span></strong><div class="meter"><span style="width:0%"></span></div><small>Every completed task counts</small></article>
           <article class="stat-card"><span class="stat-label">TOTAL XP</span><strong class="stat-value">0 <span class="stat-unit">XP</span></strong><small>Earned through consistency</small></article>
           <article class="stat-card"><span class="stat-label">LEVEL</span><strong class="stat-value">01</strong><small>New beginning</small></article>
-          <article class="stat-card rank-secret-trigger" id="secret-rank-trigger" aria-label="Hold for private rank access"><span class="stat-label">RANK</span><strong class="stat-value rank-value">Starter</strong><small>Hold 2 seconds for private access</small></article>
+          <article class="stat-card"><span class="stat-label">RANK</span><strong class="stat-value rank-value">Starter</strong><small>Keep building every day</small></article>
         </div>
 
         <div class="streak-card">
@@ -64,7 +64,7 @@
 
       <section class="page" id="page-tasks" data-page="tasks" aria-labelledby="tasks-title" hidden>
         <div class="page-heading"><div><p class="eyebrow">ACTION CREATES MOMENTUM</p><h1 id="tasks-title">Daily <span>Tasks</span></h1></div><span class="date-label">DAY 01 / 365</span></div>
-        <div class="task-banner media-frame" data-image-slot="IMG6" aria-label="Tasks banner artwork"><img src="Meta_AI_936119282_1159791746923529_2228319834758599313_n_20261224_135305.webp" alt="IMG6 artwork" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span></div>
+        <div class="task-banner media-frame" data-image-slot="IMG6" role="button" tabindex="0" aria-label="Tasks banner artwork"><img src="Meta_AI_936119282_1159791746923529_2228319834758599313_n_20261224_135305.webp" alt="IMG6 artwork" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span></div>
 
         <article class="focus-strip">
           <div class="focus-icon">◎</div>
@@ -196,6 +196,7 @@
     </div>
   </section>
 
+  <section class="day-complete-overlay" id="day-complete-screen" aria-label="Day complete celebration" hidden><div class="celebration-firework firework-left"></div><div class="celebration-firework firework-right"></div><div class="celebration-confetti" id="celebration-confetti"></div><div class="day-complete-panel"><p class="eyebrow">NEXT LEVEL UNLOCKED</p><h1>DAY COMPLETE</h1><div class="celebration-stat stat-pop-one"><strong id="celebration-tasks">12/12</strong><span>TASKS DONE</span></div><div class="celebration-stat stat-pop-two"><strong id="celebration-score">100/100</strong><span>TODAY SCORE</span></div><div class="celebration-stat stat-pop-three"><strong><i class="celebration-flame">♨</i> <b id="celebration-streak">0</b></strong><span>DAY STREAK</span></div><p class="celebration-dismiss">TAP TO CONTINUE</p></div></section>
   <section class="poster-overlay" id="poster-screen" aria-label="Progress poster preview" hidden><div class="poster-panel"><button type="button" id="poster-close" aria-label="Close poster">×</button><canvas id="progress-poster" width="1080" height="1920"></canvas><div class="poster-actions"><button type="button" id="poster-download">Download poster</button><button type="button" id="poster-share">Share poster</button></div></div></section>
   <div class="image-viewer" id="image-viewer" aria-label="Expanded image view"><button type="button" aria-label="Close image">×</button><div class="viewer-content"></div></div>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
