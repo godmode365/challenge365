@@ -325,7 +325,7 @@ $("loginPage").style.display="flex";
 if(!accountsStorageValid){$("loginMsg").textContent="Account storage read panna mudiyala. Existing data overwrite/delete pannala.";return;}
 accounts();
 var migration=await migrateLegacyAccounts();
-if(!migration.ok){$("loginMsg").textContent="Some account security migration could not finish. Data is safe; login is paused until secure migration works.";return;}
+if(!migration.ok){$("loginMsg").textContent="One or more accounts could not be migrated yet. Their data is preserved; sign in to an account whose secure migration is available.";}
 var sessionName="";try{sessionName=sessionStorage.getItem("leaderUser")||"";}catch(e){}
 var remembered="";try{remembered=localStorage.getItem(REMEMBER_KEY)||"";}catch(e){}
 var candidate=remembered;
