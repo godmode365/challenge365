@@ -235,7 +235,7 @@ $("streak").innerHTML=streak();$("xp").innerHTML=x;$("level").innerHTML=Math.flo
 var h="";
 T.forEach(function(t){
 h+='<div class="task '+(d.t[t[0]]?"done":"")+'"><button class="tick" onclick="tick(\''+t[0]+'\')">✓</button>';
-h+='<div class="task-copy" style="flex:1;min-width:0"><div class="title">'+taskLabel(t)+'</div><div class="desc">'+t[2]+'</div>';
+h+='<div class="task-copy" style="flex:1;min-width:0"><div class="title">'+escapeTaskLabel(taskLabel(t))+'</div><div class="desc">'+t[2]+'</div>';
 if(t[0]=="water"){h+='<div class="water">';for(var i=1;i<=8;i++)h+='<button class="cup '+(d.w>=i?"fill":"")+'" onclick="setWater('+i+')">💧</button>';h+='</div>'}
 h+='</div><div class="xp">+'+t[3]+' XP</div><button type="button" class="task-edit" onclick="openTaskEdit(\''+t[0]+'\',event)" aria-label="Edit task name">✎</button></div>';
 });
@@ -259,10 +259,11 @@ function pickName(n){$("loginName").value=n;$("loginPass").focus()}
 var editingTaskId="";
 window.openTaskEdit=function(id,event){if(event){event.preventDefault();event.stopPropagation();}var t=T.find(function(x){return x[0]===id;});if(!t)return;editingTaskId=id;$("taskEditName").value=taskLabel(t);$("taskEditWarning").textContent="";$("taskEditDialog").classList.add("active");};
 window.cancelTaskEdit=function(){$("taskEditDialog").classList.remove("active");editingTaskId="";};
-window.resetTaskEdit=function(){var t=T.find(function(x){return x[0]===editingTaskId;});if(t){$("taskEditName").value=t[1];$("taskEditWarning").textContent="Original name restored. Tap Save to apply.";}};
+window.resetTaskEdit=function(){var t=T.find(function(x){return x[0]===editingTaskId;});if(!t)return;if(S.taskNames)delete S.taskNames[editingTaskId];save();window.cancelTaskEdit();render();toast("Original task name restored.");};
 window.saveTaskEdit=function(){var name=$("taskEditName").value.trim();if(!name){$("taskEditWarning").textContent="Task name cannot be empty.";return;}if(name.length>30){$("taskEditWarning").textContent="Maximum 30 characters.";return;}if(!S.taskNames)S.taskNames={};var t=T.find(function(x){return x[0]===editingTaskId;});if(!t)return;if(name===t[1])delete S.taskNames[editingTaskId];else S.taskNames[editingTaskId]=name;save();window.cancelTaskEdit();render();toast("Task name updated.");};
 var REMEMBER_KEY="life365DeviceSession";
 function taskLabel(t){return S&&S.taskNames&&typeof S.taskNames[t[0]]==="string"?S.taskNames[t[0]]:t[1];}
+function escapeTaskLabel(value){return String(value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch];});}
 window.life365TaskLabel=function(id){var t=T.find(function(x){return x[0]===id;});return t?taskLabel(t):String(id);};
 async function sessionDigest(token,a){var bytes=new TextEncoder().encode(token+":"+a.salt+":"+a.verifier);var hash=await crypto.subtle.digest("SHA-256",bytes);return bytesToHex(new Uint8Array(hash));}
 async function issueDeviceSession(name){var a=acc[name];if(!$("rememberMe").checked){localStorage.removeItem(REMEMBER_KEY);return true;}if(!crypto||!crypto.subtle||!crypto.getRandomValues)throw Error("Secure session unavailable");var raw=new Uint8Array(32);crypto.getRandomValues(raw);var token=bytesToHex(raw),check=await sessionDigest(token,a),next=JSON.parse(JSON.stringify(acc));next[name].deviceSessionVerifier=check;if(!persistAccounts(next))throw Error("Session save failed");localStorage.setItem(REMEMBER_KEY,JSON.stringify({name:name,token:token}));return true;}
@@ -608,7 +609,7 @@ input{max-width:100%;min-width:0;border-radius:12px}
 <script>
 (function(){
 var oldRender=window.render, oldEnter=window.enter, oldOpenGame=window.openGame, oldCloseGame=window.closeGame;
-var pageIds={home:"home",task:"system",timer:"timerPage",graph:"graphPage",music:"musicPage",game:"gamePage",progress:"progress",share:"sharePage",privateActivity:"privateActivityPage"};
+var pageIds={home:"home",task:"system",timer:"timerPage",graph:"graphPage",music:"musicPage",game:"gamePage",progress:"progress",share:"sharePage"};
 var pages={};
 Object.keys(pageIds).forEach(function(k){pages[k]=$(pageIds[k]);});
 var mainNav=$("mainNav");
