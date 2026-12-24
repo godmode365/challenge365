@@ -302,7 +302,7 @@ function escapeTaskLabel(value){return String(value).replace(/[&<>"']/g,function
 window.life365TaskLabel=function(id){var t=T.find(function(x){return x[0]===id;});return t?taskLabel(t):String(id);};
 async function sessionDigest(token,a){var bytes=new TextEncoder().encode(token+":"+a.salt+":"+a.verifier);var hash=await crypto.subtle.digest("SHA-256",bytes);return bytesToHex(new Uint8Array(hash));}
 async function issueDeviceSession(name){var a=acc[name];$("rememberMe").checked=true;$("rememberMe").disabled=true;if(!crypto||!crypto.subtle||!crypto.getRandomValues)throw Error("Secure session unavailable");var raw=new Uint8Array(32);crypto.getRandomValues(raw);var token=bytesToHex(raw),check=await sessionDigest(token,a),next=JSON.parse(JSON.stringify(acc));next[name].deviceSessionVerifier=check;if(!persistAccounts(next))throw Error("Session save failed");localStorage.setItem(REMEMBER_KEY,JSON.stringify({name:name,token:token}));return true;}
-async function validateDeviceSession(){try{var saved=JSON.parse(localStorage.getItem(REMEMBER_KEY)||"null"),a=saved&&acc[saved.name];if(!saved||typeof saved.name!=="string"||typeof saved.token!=="string"||!/^[0-9a-f]{64}$/i.test(saved.token)||!validAccountRecord(a)||!/^[0-9a-f]{32}$/i.test(a.salt)||!/^[0-9a-f]{64}$/i.test(a.verifier)||typeof a.deviceSessionVerifier!=="string")throw Error("Bad session");var check=await sessionDigest(saved.token,a);if(!sameVerifier(check,a.deviceSessionVerifier))throw Error("Expired session");user=saved.name;return true;}catch(e){try{localStorage.removeItem(REMEMBER_KEY);}catch(x){}return false;}}
+async function validateDeviceSession(){try{var saved=JSON.parse(localStorage.getItem(REMEMBER_KEY)||"null"),a=saved&&acc[saved.name];if(!saved||typeof saved.name!=="string"||typeof saved.token!=="string"||!/^[0-9a-f]{64}$/i.test(saved.token)||!validAccountRecord(a)||!/^[0-9a-f]{32}$/i.test(a.salt)||!/^[0-9a-f]{64}$/i.test(a.verifier)||typeof a.deviceSessionVerifier!=="string")throw Error("Bad session");var check=await sessionDigest(saved.token,a);if(!sameVerifier(check,a.deviceSessionVerifier))throw Error("Expired session");return saved.name;}catch(e){try{localStorage.removeItem(REMEMBER_KEY);}catch(x){}return false;}}
 function bytesToHex(bytes){return Array.prototype.map.call(bytes,function(b){return b.toString(16).padStart(2,"0")}).join("");}
 function hexToBytes(hex){if(typeof hex!=="string"||!/^(?:[0-9a-f]{2})+$/i.test(hex))throw new Error("Invalid salt");var out=new Uint8Array(hex.length/2);for(var i=0;i<out.length;i++)out[i]=parseInt(hex.slice(i*2,i*2+2),16);return out;}
 function newSalt(){if(!window.crypto||!crypto.getRandomValues)throw new Error("Secure random unavailable");var bytes=new Uint8Array(16);crypto.getRandomValues(bytes);return bytesToHex(bytes);}
@@ -378,9 +378,9 @@ async function initializeAuth(){
  try{sessionCheck=validateDeviceSession();}catch(e){sessionCheck=Promise.resolve(false);}
  var timeoutId;var fallback=new Promise(function(resolve){timeoutId=setTimeout(function(){resolve(false);},1800);});
  var valid=await Promise.race([sessionCheck,fallback]);clearTimeout(timeoutId);
- if(valid){$("loginPage").style.display="none";enter();return;}
+ if(valid){user=valid;$("loginPage").style.display="none";enter();return;}
  user="";accounts();$("loginPage").style.display="flex";
- sessionCheck.then(function(ok){if(ok&&!user&&!manualLoginStarted){$("loginPage").style.display="none";enter();}}).catch(function(){});
+ sessionCheck.then(function(name){if(name&&!user&&!manualLoginStarted){user=name;$("loginPage").style.display="none";enter();}}).catch(function(){});
 }
 function tick(id){
 var d=day(),was=!!d.t[id];d.t[id]=!was;if(id=="water")d.w=d.t[id]?8:0;

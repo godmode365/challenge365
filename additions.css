@@ -88,7 +88,7 @@
 #system .title{font-size:14px}
 #system .desc{font-size:11px}
 .task-copy{min-width:0}
-.task{position:relative;padding-right:39px}.task-edit{position:absolute;top:6px;right:6px;width:27px;height:27px;min-width:27px;flex:0 0 27px;padding:0;border-radius:7px;border:1px solid #b9c7ff38;background:rgba(174,190,255,.075);color:#cbd5ff;font-size:11px;line-height:1;box-shadow:none;display:grid;place-items:center}.task-edit:active{background:rgba(139,124,255,.2)}
+.task{position:relative;padding-right:42px}.task-edit{position:absolute;top:6px;right:6px;width:32px;height:32px;min-width:32px;flex:0 0 32px;padding:0;border-radius:7px;border:1px solid #b9c7ff38;background:rgba(174,190,255,.075);color:#cbd5ff;font-size:10px;line-height:1;box-shadow:none;display:grid;place-items:center}.task-edit:active{background:rgba(139,124,255,.2)}
 .task-edit:active{background:#8b7cff44}
 .remember-row{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;margin:9px auto 3px;font-size:13px}
 .remember-row input{width:18px;height:18px;flex:0 0 18px;margin:0;padding:0}
