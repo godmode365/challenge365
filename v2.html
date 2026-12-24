@@ -109,6 +109,7 @@
           <article class="chart-card"><div class="chart-title"><div><p class="eyebrow">GROWTH</p><h2>Cumulative XP</h2></div><span class="chart-period">ALL TIME</span></div><div class="chart-placeholder" data-chart="cumulative-xp"><span>Cumulative XP graph</span></div></article>
         </div>
         <article class="calendar-card"><div class="section-heading"><div><p class="eyebrow">THE LONG GAME</p><h2>365-Day Calendar</h2></div><span class="subtle-note">DAY 1 — DAY 365</span></div><div class="calendar-grid" id="year-calendar" aria-label="Calendar from Day 1 to Day 365"></div><div class="calendar-legend"><span><i class="legend-dot empty"></i> Not started</span><span><i class="legend-dot done"></i> Completed</span></div></article>
+        <button class="boss-launch-button" id="boss-launch" type="button">Enter Boss Challenge <span aria-hidden="true">↗</span></button>
         <article class="badges-card"><div class="section-heading"><div><p class="eyebrow">MILESTONES</p><h2>Badges</h2></div><span class="subtle-note">EARN AS YOU GROW</span></div><div class="badge-grid"><div class="achievement"><span>✦</span><strong>First Step</strong><small>Day 1</small></div><div class="achievement"><span>◇</span><strong>7-Day Focus</strong><small>7 days</small></div><div class="achievement"><span>✧</span><strong>30-Day Rhythm</strong><small>30 days</small></div><div class="achievement"><span>⬡</span><strong>100-Day Mark</strong><small>100 days</small></div></div></article>
         <article class="weekly-card"><p class="eyebrow">REFLECT & RESET</p><h2>Weekly Review</h2><p>Notice your wins, learn from the hard days, and choose one improvement for next week.</p><div class="review-lines"><span>Wins this week</span><span>What I learned</span><span>One focus for next week</span></div></article>
       </section>
@@ -117,7 +118,10 @@
         <div class="page-heading"><div><p class="eyebrow">ONE TASK. FULL ATTENTION.</p><h1 id="focus-title">Deep <span>Focus</span></h1></div><span class="date-label">FOCUS MODE</span></div>
         <article class="focus-character-card"><div class="focus-character-copy"><span class="mini-label">LOCK IN</span><h2>Stay calm.<br><em>Stay focused.</em></h2><p>Give this moment your best attention.</p></div><div class="focus-character-art media-frame" data-image-slot="IMG4" aria-label="Goku focus artwork"><img src="Meta_AI_934716284_2454458411967767_6900474793277959294_n_20261224_135319.webp" alt="IMG4 artwork" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span></div></article>
         <article class="timer-card"><p class="eyebrow">FOCUS SESSION</p><div class="timer-display">25:00</div><div class="timer-actions"><button class="primary-button" id="timer-toggle" type="button">Start focus</button><button class="secondary-button" id="timer-reset" type="button">Reset</button></div><div class="timer-presets"><button type="button" data-minutes="15">15 MIN</button><button class="selected" type="button" data-minutes="25">25 MIN</button><button type="button" data-minutes="45">45 MIN</button></div></article>
-        <div class="focus-tools-grid"><article class="tool-card"><span class="tool-icon">∑</span><h2>Quick Maths</h2><p>A small mental warm-up.</p><div class="math-practice"><strong id="math-question">12 + 8 = ?</strong><div class="tool-controls"><input id="math-answer" type="number" inputmode="numeric" aria-label="Math answer" placeholder="Answer"><button class="secondary-button" id="math-check" type="button">Check</button><button class="secondary-button" id="math-new" type="button">New</button></div><small id="math-feedback" aria-live="polite">Solve to warm up your focus.</small></div></article><article class="tool-card"><span class="tool-icon">♫</span><h2>Focus Music</h2><p>Choose a calm background sound.</p><div class="music-player"><select id="music-track" aria-label="Choose focus music"><option value="AUD-20261223-WA0001.mp3">Track 1</option><option value="AUD-20261223-WA0002.mp3">Track 2</option></select><button class="secondary-button" id="music-toggle" type="button">Play music</button><audio id="focus-audio" preload="none"></audio></div></article></div>
+        <div class="focus-tools-grid">
+          <article class="tool-card maths-card"><span class="tool-icon">∑</span><h2>Quick Maths</h2><p>A small mental warm-up.</p><div class="math-practice"><strong id="math-question">12 + 8 = ?</strong><div class="tool-controls"><input id="math-answer" type="number" inputmode="numeric" aria-label="Math answer" placeholder="Answer"><button class="secondary-button" id="math-check" type="button">Check</button><button class="secondary-button" id="math-new" type="button">New</button></div><small id="math-feedback" aria-live="polite">Solve to warm up your focus.</small></div></article>
+          <article class="tool-card music-card"><span class="tool-icon">♫</span><h2>Focus Music</h2><p>Choose a calm background sound.</p><div class="music-player"><select id="music-track" aria-label="Choose focus music"><option value="AUD-20261223-WA0001.mp3">Track 1</option><option value="AUD-20261223-WA0002.mp3">Track 2</option></select><button class="secondary-button" id="music-toggle" type="button">Play music</button><audio id="focus-audio" preload="none"></audio></div></article>
+        </div>
       </section>
 
       <section class="page" id="page-profile" data-page="profile" aria-labelledby="profile-title" hidden>
@@ -126,7 +130,7 @@
         <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Choose a theme</h2></div></div><div class="theme-options"><button class="theme-swatch theme-green" type="button" aria-label="Green theme"></button><button class="theme-swatch theme-blue is-selected" type="button" aria-label="Blue theme"></button><button class="theme-swatch theme-purple" type="button" aria-label="Purple theme"></button><button class="theme-swatch theme-yellow" type="button" aria-label="Yellow theme"></button></div><p class="settings-hint">Default theme: blue-violet</p></article>
         <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">KEEP YOUR DATA SAFE</p><h2>Backup & Restore</h2></div></div><div class="settings-actions"><button class="settings-action" type="button"><span>⇧</span><strong>Backup data</strong><small>Save a copy of your progress</small></button><button class="settings-action" type="button"><span>⇩</span><strong>Restore data</strong><small>Load a saved backup</small></button></div></article>
         <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>More tools</h2></div></div><div class="settings-link">＋ <span><strong>Install App</strong><small>Add this tracker to your device</small></span><b>›</b></div><div class="settings-link">↗ <span><strong>Share poster</strong><small>Share your daily progress</small></span><b>›</b></div></article>
-        <article class="secret-entry"><span class="mini-label">PRIVATE AREA</span><p>Keep your personal challenge space secure.</p><div class="secret-rank" aria-label="Secret rank access">RANK</div></article>
+        <article class="secret-entry"><span class="mini-label">PRIVATE AREA</span><p>Keep your personal challenge space secure.</p><div class="secret-rank" id="secret-rank-trigger" role="button" tabindex="0" aria-label="Open private rank access">RANK</div></article>
       </section>
     </main>
 
@@ -153,7 +157,8 @@
     </video>
     <button class="overlay-skip" type="button">Skip</button>
     <button class="overlay-mute" type="button" aria-label="Mute or unmute">♪</button>
-    <div class="boss-quote-card media-frame" data-image-slot="IMG2"><img src="Meta_AI_935258549_2192002538080318_2399514534915998293_n_20261224_135334.webp" alt="IMG2 artwork" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span></div>
+    <div class="boss-quote-card media-frame" id="boss-quote" data-image-slot="IMG2" hidden><img src="Meta_AI_935258549_2192002538080318_2399514534915998293_n_20261224_135334.webp" alt="IMG2 artwork" loading="lazy" decoding="async"></div>
+    <button class="boss-close" id="boss-close" type="button" hidden aria-label="Close boss challenge">×</button>
   </section>
 
   <section class="auth-overlay" id="auth-screen" aria-label="Account access">
@@ -173,7 +178,23 @@
   </section>
 
   <section class="secret-overlay" id="secret-screen" aria-label="Private rank access">
-    <div class="secret-card"><div class="secret-art media-frame" data-image-slot="IMG3-A"><img src="Meta_AI_935258575_1497387255055124_2375738759956113521_n_20261221_164727.webp" alt="IMG3-A artwork" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span></div><div class="secret-art media-frame" data-image-slot="IMG3-B"><img src="Meta_AI_936119096_2661769967632474_8766290306574970517_n_20261221_164731.webp" alt="IMG3-B artwork" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span></div><p class="eyebrow">PRIVATE CHALLENGE</p><h2>Secret Rank</h2><input type="password" inputmode="numeric" maxlength="6" aria-label="Private PIN"><button class="primary-button" type="button">Unlock</button></div>
+    <div class="secret-card">
+      <button class="secret-close" id="secret-close" type="button" aria-label="Close private area">×</button>
+      <div class="secret-pin-panel" id="secret-pin-panel" hidden>
+        <p class="eyebrow">PRIVATE AREA</p><h2 id="secret-pin-title">Create PIN</h2>
+        <input id="secret-pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="Private PIN">
+        <button class="primary-button" id="secret-pin-submit" type="button">Continue</button>
+        <p class="secret-pin-feedback" id="secret-pin-feedback" aria-live="polite"></p>
+      </div>
+      <div class="secret-gallery" id="secret-gallery" hidden>
+        <p class="eyebrow">PRIVATE CHALLENGE</p><h2>Secret Rank</h2>
+        <div class="secret-gallery-grid">
+          <div class="secret-art media-frame" data-image-slot="IMG3"><img src="Meta_AI_981770266_1185783403997405_2739028067975731771_n_20261224_135326.webp" alt="IMG3 Kill Lust artwork" loading="lazy" decoding="async"></div>
+          <div class="secret-art media-frame" data-image-slot="Exercise 1"><img src="Meta_AI_935258575_1497387255055124_2375738759956113521_n_20261221_164727.webp" alt="Exercise 1 artwork" loading="lazy" decoding="async"></div>
+          <div class="secret-art media-frame" data-image-slot="Exercise 2"><img src="Meta_AI_936119096_2661769967632474_8766290306574970517_n_20261221_164731.webp" alt="Exercise 2 artwork" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <div class="image-viewer" id="image-viewer" aria-label="Expanded image view"><button type="button" aria-label="Close image">×</button><div class="viewer-content"></div></div>
