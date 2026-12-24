@@ -78,6 +78,36 @@ nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:900;f
 body.screenShake{animation:screenJolt .38s linear 2}
 @keyframes screenJolt{0%,100%{transform:translate(0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,-3px)}}
 .home-poster-card{display:none!important}
+
+/* STEP 2A — Progress */
+#progress .p2a-section{position:relative;overflow:hidden;margin:18px 0;padding:16px;border:1px solid #263b62;border-radius:18px;background:linear-gradient(145deg,#0d1930,#101d36)}
+#progress .p2a-section h3{margin:0 0 12px;font-size:17px}
+#progress .p2a-muted{color:#a9bad8;font-size:12px}
+#progress .p2a-chart{width:100%;height:190px;display:block;touch-action:pan-y}
+#progress .p2a-chart path{fill:none;stroke:#438cff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #287cff)}
+#progress .p2a-chart .p2a-area{fill:url(#p2aFill);stroke:none;filter:none}
+#progress .p2a-chart circle{fill:#d9e9ff;stroke:#347fff;stroke-width:2;cursor:pointer}
+#progress .p2a-grid{stroke:#ffffff16;stroke-width:1}
+#progress .p2a-calendar{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:12px;border-radius:16px;overflow:hidden}
+#progress .p2a-calendar:before{content:"";position:absolute;inset:0;z-index:-2;background:#07142c}
+#progress .p2a-calendar img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.34;z-index:-1;pointer-events:none}
+#progress .p2a-day{aspect-ratio:1;min-width:0;border:1px solid #8ba6cf55;border-radius:6px;background:#07142dcc;color:#e7efff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0}
+#progress .p2a-day.done{background:#1559a8df;border-color:#67b5ff;box-shadow:0 0 9px #318cffaa;color:#fff;animation:p2aGlow 2.4s ease-in-out infinite}
+#progress .p2a-day.today{outline:2px solid #a9d2ff;outline-offset:1px}
+#progress .p2a-bars{display:grid;gap:10px}
+#progress .p2a-bar-row{display:grid;grid-template-columns:70px 1fr 34px;align-items:center;gap:8px;font-size:12px}
+#progress .p2a-track{height:10px;border-radius:20px;background:#26334c;overflow:hidden}
+#progress .p2a-fill{height:100%;width:0;background:linear-gradient(90deg,#245fc4,#64b5ff);border-radius:20px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+#progress .p2a-badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#progress .p2a-badge{padding:12px 5px;text-align:center;border:1px solid #31496f;border-radius:13px;background:#101e35;font-size:11px;opacity:.45}
+#progress .p2a-badge.unlocked{opacity:1;animation:p2aBadge .55s cubic-bezier(.2,1.5,.4,1) both;box-shadow:0 0 14px #438cff55}
+#progress .p2a-badge b{display:block;font-size:20px;margin-bottom:5px}
+#progress .p2a-tip{min-height:18px;color:#d8e8ff;font-size:12px;margin-top:7px}
+@keyframes p2aDraw{from{stroke-dasharray:1000;stroke-dashoffset:1000}to{stroke-dasharray:1000;stroke-dashoffset:0}}
+@keyframes p2aGlow{50%{box-shadow:0 0 13px #318cff}}
+@keyframes p2aBadge{from{transform:scale(.7)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#progress .p2a-fill,#progress .p2a-badge,#progress .p2a-day{animation:none!important;transition:none!important}}
+
 </style><link rel="stylesheet" href="./polish.css?v=6">
 <link rel="stylesheet" href="./additions.css?v=6">
 <style id="life365-part1-style">
@@ -1131,5 +1161,37 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeViewer(
 var list=$("list");if(list){var observer=new MutationObserver(updateNext);observer.observe(list,{childList:true,subtree:true});}
 setTimeout(function(){if($("loginPage").style.display==="none")ensurePage();updateNext();},100);
 })();
+</script>
+<script>
+
+/* STEP 2A — Progress data visualisation; additive to Part 1 */
+(function(){
+"use strict";
+var root=document.getElementById("progress");if(!root||root.dataset.p2aReady)return;root.dataset.p2aReady="1";
+var oldHeat=document.getElementById("heat");
+var section=document.createElement("section");section.className="p2a-section";section.innerHTML='<h3>📈 Daily Completion · 14 Days</h3><svg class="p2a-chart" id="p2aDaily" viewBox="0 0 320 180" role="img" aria-label="Daily task completion graph"></svg><div class="p2a-tip" id="p2aDailyTip" aria-live="polite">Tap a point to view its value.</div><p class="p2a-muted">Last 14 challenge days · completion percentage</p><h3 style="margin-top:20px">⚡ Cumulative XP · Challenge Total</h3><svg class="p2a-chart" id="p2aXP" viewBox="0 0 320 180" role="img" aria-label="Cumulative experience points graph"></svg><div class="p2a-tip" id="p2aXPTip" aria-live="polite">Tap a point to view cumulative XP.</div><p class="p2a-muted">Day 1 to current day · total earned XP</p><h3 style="margin-top:20px">🏅 Milestone Badges</h3><div class="p2a-badges" id="p2aBadges"></div><h3 style="margin-top:20px">📊 Weekly Review</h3><div class="p2a-bars" id="p2aWeeks"></div>';
+root.insertBefore(section,oldHeat?oldHeat.parentNode:root.firstChild);
+var cal=document.createElement("section");cal.className="p2a-section";cal.innerHTML='<h3>🗓️ 365-Day Challenge Calendar</h3><p class="p2a-muted">Day numbers show challenge progress, not dates. Blue glow = completed day.</p><div class="p2a-calendar" id="p2aCalendar"><img loading="lazy" decoding="async" src="Meta_AI_981607985_1685142331346096_1573296004665294258_n_20261224_135311.webp" alt="" /></div>';
+if(oldHeat){oldHeat.replaceWith(cal);}else root.insertBefore(cal,section.nextSibling);
+function data(){return window.S&&S.days?S.days:{}}
+function startDay(){var n=Number(typeof dn==="function"?dn():1);return Math.max(1,Math.min(365,n||1))}
+function dateForDay(n){var d=new Date((S&&S.start)||new Date().toISOString().slice(0,10)+"T00:00:00");d.setHours(0,0,0,0);d.setDate(d.getDate()+n-1);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+function pct(day){if(!day||!day.t)return 0;var tasks=window.T||[],done=0;tasks.forEach(function(t){if(day.t[t[0]])done++;});return tasks.length?Math.round(done/tasks.length*100):0}
+function dayXP(day){if(!day||!day.t)return 0;var tasks=window.T||[],total=0;tasks.forEach(function(t){if(day.t[t[0]])total+=Number(t[3])||0;});if(tasks.length&&pct(day)===100)total+=50;return total}
+function points(){var ds=data(),arr=[],sum=0,n=startDay();for(var i=1;i<=n;i++){var d=ds[dateForDay(i)];sum+=dayXP(d);arr.push({day:i,pct:pct(d),xp:sum});}return arr}
+function draw(id,arr,key,tipId,suffix){var svg=document.getElementById(id);if(!svg)return;var vals=arr.map(function(p){return p[key]});var max=Math.max(1,Math.max.apply(null,vals));var pts=arr.map(function(p,i){return {x:12+i*(296/Math.max(1,arr.length-1)),y:145-(p[key]/max)*122,p:p};});var path=pts.map(function(p,i){return (i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)}).join(" ");var circles=pts.map(function(p){return '<circle cx="'+p.x+'" cy="'+p.y+'" r="4" data-day="'+p.p.day+'" tabindex="0" role="button" aria-label="Day '+p.p.day+': '+p.p[key]+suffix+'"><title>Day '+p.p.day+': '+p.p[key]+suffix+'</title></circle>'}).join("");svg.innerHTML='<defs><linearGradient id="p2aFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#347fff" stop-opacity=".28"/><stop offset="1" stop-color="#347fff" stop-opacity="0"/></linearGradient></defs><path class="p2a-grid" d="M8 24H312 M8 84H312 M8 145H312"/><path class="p2a-area" d="'+path+' L'+pts[pts.length-1].x+' 145 L'+pts[0].x+' 145 Z"/><path id="'+id+'Line" d="'+path+'"/>'+circles;var line=document.getElementById(id+"Line");if(line){var len=line.getTotalLength?line.getTotalLength():1000;line.style.strokeDasharray=len;line.style.strokeDashoffset=len;requestAnimationFrame(function(){line.style.transition="stroke-dashoffset 1.1s ease";line.style.strokeDashoffset="0";});}
+function show(el){var day=Number(el.getAttribute("data-day")),p=arr[day-1];var t=document.getElementById(tipId);if(t&&p)t.textContent="Day "+day+" · "+p[key]+suffix;}
+svg.addEventListener("click",function(e){var c=e.target.closest("circle[data-day]");if(c)show(c)});svg.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches("circle[data-day]")){e.preventDefault();show(e.target)}});}
+function render(){var arr=points();draw("p2aDaily",arr.slice(-14),"pct","p2aDailyTip","%");draw("p2aXP",arr,"xp","p2aXPTip"," XP");
+var cal=document.getElementById("p2aCalendar");if(cal){var html="";for(var i=1;i<=365;i++){var complete=!!data()[dateForDay(i)]&&pct(data()[dateForDay(i)])===100;html+='<div class="p2a-day'+(complete?" done":"")+(i===startDay()?" today":"")+'" title="Day '+i+(complete?" · Completed":"")+'">'+i+'</div>';}cal.insertAdjacentHTML("beforeend",html);}
+var badges=[["🌱","First Step",1],["🔥","7-Day Streak",7],["⚡","14-Day Streak",14],["🏆","30-Day Streak",30],["💎","100-Day Streak",100],["👑","365-Day Streak",365]],st=typeof streak==="function"?streak():0,b=document.getElementById("p2aBadges");if(b)b.innerHTML=badges.map(function(x){var on=st>=x[2]||(x[2]===1&&arr.some(function(p){return p.pct>0}));return '<div class="p2a-badge'+(on?" unlocked":"")+'"><b>'+x[0]+'</b>'+x[1]+'</div>'}).join("");
+var w=document.getElementById("p2aWeeks");if(w){var weeks=[];for(var j=0;j<4;j++){var vals=arr.slice(Math.max(0,arr.length-28+j*7),Math.max(0,arr.length-28+(j+1)*7));var avg=vals.length?Math.round(vals.reduce(function(a,p){return a+p.pct},0)/vals.length):0;weeks.push(avg);}w.innerHTML=weeks.map(function(v,i){return '<div class="p2a-bar-row"><span>Week '+(i+1)+'</span><div class="p2a-track"><div class="p2a-fill" data-width="'+v+'%"></div></div><b>'+v+'%</b></div>'}).join("");requestAnimationFrame(function(){Array.prototype.forEach.call(w.querySelectorAll(".p2a-fill"),function(el){el.style.width=el.dataset.width})});}
+}
+var previousRender=window.render;if(typeof previousRender==="function"&&!previousRender.__p2aWrapped){var wrapped=function(){var out=previousRender.apply(this,arguments);try{render()}catch(e){}return out};wrapped.__p2aWrapped=true;window.render=wrapped;}
+var originalShow=window.showPage;document.addEventListener("click",function(e){var a=e.target.closest('[data-page="progress"]');if(a)requestAnimationFrame(function(){try{render()}catch(err){}})});
+window.addEventListener("load",function(){try{render()}catch(e){}});
+setTimeout(function(){try{render()}catch(e){}},400);
+})();
+
 </script>
 </body></html>
