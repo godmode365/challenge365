@@ -326,8 +326,14 @@
         slot.replaceChildren(diagnostic);
       };
       slot.addEventListener('click',()=>{
-        if(!content||!viewer||!img.naturalWidth)return;
-        const full=img.cloneNode();full.loading='eager';full.draggable=false;content.replaceChildren(full);setOverlay(viewer,true);
+        if(!content||!viewer)return;
+        const openViewer=()=>{
+          if(!img.naturalWidth)return;
+          const full=img.cloneNode();full.loading='eager';full.draggable=false;content.replaceChildren(full);setOverlay(viewer,true);
+        };
+        if(img.complete){openViewer();return;}
+        img.loading='eager';
+        img.addEventListener('load',openViewer,{once:true});
       });
     });
     document.addEventListener('contextmenu',event=>{
@@ -369,7 +375,7 @@
     }
     const showPlay=()=>{playButton.hidden=false;playButton.style.display='grid';};
     const hidePlay=()=>{playButton.hidden=true;playButton.style.display='none';};
-    const failed=()=>{started=false;showPlay();playButton.textContent='↻';playButton.setAttribute('aria-label','Retry introduction video');};
+    const failed=()=>{started=false;hidePlay();};
     video.addEventListener('error',failed);
     video.addEventListener('playing',()=>{started=true;markSeen();hidePlay();});
     video.addEventListener('pause',()=>{if(!video.ended){started=false;showPlay();}});
