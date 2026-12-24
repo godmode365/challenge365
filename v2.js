@@ -14,7 +14,35 @@
   let state = null;
   let activePage = 'home';
   const $ = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const $ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  let deferredInstallPrompt = null;
+  let installButton = null;
+  let installStatus = null;
+  let installClickBound = false;
+  const isStandaloneApp = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  function refreshInstallButton() {
+    if (!installButton) return;
+    const installed = isStandaloneApp();
+    installButton.hidden = installed;
+    installButton.style.display = installed ? 'none' : '';
+    if (installStatus && !installed) {
+      installStatus.textContent = deferredInstallPrompt
+        ? 'Ready to install on this device.'
+        : 'Install prompt not ready. Use Chrome ⋮ → Install app.';
+    }
+  }
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    refreshInstallButton();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    refreshInstallButton();
+  });
+  const standaloneQuery = window.matchMedia('(display-mode: standalone)');
+  if (standaloneQuery.addEventListener) standaloneQuery.addEventListener('change', refreshInstallButton);
+  else if (standaloneQuery.addListener) standaloneQuery.addListener(refreshInstallButton);
   const todayKey = () => {
     const d = new Date();
     return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -676,11 +704,44 @@
     });
   }
   function renderProgress(){renderCalendar();renderGraphs();renderBadges();}
-  function initInstall(){let promptEvent=null;const b=$('#install-button');if(!b)return;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;});b.addEventListener('click',async()=>{if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null;return;}showToast('Use browser menu → Add to Home screen / Install app.');});if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>showToast('Offline install setup could not start.'));}
+  function initInstall() {
+    installButton = $('#install-button');
+    installStatus = installButton ? $('small', installButton) : null;
+    if (installButton && !installClickBound) {
+      installClickBound = true;
+      installButton.addEventListener('click', async () => {
+        if (isStandaloneApp()) { refreshInstallButton(); return; }
+        const promptEvent = deferredInstallPrompt;
+        if (!promptEvent) {
+          if (installStatus) installStatus.textContent = 'Not ready yet. Open Chrome ⋮ → Install app.';
+          return;
+        }
+        deferredInstallPrompt = null;
+        try {
+          promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            installButton.hidden = true;
+            installButton.style.display = 'none';
+          } else {
+            refreshInstallButton();
+          }
+        } catch (_) {
+          refreshInstallButton();
+          if (installStatus) installStatus.textContent = 'Install unavailable. Try Chrome ⋮ → Install app.';
+        }
+      });
+    }
+    refreshInstallButton();
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('./sw.js').catch(() => showToast('Offline install setup could not start.'));
+    }
+  }
 
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
     document.documentElement.dataset.v2Initialized = 'true';
+    safeInit('install',initInstall);
     $$('.screen-overlay,.auth-overlay,.secret-overlay,#image-viewer').forEach(overlay=>setOverlay(overlay,false));
     safeInit('intro',initIntro);
     safeInit('poster',initPoster);
