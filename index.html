@@ -77,8 +77,8 @@ nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:900;f
 @keyframes villainPulse{to{transform:scale(1.035)}}
 body.screenShake{animation:screenJolt .38s linear 2}
 @keyframes screenJolt{0%,100%{transform:translate(0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,-3px)}}
-</style><link rel="stylesheet" href="./polish.css?v=4">
-<link rel="stylesheet" href="./additions.css?v=1"></head><body>
+</style><link rel="stylesheet" href="./polish.css?v=5">
+<link rel="stylesheet" href="./additions.css?v=2"></head><body>
 
 <!-- ===== SPLASH ANIMATION ===== -->
 <div id="splash"><div class="logo">365</div>
@@ -117,7 +117,8 @@ body.screenShake{animation:screenJolt .38s linear 2}
 </div>
 
 <!-- ===== TASK PAGE ===== -->
-<div class="card" id="system"><div class="task-head"><h2>✅ Today System</h2><button class="task-reset-icon" onclick="askTaskReset()" aria-label="Reset today tasks" title="Reset today tasks">↻</button></div><div id="list"></div></div><div id="taskResetDialog" class="reset-dialog"><div class="reset-card"><h3>Reset today tasks?</h3><p>This clears today task ticks and water glasses only. Previous XP history, streak records and calendar data stay saved.</p><div class="reset-actions"><button class="alt" onclick="cancelTaskReset()">No</button><button class="danger" onclick="confirmTaskReset()">Yes</button></div></div></div>
+<div class="card" id="system"><div class="task-head"><h2>✅ Today System</h2><button class="task-reset-icon" onclick="askTaskReset()" aria-label="Reset today tasks" title="Reset today tasks">↻</button></div><div id="list"></div></div><div id="taskEditDialog" class="reset-dialog"><div class="reset-card"><h3>Edit Task</h3><input id="taskEditName" maxlength="30" autocomplete="off"><p id="taskEditWarning" class="small" aria-live="polite"></p><div class="reset-actions"><button class="alt" onclick="cancelTaskEdit()">Cancel</button><button onclick="resetTaskEdit()">Reset</button><button onclick="saveTaskEdit()">Save</button></div></div></div>
+<div id="taskResetDialog" class="reset-dialog"><div class="reset-card"><h3>Reset today tasks?</h3><p>This clears today task ticks and water glasses only. Previous XP history, streak records and calendar data stay saved.</p><div class="reset-actions"><button class="alt" onclick="cancelTaskReset()">No</button><button class="danger" onclick="confirmTaskReset()">Yes</button></div></div></div>
 
 <!-- ===== TIMER PAGE ===== -->
 <div class="card" id="timerPage"><h2>⏱️ Focus Timer</h2>
@@ -232,9 +233,9 @@ $("streak").innerHTML=streak();$("xp").innerHTML=x;$("level").innerHTML=Math.flo
 var h="";
 T.forEach(function(t){
 h+='<div class="task '+(d.t[t[0]]?"done":"")+'"><button class="tick" onclick="tick(\''+t[0]+'\')">✓</button>';
-h+='<div style="flex:1"><div class="title">'+t[1]+'</div><div class="desc">'+t[2]+'</div>';
+h+='<div class="task-copy" style="flex:1;min-width:0"><div class="title">'+taskLabel(t)+'</div><div class="desc">'+t[2]+'</div>';
 if(t[0]=="water"){h+='<div class="water">';for(var i=1;i<=8;i++)h+='<button class="cup '+(d.w>=i?"fill":"")+'" onclick="setWater('+i+')">💧</button>';h+='</div>'}
-h+='</div><div class="xp">+'+t[3]+' XP</div></div>';
+h+='</div><div class="xp">+'+t[3]+' XP</div><button type="button" class="task-edit" onclick="openTaskEdit(\''+t[0]+'\',event)" aria-label="Edit task name">✎</button></div>';
 });
 $("list").innerHTML=h;
 var c="";
@@ -253,7 +254,17 @@ $("hello").innerHTML="👤 "+user+" bro, inniku 1% better aagalaam 🔥";
 render();toast("🔥 Welcome "+user+" bro!");
 }
 function pickName(n){$("loginName").value=n;$("loginPass").focus()}
-var REMEMBER_KEY="life365RememberedAccount";
+var editingTaskId="";
+window.openTaskEdit=function(id,event){if(event){event.preventDefault();event.stopPropagation();}var t=T.find(function(x){return x[0]===id;});if(!t)return;editingTaskId=id;$("taskEditName").value=taskLabel(t);$("taskEditWarning").textContent="";$("taskEditDialog").classList.add("active");};
+window.cancelTaskEdit=function(){$("taskEditDialog").classList.remove("active");editingTaskId="";};
+window.resetTaskEdit=function(){var t=T.find(function(x){return x[0]===editingTaskId;});if(t){$("taskEditName").value=t[1];$("taskEditWarning").textContent="Original name restored. Tap Save to apply.";}};
+window.saveTaskEdit=function(){var name=$("taskEditName").value.trim();if(!name){$("taskEditWarning").textContent="Task name cannot be empty.";return;}if(name.length>30){$("taskEditWarning").textContent="Maximum 30 characters.";return;}if(!S.taskNames)S.taskNames={};var t=T.find(function(x){return x[0]===editingTaskId;});if(!t)return;if(name===t[1])delete S.taskNames[editingTaskId];else S.taskNames[editingTaskId]=name;save();window.cancelTaskEdit();render();toast("Task name updated.");};
+var REMEMBER_KEY="life365DeviceSession";
+function taskLabel(t){return S&&S.taskNames&&typeof S.taskNames[t[0]]==="string"?S.taskNames[t[0]]:t[1];}
+window.life365TaskLabel=function(id){var t=T.find(function(x){return x[0]===id;});return t?taskLabel(t):String(id);};
+async function sessionDigest(token,a){var bytes=new TextEncoder().encode(token+":"+a.salt+":"+a.verifier);var hash=await crypto.subtle.digest("SHA-256",bytes);return bytesToHex(new Uint8Array(hash));}
+async function issueDeviceSession(name){var a=acc[name];if(!$("rememberMe").checked){localStorage.removeItem(REMEMBER_KEY);return true;}if(!crypto||!crypto.subtle||!crypto.getRandomValues)throw Error("Secure session unavailable");var raw=new Uint8Array(32);crypto.getRandomValues(raw);var token=bytesToHex(raw),check=await sessionDigest(token,a),next=JSON.parse(JSON.stringify(acc));next[name].deviceSessionVerifier=check;if(!persistAccounts(next))throw Error("Session save failed");localStorage.setItem(REMEMBER_KEY,JSON.stringify({name:name,token:token}));return true;}
+async function validateDeviceSession(){try{var saved=JSON.parse(localStorage.getItem(REMEMBER_KEY)||"null"),a=saved&&acc[saved.name];if(!saved||typeof saved.name!=="string"||typeof saved.token!=="string"||!/^[0-9a-f]{64}$/i.test(saved.token)||!validAccountRecord(a)||!/^[0-9a-f]{32}$/i.test(a.salt)||!/^[0-9a-f]{64}$/i.test(a.verifier)||typeof a.deviceSessionVerifier!=="string")throw Error("Bad session");var check=await sessionDigest(saved.token,a);if(!sameVerifier(check,a.deviceSessionVerifier))throw Error("Expired session");user=saved.name;return true;}catch(e){try{localStorage.removeItem(REMEMBER_KEY);}catch(x){}return false;}}
 function bytesToHex(bytes){return Array.prototype.map.call(bytes,function(b){return b.toString(16).padStart(2,"0")}).join("");}
 function hexToBytes(hex){if(typeof hex!=="string"||!/^(?:[0-9a-f]{2})+$/i.test(hex))throw new Error("Invalid salt");var out=new Uint8Array(hex.length/2);for(var i=0;i<out.length;i++)out[i]=parseInt(hex.slice(i*2,i*2+2),16);return out;}
 function newSalt(){if(!window.crypto||!crypto.getRandomValues)throw new Error("Secure random unavailable");var bytes=new Uint8Array(16);crypto.getRandomValues(bytes);return bytesToHex(bytes);}
@@ -281,9 +292,7 @@ catch(e){failed=true;}
 if(changed&&!persistAccounts(staged))return{ok:false,changed:false};
 return{ok:!failed,changed:changed};
 }
-function rememberSuccessfulLogin(name){
-try{if($("rememberMe").checked)localStorage.setItem(REMEMBER_KEY,name);else localStorage.removeItem(REMEMBER_KEY);return true;}catch(e){return false;}
-}
+async function rememberSuccessfulLogin(name){try{return await issueDeviceSession(name);}catch(e){try{localStorage.removeItem(REMEMBER_KEY);}catch(x){}return false;}}
 async function createAccount(){
 var n=$("loginName").value.trim(),p=$("loginPass").value.trim();
 if(!n||!/^[0-9]{6}$/.test(p)){$("loginMsg").textContent="❌ Name + 6 digit password podu bro";return;}
@@ -293,8 +302,8 @@ try{
 var salt=newSalt(),verifier=await makePasswordVerifier(p,salt),next=JSON.parse(JSON.stringify(acc));
 next[n]={salt:salt,verifier:verifier,data:fresh()};
 if(!persistAccounts(next))throw new Error("Storage write failed");
-user=n;sessionStorage.setItem("leaderUser",n);
-if(!rememberSuccessfulLogin(n))$("loginMsg").textContent="Account created. Remember Me setting could not be saved on this device.";
+user=n;
+if(!await rememberSuccessfulLogin(n))$("loginMsg").textContent="Account created, but secure auto-login could not be saved on this device.";
 accounts();enter();
 }catch(e){$("loginMsg").textContent="❌ Secure storage unavailable. Account create pannala; password save pannala.";}
 }
@@ -314,12 +323,12 @@ if(!persistAccounts(next))throw new Error("Could not safely save migrated accoun
 a=acc[n];valid=true;
 }
 if(!valid){$("loginMsg").textContent="❌ Password thappu bro.";return;}
-user=n;sessionStorage.setItem("leaderUser",n);
-if(!rememberSuccessfulLogin(n))$("loginMsg").textContent="Login successful, but Remember Me setting could not be saved.";
+user=n;
+if(!await rememberSuccessfulLogin(n))$("loginMsg").textContent="Login successful, but secure auto-login could not be saved.";
 enter();
 }catch(e){$("loginMsg").textContent="❌ Secure login/migration unavailable. Account data safe-ah irukku; try again in a secure browser tab.";}
 }
-function logout(){save();sessionStorage.removeItem("leaderUser");try{localStorage.removeItem(REMEMBER_KEY);}catch(e){}location.reload();}
+function logout(){save();try{sessionStorage.removeItem("leaderUser");localStorage.removeItem(REMEMBER_KEY);}catch(e){}user="";location.reload();}
 async function initializeAuth(){
 Object.keys(pages).forEach(function(k){pages[k].style.display="none";});
 $("loginPage").style.display="flex";
@@ -327,15 +336,7 @@ if(!accountsStorageValid){$("loginMsg").textContent="Account storage read panna 
 accounts();
 var migration=await migrateLegacyAccounts();
 if(!migration.ok){$("loginMsg").textContent="One or more accounts could not be migrated yet. Their data is preserved; sign in to an account whose secure migration is available.";}
-var sessionName="";try{sessionName=sessionStorage.getItem("leaderUser")||"";}catch(e){}
-var remembered="";try{remembered=localStorage.getItem(REMEMBER_KEY)||"";}catch(e){}
-var candidate=remembered;
-if(candidate&&acc[candidate]&&validAccountRecord(acc[candidate])&&typeof acc[candidate].salt==="string"&&/^[0-9a-f]{32}$/i.test(acc[candidate].salt)&&typeof acc[candidate].verifier==="string"&&/^[0-9a-f]{64}$/i.test(acc[candidate].verifier)){
-user=candidate;try{sessionStorage.setItem("leaderUser",candidate);}catch(e){}
-$("loginPage").style.display="none";enter();return;
-}
-if(sessionName){try{sessionStorage.removeItem("leaderUser");}catch(e){}}
-if(remembered){try{localStorage.removeItem(REMEMBER_KEY);}catch(e){}}
+if(await validateDeviceSession()){$("loginPage").style.display="none";enter();return;}
 user="";accounts();$("loginPage").style.display="flex";
 }
 function tick(id){
@@ -741,7 +742,7 @@ function renderSharePoster(){
  posterText(ctx,"DAY "+dayNo+"  •  "+(pct===100?"PERFECT DAY":pct+"%"),540,286,"800 31px Arial","#f8e7b1","center");
  roundRect(ctx,48,330,984,500,26,"#151b2d","#343c56");posterText(ctx,"TODAY COMPLETED",88,386,"900 31px Arial",accent);
  var rowH=Math.min(36,420/Math.max(1,T.length)),taskFont=T.length>14?17:20;
- T.forEach(function(t,i){var y=432+i*rowH,done=!!(d.t&&d.t[t[0]]);ctx.beginPath();ctx.arc(104,y-7,11,0,Math.PI*2);ctx.fillStyle=done?"#22c55e":"#667085";ctx.fill();if(done){ctx.strokeStyle="#062a16";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(98,y-7);ctx.lineTo(103,y-1);ctx.lineTo(112,y-14);ctx.stroke();}posterText(ctx,t[1],132,y,"700 "+taskFont+"px Arial",done?"#f2f6f3":"#9299a8");if(done)posterText(ctx,"DONE",970,y,"900 16px Arial","#4ade80","right");});
+ T.forEach(function(t,i){var y=432+i*rowH,done=!!(d.t&&d.t[t[0]]);ctx.beginPath();ctx.arc(104,y-7,11,0,Math.PI*2);ctx.fillStyle=done?"#22c55e":"#667085";ctx.fill();if(done){ctx.strokeStyle="#062a16";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(98,y-7);ctx.lineTo(103,y-1);ctx.lineTo(112,y-14);ctx.stroke();}posterText(ctx,taskLabel(t),132,y,"700 "+taskFont+"px Arial",done?"#f2f6f3":"#9299a8");if(done)posterText(ctx,"DONE",970,y,"900 16px Arial","#4ade80","right");});
  roundRect(ctx,48,850,984,350,26,"#151b2d","#343c56");posterText(ctx,"PROGRESS",88,905,"900 30px Arial",accent);posterText(ctx,pct+"%",970,914,"900 64px Arial","#ffffff","right");
  roundRect(ctx,88,940,884,18,9,"#30384b");if(pct>0)roundRect(ctx,88,940,884*pct/100,18,9,accent);posterText(ctx,"LAST 7 DAYS",88,1010,"800 17px Arial","#aab3c5");
  var vals=[];for(var z=6;z>=0;z--){var dt=new Date();dt.setDate(dt.getDate()-z);var key=K(dt);vals.push({label:String(dt.getDate()).padStart(2,"0"),value:score(S.days[key]||null),today:z===0});}
@@ -829,7 +830,7 @@ function restoreUserData(file){
 window.backupUserData=backupUserData;
 var restoreInput=$("restoreDataFile");if(restoreInput)restoreInput.addEventListener("change",function(){if(this.files&&this.files[0])restoreUserData(this.files[0]);});
 /* ===== PWA SERVICE WORKER REGISTRATION ===== */
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=6").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=7").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
 
 window.addEventListener("resize",function(){if(window.currentPage==="graph")drawGraph(window.graphMode||1);});
 Object.keys(pages).forEach(function(k){pages[k].style.display="none";});
@@ -851,4 +852,4 @@ window.life365Bridge = {
 };
 initializeAuth();
 })();
-</script><script src="./polish.js?v=5" defer></script></body></html>
+</script><script src="./polish.js?v=6" defer></script></body></html>
