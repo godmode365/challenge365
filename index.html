@@ -1,1016 +1,206 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MY LIFE SYSTEM 365</title>
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#0a0f0d">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" type="image/svg+xml" href="./icon.svg">
-<style>
-/* ===== DESIGN ===== */
-:root{--a:#22C55E;--g:#FACC15}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#0A0F0D;color:#fff;font-family:Arial;padding:16px 14px 105px}
-@keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
-@keyframes pop{50%{transform:scale(1.08)}}
-@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@keyframes splashOut{to{opacity:0;visibility:hidden}}
-@keyframes loadBar{from{width:0}to{width:100%}}
-@keyframes actorIn{from{opacity:0;transform:translateX(-90px)}to{opacity:1;transform:none}}
-@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
-.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:20px;margin:16px 0;animation:up .55s both}
-.tag{color:var(--a);border:1px solid var(--a);border-radius:99px;padding:6px 12px;font-weight:900;font-size:12px}
-h1{font-size:40px;margin:14px 0}h1 span{color:var(--a)}h2{font-size:24px}
-.quote,.small{color:#b7c4bb;line-height:1.55}
-button{background:var(--a);border:0;border-radius:15px;padding:16px;font-weight:900;font-size:16px;transition:transform .15s}
-button:active{transform:scale(.94)}
-.big{width:100%;margin-top:12px}.gold{background:var(--g)}.alt{background:transparent;color:#fff;border:2px solid var(--a)}
-input{width:100%;padding:16px;margin-top:11px;border-radius:14px;border:1px solid #ffffff33;background:#0008;color:#fff;font-size:17px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mini{text-align:center;padding:16px}.mini b{display:block;color:var(--g);font-size:24px}
-.ring{width:150px;height:150px;margin:20px auto;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--a) calc(var(--p)*1%),#26332b 0)}
-.ring:before{content:"";position:absolute;inset:10px;background:#101813;border-radius:50%}
-.ring div{position:relative;text-align:center}.ring b{font-size:38px;display:block}
-.msg{text-align:center;color:var(--a);font-weight:900;font-size:18px}
-.task{display:flex;gap:12px;align-items:center;padding:15px 6px;border-bottom:1px solid #ffffff18}
-.task.done{background:#22c55e18;animation:pop .3s}
-.tick{width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:transparent;border:3px solid var(--a);color:transparent;font-size:24px;padding:0;transition:.3s}
-.done .tick{background:var(--a);color:#061109;transform:rotate(360deg)}
-.done .title{text-decoration:line-through;color:#8ba091}
-.title{font-weight:900;font-size:17px}.desc{color:#a6b5ab;font-size:14px}
-.xp{margin-left:auto;color:var(--g);font-weight:900}
-.water{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:12px}
-.cup{padding:10px 0;background:transparent;border:2px solid #38bdf8}.cup.fill{background:#38bdf8}
-.row{display:flex;gap:9px}.row button{flex:1}
-.timer{font-size:64px;font-weight:900;text-align:center;margin:20px}
-.heat{display:grid;grid-template-columns:repeat(12,1fr);gap:5px}
-.sq{aspect-ratio:1;background:#3b4540;border-radius:4px}.sq.done{background:var(--a)}.sq.today{outline:3px solid var(--g)}
-nav{position:fixed;left:12px;right:12px;bottom:12px;display:flex;background:#0c130fe8;border:1px solid #ffffff2b;border-radius:18px;padding:10px;z-index:50}
-nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:900;font-size:13px}
-#splash{position:fixed;inset:0;z-index:200;background:#050807;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;animation:splashOut .5s ease 1.5s forwards}
-.logo{font-size:78px}
-.loadTrack{width:230px;height:9px;background:#fff2;border-radius:99px;overflow:hidden}
-.loadFill{height:100%;background:linear-gradient(90deg,var(--a),var(--g));animation:loadBar 1.25s ease both}
-#loginPage,#gamePage,#scene{position:fixed;inset:0;z-index:150;background:#0A0F0D;display:none;align-items:center;justify-content:center;padding:18px;overflow:auto;text-align:center}
-.loginCard{width:min(430px,100%);animation:floaty 5s ease-in-out infinite}
-#scene{background:#000;z-index:180}
-.actor{font-size:118px;animation:actorIn .7s both}.shake{animation:shake .4s 3}
-.battle{height:190px;display:flex;align-items:center;justify-content:space-around;position:relative;overflow:hidden}.heroActor{animation:actorIn .55s both}.villainActor{animation:actorIn .7s both}.energyTrail{position:absolute;left:18%;top:40%;font-size:48px;z-index:3;color:#facc15;text-shadow:0 0 18px #facc15;animation:energyFly 1.05s ease-in forwards}@keyframes energyFly{0%{left:18%;top:45%;transform:scale(.5);opacity:0}20%{opacity:1}100%{left:78%;top:28%;transform:scale(1.5);opacity:0}}
-.bubble{background:#fff;color:#111;border-radius:18px;padding:16px;font-weight:900;font-size:19px;line-height:1.45;margin:18px 0}
-.toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-90px);background:#e8ffed;color:#061109;padding:13px 18px;border-radius:99px;font-weight:900;transition:.3s;z-index:300}
-.toast.show{transform:translate(-50%,0)}
-#taskPopup{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.82);width:min(92vw,420px);display:none;align-items:center;gap:12px;padding:12px;background:#070b12f5;border:1px solid #38bdf8;border-radius:20px;box-shadow:0 0 28px #168bff88;z-index:260;animation:heroPop .22s ease-out forwards}
-#taskPopup img{width:92px;height:126px;object-fit:contain;filter:drop-shadow(0 0 13px #299bff);animation:heroFloat 1s ease-in-out infinite}
-#taskPopup .bubble{margin:0;font-size:15px;background:#10213a;color:#fff;border:1px solid #3b82f6}
-@keyframes heroPop{to{transform:translate(-50%,-50%) scale(1)}}
-@keyframes heroFloat{50%{transform:translateY(-7px)}}
-#scene{background:#030509}
-.battle{height:min(58vh,470px);min-height:270px;display:flex;align-items:center;justify-content:space-around;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#111827 0%,#030509 72%)}
-.battle img{height:94%;width:44%;object-fit:contain;position:relative;z-index:2}
-.battle .heroImg{filter:drop-shadow(0 0 16px #168bff);animation:heroFloat 1.7s ease-in-out infinite}
-.battle .villainImg{filter:drop-shadow(0 0 18px #e11d48);animation:villainPulse 1.1s ease-in-out infinite alternate}
-.blueSword{position:absolute;z-index:4;left:28%;top:48%;width:48%;height:7px;border-radius:99px;background:linear-gradient(90deg,#dffcff,#38bdf8,#2563eb);box-shadow:0 0 10px #38bdf8,0 0 24px #2563eb;transform:rotate(-24deg);opacity:0;animation:swordFlight 1.1s .35s ease-in forwards}
-.blueSword:after{content:"";position:absolute;right:-8px;top:-6px;border-left:18px solid #dffcff;border-top:9px solid transparent;border-bottom:9px solid transparent}
-@keyframes swordFlight{0%{left:25%;top:58%;opacity:0;transform:rotate(-24deg) scale(.5)}18%{opacity:1}100%{left:64%;top:36%;opacity:0;transform:rotate(-24deg) scale(1.15)}}
-@keyframes villainPulse{to{transform:scale(1.035)}}
-body.screenShake{animation:screenJolt .38s linear 2}
-@keyframes screenJolt{0%,100%{transform:translate(0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,-3px)}}
-</style><link rel="stylesheet" href="./polish.css?v=6">
-<link rel="stylesheet" href="./additions.css?v=6"></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111426">
+  <meta name="description" content="MY LIFE SYSTEM — a 365-day personal progress tracker.">
+  <title>MY LIFE SYSTEM · 365</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css">
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="MY LIFE SYSTEM home">
+        <span class="brand-mark">M</span>
+        <span class="brand-copy"><strong>MY LIFE SYSTEM</strong><small>365 DAYS · BUILD YOURSELF</small></span>
+      </a>
+      <div class="topbar-right">
+        <span class="day-chip"><span class="status-dot"></span> DAY <strong>01</strong></span>
+        <button class="icon-button profile-shortcut" type="button" aria-label="Open profile">✦</button>
+      </div>
+    </header>
 
-<!-- ===== SPLASH ANIMATION ===== -->
-<div id="splash"><div class="logo">365</div>
-<h1>MY LIFE <span>SYSTEM</span></h1>
-<p class="splash-year">365 DAYS · 1% BETTER EVERY DAY</p>
-<div class="loadTrack"><div class="loadFill" id="loadFill"></div></div><p id="loadPercent" style="color:#fff;font-weight:900">0%</p></div>
+    <main class="page-stage">
+      <section class="page is-active" id="page-home" data-page="home" aria-labelledby="home-title">
+        <div class="page-heading">
+          <div><p class="eyebrow">YOUR RESET STARTS HERE</p><h1 id="home-title">Good day. <span>Keep building.</span></h1></div>
+          <span class="date-label">DAY 01 / 365</span>
+        </div>
 
-<!-- ===== LOGIN PAGE ===== -->
-<div id="loginPage"><div class="card loginCard">
-<span class="tag">MY LIFE SYSTEM</span><h1>Welcome <span>Bro</span></h1>
-<p class="quote">Un name + 6 digit password podu.<br>Un data un name-la thaniya save aagum.</p>
-<input id="loginName" placeholder="👤 Enter your name">
-<input id="loginPass" type="password" inputmode="numeric" maxlength="6" placeholder="🔢 Enter 6 digit password">
-<label class="remember-row" for="rememberMe"><input id="rememberMe" type="checkbox" checked disabled> <span>Remember me on this phone</span></label>
-<button class="big" onclick="login()">🔐 Login</button>
-<button class="big gold" onclick="createAccount()">✨ Create Account</button>
-<p class="small" id="loginMsg"></p><div id="accountList"></div>
-</div></div>
+        <article class="hero-card home-hero">
+          <div class="hero-copy">
+            <span class="mini-label">THE DAILY COMMITMENT</span>
+            <h2>Small steps.<br><em>Real change.</em></h2>
+            <p>Show up today. Let the progress speak.</p>
+          </div>
+          <div class="hero-art media-frame" data-image-slot="IMG1" aria-label="Motivation artwork"><img src="Meta_AI_981905867_2495280937881763_277011503396026654_n_20261224_135341.webp" alt="IMG1 artwork" loading="eager" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span>
+          </div>
+        </article>
 
-<!-- ===== HOME PAGE ===== -->
-<div class="card" id="home">
-<span class="tag" id="dayTag">DAY 1 / 365</span>
-<h1>MY LIFE <span>SYSTEM</span></h1>
-<p class="quote">Goal illa bro, SYSTEM dhaan life-a maathum.<br>Daily 1% better = 1 year la 37x better</p>
-<p class="small" id="hello"></p><p class="msg" id="leftText"></p>
-<div class="ring" id="ring" style="--p:0"><div><b id="score">0%</b><small>TODAY SCORE</small></div></div>
-<p class="msg" id="scoreMsg"></p>
-<div class="grid">
-<div class="card mini">🔥 Streak<b id="streak">0</b></div>
-<div class="card mini">⭐ XP<b id="xp">0</b></div>
-<div class="card mini">🏆 Level<b id="level">1</b></div>
-<div class="card mini">📅 Meedhi Days<b id="leftDays">365</b></div><div class="card mini">🎖️ Rank<b id="rank">Starter</b></div><div class="home-poster-card"><button type="button" class="home-poster-open" onclick="openHomePoster()" aria-label="Open full poster"><img loading="lazy" decoding="async" src="Meta_AI_938275945_2762609987507349_2907522618586205114_n_20261223_154703.webp" alt="Five Vices. One Will. — hero and five bosses poster"></button></div><button id="todayBossReplay" class="today-boss-replay" style="display:none" onclick="replayTodaysBoss()">▶ Today&#39;s Boss</button>
-</div>
-<button class="big gold" onclick="openGame()">🧠 Maths Game</button>
-<button class="big alt" onclick="logout()">👤 Logout</button>
-</div>
+        <div class="section-heading"><div><p class="eyebrow">YOUR SNAPSHOT</p><h2>Today at a glance</h2></div><span class="subtle-note">DAY 01</span></div>
+        <div class="stats-grid">
+          <article class="stat-card score-card"><span class="stat-label">TODAY SCORE</span><strong class="stat-value">0<span class="stat-unit">/100</span></strong><div class="meter"><span style="width:0%"></span></div><small>Every completed task counts</small></article>
+          <article class="stat-card"><span class="stat-label">TOTAL XP</span><strong class="stat-value">0 <span class="stat-unit">XP</span></strong><small>Earned through consistency</small></article>
+          <article class="stat-card"><span class="stat-label">LEVEL</span><strong class="stat-value">01</strong><small>New beginning</small></article>
+          <article class="stat-card"><span class="stat-label">RANK</span><strong class="stat-value rank-value">Starter</strong><small>Keep building every day</small></article>
+        </div>
 
-<!-- ===== TASK PAGE ===== -->
-<div class="card" id="system"><div class="task-head"><h2>✅ Today System</h2><button class="task-reset-icon" onclick="askTaskReset()" aria-label="Reset today tasks" title="Reset today tasks">↻</button></div><div id="list"></div></div><div id="taskEditDialog" class="reset-dialog"><div class="reset-card"><h3>Edit Task</h3><input id="taskEditName" maxlength="30" autocomplete="off"><p id="taskEditWarning" class="small" aria-live="polite"></p><div class="reset-actions"><button class="alt" onclick="cancelTaskEdit()">Cancel</button><button onclick="resetTaskEdit()">Reset</button><button onclick="saveTaskEdit()">Save</button></div></div></div>
-<div id="taskResetDialog" class="reset-dialog"><div class="reset-card"><h3>Reset today tasks?</h3><p>This clears today task ticks and water glasses only. Previous XP history, streak records and calendar data stay saved.</p><div class="reset-actions"><button class="alt" onclick="cancelTaskReset()">No</button><button class="danger" onclick="confirmTaskReset()">Yes</button></div></div></div>
+        <div class="streak-card">
+          <div class="streak-flame" aria-hidden="true">♨</div>
+          <div class="streak-copy"><strong>Streak Flame</strong><span>One day at a time. Keep the chain alive.</span></div>
+          <div class="streak-count"><strong>0</strong><small>DAYS</small></div>
+        </div>
 
-<!-- ===== TIMER PAGE ===== -->
-<div class="card" id="timerPage"><h2>⏱️ Focus Timer</h2>
-<div class="row"><button onclick="setTimer(50)">50m Study</button><button onclick="setTimer(25)">25m Quick</button><button onclick="setTimer(10)">10m Break</button></div>
-<div class="timer" id="timerNum">50:00</div>
-<div class="row"><button onclick="startTimer()">▶ Start</button><button class="alt" onclick="pauseTimer()">⏸ Pause</button><button class="alt" onclick="resetTimer()">↺ Reset</button></div></div>
+        <article class="level-card">
+          <div class="level-top"><div><span class="stat-label">YOUR JOURNEY</span><h3>Level Progress</h3></div><strong>0 <small>/ 100 XP</small></strong></div>
+          <div class="progress-track"><span style="width:0%"></span></div>
+          <div class="progress-foot"><span>LEVEL 01</span><span>LEVEL 02</span></div>
+        </article>
+      </section>
 
-<!-- ===== PROGRESS + THEME ===== -->
-<div class="card" id="progress"><h2>📅 365 Days Calendar</h2>
-<p class="small">🟨 Gold box = inniki day</p><div class="heat" id="heat"></div>
-<div class="backup-tools"><div><strong>Data safety</strong><p class="small">Keep a copy of this account before changing phones or browsers.</p></div><div class="backup-actions"><button type="button" class="backup-btn" onclick="backupUserData()">⬇ Backup Data</button><button type="button" class="backup-btn alt" onclick="document.getElementById('restoreDataFile').click()">↥ Restore Data</button></div><input id="restoreDataFile" type="file" accept="application/json,.json" hidden></div>
-<h2>🎨 Theme</h2><div class="row">
-<button onclick="setTheme('#22C55E')">🟢</button><button onclick="setTheme('#38BDF8')">🔵</button>
-<button onclick="setTheme('#A78BFA')">🟣</button><button onclick="setTheme('#FACC15')">🟡</button><button class="premium-theme-choice" onclick="setTheme('#6D5BFF')" aria-label="Premium blue violet theme" title="Premium blue-violet theme">✨</button>
-</div></div>
+      <section class="page" id="page-tasks" data-page="tasks" aria-labelledby="tasks-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">ACTION CREATES MOMENTUM</p><h1 id="tasks-title">Daily <span>Tasks</span></h1></div><span class="date-label">DAY 01 / 365</span></div>
+        <div class="task-banner media-frame" data-image-slot="IMG6" role="button" tabindex="0" aria-label="Tasks banner artwork"><img src="Meta_AI_936119282_1159791746923529_2228319834758599313_n_20261224_135305.webp" alt="IMG6 artwork" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span></div>
 
-<!-- ===== GAME THANI PAGE ===== -->
-<div id="gamePage"><div class="card loginCard">
-<span class="tag">MATHS GAME</span><h1>🧠 Maths <span>Game</span></h1>
-<div id="mathBox"></div>
-<button class="big alt" onclick="closeGame()">⬅️ Back To Home</button>
-</div></div>
+        <article class="focus-strip">
+          <div class="focus-icon">◎</div>
+          <div class="focus-copy"><span class="mini-label">ONE THING AT A TIME</span><h2>TODAY FOCUS</h2><p>Be present. Finish what you start.</p></div>
+          <span class="focus-mark">01</span>
+        </article>
 
-<div id="scene"><div class="loginCard" id="sceneBox"></div></div>
-<div class="toast" id="toast"></div><div id="taskPopup"><img data-src="hero-blue.webp" alt="Blue masked hero"><div class="bubble" id="taskDialogue"></div></div>
+        <div class="task-list-heading"><div><p class="eyebrow">YOUR DAILY CHECKLIST</p><h2>12 habits to complete</h2></div><span class="task-total">0 / 12</span></div>
+        <div class="task-list" id="daily-task-list">
+          <article class="task-row"><span class="task-number">01</span><span class="task-symbol">☀</span><span class="task-name">Wake Up</span><span class="task-edit" aria-hidden="true">✎</span><span class="task-check" aria-hidden="true"></span></article>
+          <article class="task-row"><span class="task-number">02</span><span class="task-symbol">◷</span><span class="task-name">No Phone 1 Hour</span><span class="task-edit" aria-hidden="true">✎</span><span class="task-check" aria-hidden="true"></span></article>
+          <article class="task-row"><span class="task-number">03</span><span class="task-symbol">↗</span><span class="task-name">Workout</span><span class="task-edit" aria-hidden="true">✎</span><span class="task-check" aria-hidden="true"></span></article>
+          <article class="task-row"><span class="task-number">04</span><span class="task-symbol">✳</span><span class="task-name">Clean Food</span><span class="task-edit" aria-hidden="true">✎</span><span class="task-check" aria-hidden="true"></span></article>
+          <article class="task-row"><span class="task-number">05</span><span class="task-symbol">◉</span><span class="task-name">Water 8 Glass</span><span class="task-edit" aria-hidden="true">✎</span><span class="task-check" aria-hidden="true"></span></article>
+          <article class="task-row"><span class="task-number">06</span><span class="task-symbol">▤</span><span class="task-name">Study Block 1</span><span class="task-edit" aria-hidden="true">✎</span><span class="task-check" aria-hidden="true"></span></article>
+          <article class="task-row"><span class="task-number">07</span><span class="task-symbol">▤</span><span class="task-name">Study Block 2</span><span class="task-edit" aria-hidden="true">✎</span><span class="task-check" aria-hidden="true"></span></article>
+          <article class="task-row"><span class="task-number">08</span><span class="task-symbol">⌁</span><span class="task-name">Read / Skill</span><span class="task-edit" aria-hidden="true">✎</span><span class="task-check" aria-hidden="true"></span></article>
+          <article class="task-row"><span class="task-number">09</span><span class="task-symbol">▧</span><span class="task-name">Journal</span><span class="task-edit" aria-hidden="true">✎</span><span class="task-check" aria-hidden="true"></span></article>
+          <article class="task-row"><span class="task-number">10</span><span class="task-symbol">⌂</span><span class="task-name">Clean Room</span><span class="task-edit" aria-hidden="true">✎</span><span class="task-check" aria-hidden="true"></span></article>
+          <article class="task-row"><span class="task-number">11</span><span class="task-symbol">✧</span><span class="task-name">Prayer / Meditation</span><span class="task-edit" aria-hidden="true">✎</span><span class="task-check" aria-hidden="true"></span></article>
+          <article class="task-row"><span class="task-number">12</span><span class="task-symbol">☾</span><span class="task-name">Sleep Early</span><span class="task-edit" aria-hidden="true">✎</span><span class="task-check" aria-hidden="true"></span></article>
+        </div>
 
-<div id="privatePinDialog" class="reset-dialog"><div class="reset-card"><h3 id="privatePinHeading">Private access</h3><input id="privatePinCurrent" type="password" inputmode="numeric" maxlength="4" placeholder="Current 4 digit PIN" style="display:none"><input id="privatePinNew" type="password" inputmode="numeric" maxlength="4" placeholder="Create 4 digit PIN"><input id="privatePinConfirm" type="password" inputmode="numeric" maxlength="4" placeholder="Confirm PIN"><p id="privatePinMessage" class="small" aria-live="polite"></p><div class="reset-actions"><button class="alt" onclick="closePrivatePin()">Cancel</button><button onclick="submitPrivatePin()">Continue</button></div></div></div>
-<div id="privateActivityPage" class="card appPage private-page" style="display:none">
-<div class="private-head"><h2>Private</h2><button class="alt" onclick="showPage('home')">← Home</button></div>
-<section class="private-section private-wall-card">
-<h3>Motivation Wall</h3>
-<div id="privateWallLine" class="private-wall-line" aria-live="polite"></div>
-<button type="button" class="private-action" onclick="privateWallNext()">Next line</button>
-<div class="private-owner-line-form"><input id="privateWallNewLine" type="text" maxlength="120" placeholder="Add your own line"><button type="button" class="private-action" onclick="privateWallAdd()">Add line</button></div>
-<div id="privateWallOwnedLines" class="private-owned-lines"></div>
-</section>
-<section class="private-section private-goal-card">
-<h3>Goal Vault</h3>
-<div id="privateGoalDisplay" class="private-goal-display"></div>
-<div id="privateGoalEditor" class="private-goal-editor">
-<textarea id="privateGoalInput" maxlength="180" rows="3" placeholder="Type your big goal bro"></textarea>
-<label class="private-date-label" for="privateGoalDate">Target date (optional)</label>
-<input id="privateGoalDate" type="date">
-<button type="button" class="private-action" onclick="privateGoalSave()">Save goal</button>
-</div>
-<button type="button" id="privateGoalEditButton" class="private-action private-goal-edit-button" onclick="privateGoalEdit()" style="display:none">Edit goal</button>
-</section>
-<section class="private-section private-notes-card">
-<h3>Private Notes</h3>
-<input id="privateNoteSearch" type="search" placeholder="Search private notes..." oninput="privateNotesRender()">
-<div class="private-note-editor">
-<input id="privateNoteTitle" type="text" maxlength="80" placeholder="Note title">
-<textarea id="privateNoteText" rows="4" placeholder="Write a private note..." oninput="privateNoteCount()"></textarea>
-<div id="privateNoteCount" class="private-note-count">0 / 2000</div>
-<p id="privateNoteWarning" class="private-note-warning" role="status"></p>
-<div class="private-note-actions"><button type="button" class="private-action" onclick="privateNoteSave()">Save note</button><button type="button" id="privateNoteCancel" class="private-action private-secondary" onclick="privateNoteCancelEdit()" style="display:none">Cancel edit</button></div>
-</div>
-<div id="privateNoteDetail" class="private-note-detail" style="display:none"></div>
-<div id="privateNotesList" class="private-notes-list"></div>
-</section>
-<p class="private-backup-warning">Backup file safe-aa vechuko bro, private notes irukku.</p>
-<button class="big alt private-change-pin" onclick="changePrivatePin()">Change PIN</button>
-</div>
-<nav id="mainNav" aria-label="Main navigation">
-<a href="#" data-page="home" onclick="showPage('home');return false"><span class="nav-icon">⌂</span><span class="nav-label">Home</span></a>
-<a href="#" data-page="task" onclick="showPage('task');return false"><span class="nav-icon">✓</span><span class="nav-label">Task</span></a>
-<a href="#" data-page="timer" onclick="showPage('timer');return false"><span class="nav-icon">◷</span><span class="nav-label">Timer</span></a>
-<a href="#" data-page="graph" onclick="showPage('graph');return false"><span class="nav-icon">▥</span><span class="nav-label">Graph</span></a>
-<a href="#" data-page="music" onclick="showPage('music');return false"><span class="nav-icon">♫</span><span class="nav-label">Music</span></a>
-<a href="#" data-page="game" onclick="openGame();return false"><span class="nav-icon">▦</span><span class="nav-label">Game</span></a>
-<a href="#" data-page="progress" onclick="showPage('progress');return false"><span class="nav-icon">▣</span><span class="nav-label">Progress</span></a>
-<a href="#" data-page="share" onclick="showPage('share');return false"><span class="nav-icon">↗</span><span class="nav-label">Share</span></a>
-</nav>
-<div id="graphPage" class="card appPage" style="display:none">
-<h2>📊 Performance Graph</h2>
-<div class="row"><button onclick="drawGraph(1)">Graph 1</button><button class="alt" onclick="drawGraph(2)">Graph 2</button></div>
-<div class="graphWrap"><div class="watermark">YOU CAN DO IT</div><canvas id="statsGraph" height="280"></canvas></div>
-<p class="small" id="graphCaption">Last 7 days task completion</p>
-</div>
-<div id="sharePage" class="card appPage" style="display:none"><h2>Share Your Progress</h2><div class="share-id-row"><input id="instagramIdInput" maxlength="30" placeholder="Enter Instagram ID" autocomplete="off"><button onclick="saveInstagramId()">Save</button></div><div class="share-poster-wrap"><canvas id="sharePosterCanvas" width="1080" height="1920" aria-label="Your daily progress story poster"></canvas></div><div class="row share-actions"><button class="gold" onclick="downloadSharePoster()">⬇ Download Poster</button><button onclick="shareProgressPoster()">Share</button></div><p class="small" id="shareStatus" aria-live="polite"></p></div>
-<div id="musicPage" class="card appPage" style="display:none">
-<h2>🎵 Music Player</h2><p class="small">Music autoplay aagadhu. Neeye Play press pannu.</p>
-<div class="card mini"><b id="songTitle" style="color:var(--a)">Song 1</b><p id="songStatus" class="small">Ready to play</p></div>
-<audio id="musicAudio" preload="none"></audio>
-<div class="row"><button onclick="musicPrevious()">⏮ Previous</button><button onclick="musicPlay()">▶ Play</button><button onclick="musicPause()" class="alt">⏸ Pause</button><button onclick="musicNext()">⏭ Next</button></div>
-</div>
-<div id="introOverlay" class="videoOverlay" style="display:none">
-<video id="introVideo" playsinline preload="none"></video>
-<button class="videoSkip introSkip" onclick="finishIntro()">Skip <span aria-hidden="true">→</span></button>
-</div>
-<div id="bossOverlay" class="videoOverlay" style="display:none">
-<video id="bossVideo" playsinline preload="none"></video>
-<div id="bossLabel">BOSS CHALLENGE</div>
-<button class="videoSkip" onclick="finishBoss()">Skip / Close ✕</button>
-</div>
-<div id="homePosterViewer" class="home-poster-viewer" onclick="closeHomePoster()" aria-label="Poster full screen"><button type="button" class="home-poster-close" onclick="event.stopPropagation();closeHomePoster()">✕ Close</button><img data-src="Meta_AI_938275945_2762609987507349_2907522618586205114_n_20261223_154703.webp" alt="Five Vices. One Will. full poster" onclick="event.stopPropagation();closeHomePoster()"></div>
-<div id="quoteBreakOverlay" aria-live="polite"><div id="quoteCracks" aria-hidden="true"></div><div id="quoteBurst" class="quote-burst"><div id="quoteEmoji" class="quote-emoji"></div><div id="quoteHeading" class="quote-heading"></div><div id="quoteText" class="quote-text"></div><div id="quoteTamil" class="quote-tamil"></div><div id="quoteActions" class="quote-actions" style="display:none"><button class="quote-next" onclick="nextBreakQuote()">Next Quote</button><button class="quote-normal" onclick="closeBreakQuotes()">Go To Normal Page</button></div></div></div>
+        <article class="water-card">
+          <div class="water-head"><div><p class="eyebrow">STAY HYDRATED</p><h2>Water tracker</h2></div><strong>0 <small>/ 8 glasses</small></strong></div>
+          <div class="water-glasses" aria-label="Eight water glass slots"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span></div>
+          <p class="water-note">A steady sip through the day.</p>
+        </article>
 
+        <article class="next-task-card">
+          <div class="next-task-top"><span class="mini-label">UP NEXT</span><span class="next-arrow">↗</span></div>
+          <h2>NEXT TASK</h2>
+          <p>Your next step will appear here.</p>
+        </article>
+      </section>
 
-<script>
-/* ===== LEADER BRAIN - ELLA FEATURES UM EXECUTE PANNUM ===== */
-var $=function(i){return document.getElementById(i)};
-function K(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
-var today=K(new Date());
-var T=[
-["wake","🌅 Wake Up","Alarm adicha ezhundhuru",10],
-["phone","📵 No Phone 1 Hour","Phone paakaama start pannu",10],
-["work","💪 Workout","30-45 mins move pannu",20],
-["food","🍗 Clean Food","Protein sapdu",10],
-["water","💧 Water 8 Glass","8 cup tap pannu",10],
-["study1","📚 Study Block 1","50 mins study",20],
-["study2","🧠 Study Block 2","50 mins revision",20],
-["read","📖 Read / Skill","5 pages illa 10 mins",10],
-["journal","📓 Journal","Innki enna kathukiten?",10],
-["cleanroom","🧹 Clean Room","Room neat-ah vechuko",10],
-["meditate","🧘 Prayer / Meditation","Calm-ah 5 mins iru",10],
-["sleep","🌙 Sleep Early","10:15 PM thoongu",10]];
-var Q=[["🥋","Bruce Lee-inspired reflection","Adapt with purpose: discipline carries you when motivation disappears.","Motivation illaadha nerathilum discipline unna continue panna help pannum."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: small improvements become powerful habits.","Chinna improvements serndhu periya habit-a maarum."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: focus on the next action, not the whole mountain.","Muzhu goal-a paathu bayappadaama next step mattum focus pannu."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: learn from mistakes instead of hiding from them.","Mistake-la irundhu kathukko; adha maraikka vendam."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: consistency matters more than a perfect beginning.","Perfect start vida daily consistency mukkiyam."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: control your response when pressure rises.","Pressure varumbodhu un reaction-a control pannu."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: prepare quietly and let your work speak.","Silent-ah prepare pannu; un work result kaattum."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: patience gives skill time to grow.","Skill develop aaga patience thevai."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: protect your attention from distractions.","Un attention-a distractions kitta waste pannaadha."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: courage means taking the next useful step.","Bayam irundhaalum next correct step eduppadhu dhaan courage."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: adapt your method when the old one fails.","Old method work aagala na pudhu method try pannu."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: respect the process as much as the result.","Result mattum illa, process-um mukkiyam."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: practice turns difficult skills into familiar ones.","Practice pannina kashtamaana skill-um familiar aagum."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: stay calm enough to make a clear decision.","Clear decision edukka calm-ah iru."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: finish what you start, one step at a time.","Start pannadha step-by-step finish pannu."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: listen carefully before you act.","Act panna munnaadi gavanama kelu."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: choose progress over excuses.","Excuse vida progress-a choose pannu."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: recover, reflect, and return with a plan.","Rest eduthu, yosichu, plan-oda thirumbi vaa."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: keep your standards high and your ego low.","Ego kammiya vechuko; standards high-ah irukkattum."],["🥋","Bruce Lee-inspired reflection","Adapt with purpose: make today's effort useful for tomorrow.","Innikki seyyura effort naalaikku use aaganum."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: discipline carries you when motivation disappears.","Motivation illaadha nerathilum discipline unna continue panna help pannum."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: small improvements become powerful habits.","Chinna improvements serndhu periya habit-a maarum."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: focus on the next action, not the whole mountain.","Muzhu goal-a paathu bayappadaama next step mattum focus pannu."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: learn from mistakes instead of hiding from them.","Mistake-la irundhu kathukko; adha maraikka vendam."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: consistency matters more than a perfect beginning.","Perfect start vida daily consistency mukkiyam."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: control your response when pressure rises.","Pressure varumbodhu un reaction-a control pannu."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: prepare quietly and let your work speak.","Silent-ah prepare pannu; un work result kaattum."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: patience gives skill time to grow.","Skill develop aaga patience thevai."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: protect your attention from distractions.","Un attention-a distractions kitta waste pannaadha."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: courage means taking the next useful step.","Bayam irundhaalum next correct step eduppadhu dhaan courage."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: adapt your method when the old one fails.","Old method work aagala na pudhu method try pannu."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: respect the process as much as the result.","Result mattum illa, process-um mukkiyam."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: practice turns difficult skills into familiar ones.","Practice pannina kashtamaana skill-um familiar aagum."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: stay calm enough to make a clear decision.","Clear decision edukka calm-ah iru."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: finish what you start, one step at a time.","Start pannadha step-by-step finish pannu."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: listen carefully before you act.","Act panna munnaadi gavanama kelu."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: choose progress over excuses.","Excuse vida progress-a choose pannu."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: recover, reflect, and return with a plan.","Rest eduthu, yosichu, plan-oda thirumbi vaa."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: keep your standards high and your ego low.","Ego kammiya vechuko; standards high-ah irukkattum."],["🥊","Mike Tyson-inspired reflection","Prepare with courage: make today's effort useful for tomorrow.","Innikki seyyura effort naalaikku use aaganum."],["🔥","David Goggins-inspired reflection","Build mental toughness: discipline carries you when motivation disappears.","Motivation illaadha nerathilum discipline unna continue panna help pannum."],["🔥","David Goggins-inspired reflection","Build mental toughness: small improvements become powerful habits.","Chinna improvements serndhu periya habit-a maarum."],["🔥","David Goggins-inspired reflection","Build mental toughness: focus on the next action, not the whole mountain.","Muzhu goal-a paathu bayappadaama next step mattum focus pannu."],["🔥","David Goggins-inspired reflection","Build mental toughness: learn from mistakes instead of hiding from them.","Mistake-la irundhu kathukko; adha maraikka vendam."],["🔥","David Goggins-inspired reflection","Build mental toughness: consistency matters more than a perfect beginning.","Perfect start vida daily consistency mukkiyam."],["🔥","David Goggins-inspired reflection","Build mental toughness: control your response when pressure rises.","Pressure varumbodhu un reaction-a control pannu."],["🔥","David Goggins-inspired reflection","Build mental toughness: prepare quietly and let your work speak.","Silent-ah prepare pannu; un work result kaattum."],["🔥","David Goggins-inspired reflection","Build mental toughness: patience gives skill time to grow.","Skill develop aaga patience thevai."],["🔥","David Goggins-inspired reflection","Build mental toughness: protect your attention from distractions.","Un attention-a distractions kitta waste pannaadha."],["🔥","David Goggins-inspired reflection","Build mental toughness: courage means taking the next useful step.","Bayam irundhaalum next correct step eduppadhu dhaan courage."],["🔥","David Goggins-inspired reflection","Build mental toughness: adapt your method when the old one fails.","Old method work aagala na pudhu method try pannu."],["🔥","David Goggins-inspired reflection","Build mental toughness: respect the process as much as the result.","Result mattum illa, process-um mukkiyam."],["🔥","David Goggins-inspired reflection","Build mental toughness: practice turns difficult skills into familiar ones.","Practice pannina kashtamaana skill-um familiar aagum."],["🔥","David Goggins-inspired reflection","Build mental toughness: stay calm enough to make a clear decision.","Clear decision edukka calm-ah iru."],["🔥","David Goggins-inspired reflection","Build mental toughness: finish what you start, one step at a time.","Start pannadha step-by-step finish pannu."],["🔥","David Goggins-inspired reflection","Build mental toughness: listen carefully before you act.","Act panna munnaadi gavanama kelu."],["🔥","David Goggins-inspired reflection","Build mental toughness: choose progress over excuses.","Excuse vida progress-a choose pannu."],["🔥","David Goggins-inspired reflection","Build mental toughness: recover, reflect, and return with a plan.","Rest eduthu, yosichu, plan-oda thirumbi vaa."],["🔥","David Goggins-inspired reflection","Build mental toughness: keep your standards high and your ego low.","Ego kammiya vechuko; standards high-ah irukkattum."],["🔥","David Goggins-inspired reflection","Build mental toughness: make today's effort useful for tomorrow.","Innikki seyyura effort naalaikku use aaganum."],["🦁","Lion wisdom","Lead yourself first: discipline carries you when motivation disappears.","Motivation illaadha nerathilum discipline unna continue panna help pannum."],["🦁","Lion wisdom","Lead yourself first: small improvements become powerful habits.","Chinna improvements serndhu periya habit-a maarum."],["🦁","Lion wisdom","Lead yourself first: focus on the next action, not the whole mountain.","Muzhu goal-a paathu bayappadaama next step mattum focus pannu."],["🦁","Lion wisdom","Lead yourself first: learn from mistakes instead of hiding from them.","Mistake-la irundhu kathukko; adha maraikka vendam."],["🦁","Lion wisdom","Lead yourself first: consistency matters more than a perfect beginning.","Perfect start vida daily consistency mukkiyam."],["🦁","Lion wisdom","Lead yourself first: control your response when pressure rises.","Pressure varumbodhu un reaction-a control pannu."],["🦁","Lion wisdom","Lead yourself first: prepare quietly and let your work speak.","Silent-ah prepare pannu; un work result kaattum."],["🦁","Lion wisdom","Lead yourself first: patience gives skill time to grow.","Skill develop aaga patience thevai."],["🦁","Lion wisdom","Lead yourself first: protect your attention from distractions.","Un attention-a distractions kitta waste pannaadha."],["🦁","Lion wisdom","Lead yourself first: courage means taking the next useful step.","Bayam irundhaalum next correct step eduppadhu dhaan courage."],["🦁","Lion wisdom","Lead yourself first: adapt your method when the old one fails.","Old method work aagala na pudhu method try pannu."],["🦁","Lion wisdom","Lead yourself first: respect the process as much as the result.","Result mattum illa, process-um mukkiyam."],["🦁","Lion wisdom","Lead yourself first: practice turns difficult skills into familiar ones.","Practice pannina kashtamaana skill-um familiar aagum."],["🦁","Lion wisdom","Lead yourself first: stay calm enough to make a clear decision.","Clear decision edukka calm-ah iru."],["🦁","Lion wisdom","Lead yourself first: finish what you start, one step at a time.","Start pannadha step-by-step finish pannu."],["🦁","Lion wisdom","Lead yourself first: listen carefully before you act.","Act panna munnaadi gavanama kelu."],["🦁","Lion wisdom","Lead yourself first: choose progress over excuses.","Excuse vida progress-a choose pannu."],["🦁","Lion wisdom","Lead yourself first: recover, reflect, and return with a plan.","Rest eduthu, yosichu, plan-oda thirumbi vaa."],["🦁","Lion wisdom","Lead yourself first: keep your standards high and your ego low.","Ego kammiya vechuko; standards high-ah irukkattum."],["🦁","Lion wisdom","Lead yourself first: make today's effort useful for tomorrow.","Innikki seyyura effort naalaikku use aaganum."],["🦅","Eagle wisdom","See the bigger picture: discipline carries you when motivation disappears.","Motivation illaadha nerathilum discipline unna continue panna help pannum."],["🦅","Eagle wisdom","See the bigger picture: small improvements become powerful habits.","Chinna improvements serndhu periya habit-a maarum."],["🦅","Eagle wisdom","See the bigger picture: focus on the next action, not the whole mountain.","Muzhu goal-a paathu bayappadaama next step mattum focus pannu."],["🦅","Eagle wisdom","See the bigger picture: learn from mistakes instead of hiding from them.","Mistake-la irundhu kathukko; adha maraikka vendam."],["🦅","Eagle wisdom","See the bigger picture: consistency matters more than a perfect beginning.","Perfect start vida daily consistency mukkiyam."],["🦅","Eagle wisdom","See the bigger picture: control your response when pressure rises.","Pressure varumbodhu un reaction-a control pannu."],["🦅","Eagle wisdom","See the bigger picture: prepare quietly and let your work speak.","Silent-ah prepare pannu; un work result kaattum."],["🦅","Eagle wisdom","See the bigger picture: patience gives skill time to grow.","Skill develop aaga patience thevai."],["🦅","Eagle wisdom","See the bigger picture: protect your attention from distractions.","Un attention-a distractions kitta waste pannaadha."],["🦅","Eagle wisdom","See the bigger picture: courage means taking the next useful step.","Bayam irundhaalum next correct step eduppadhu dhaan courage."],["🦅","Eagle wisdom","See the bigger picture: adapt your method when the old one fails.","Old method work aagala na pudhu method try pannu."],["🦅","Eagle wisdom","See the bigger picture: respect the process as much as the result.","Result mattum illa, process-um mukkiyam."],["🦅","Eagle wisdom","See the bigger picture: practice turns difficult skills into familiar ones.","Practice pannina kashtamaana skill-um familiar aagum."],["🦅","Eagle wisdom","See the bigger picture: stay calm enough to make a clear decision.","Clear decision edukka calm-ah iru."],["🦅","Eagle wisdom","See the bigger picture: finish what you start, one step at a time.","Start pannadha step-by-step finish pannu."],["🦅","Eagle wisdom","See the bigger picture: listen carefully before you act.","Act panna munnaadi gavanama kelu."],["🦅","Eagle wisdom","See the bigger picture: choose progress over excuses.","Excuse vida progress-a choose pannu."],["🦅","Eagle wisdom","See the bigger picture: recover, reflect, and return with a plan.","Rest eduthu, yosichu, plan-oda thirumbi vaa."],["🦅","Eagle wisdom","See the bigger picture: keep your standards high and your ego low.","Ego kammiya vechuko; standards high-ah irukkattum."],["🦅","Eagle wisdom","See the bigger picture: make today's effort useful for tomorrow.","Innikki seyyura effort naalaikku use aaganum."],["🐺","Wolf wisdom","Stay loyal to the mission: discipline carries you when motivation disappears.","Motivation illaadha nerathilum discipline unna continue panna help pannum."],["🐺","Wolf wisdom","Stay loyal to the mission: small improvements become powerful habits.","Chinna improvements serndhu periya habit-a maarum."],["🐺","Wolf wisdom","Stay loyal to the mission: focus on the next action, not the whole mountain.","Muzhu goal-a paathu bayappadaama next step mattum focus pannu."],["🐺","Wolf wisdom","Stay loyal to the mission: learn from mistakes instead of hiding from them.","Mistake-la irundhu kathukko; adha maraikka vendam."],["🐺","Wolf wisdom","Stay loyal to the mission: consistency matters more than a perfect beginning.","Perfect start vida daily consistency mukkiyam."],["🐺","Wolf wisdom","Stay loyal to the mission: control your response when pressure rises.","Pressure varumbodhu un reaction-a control pannu."],["🐺","Wolf wisdom","Stay loyal to the mission: prepare quietly and let your work speak.","Silent-ah prepare pannu; un work result kaattum."],["🐺","Wolf wisdom","Stay loyal to the mission: patience gives skill time to grow.","Skill develop aaga patience thevai."],["🐺","Wolf wisdom","Stay loyal to the mission: protect your attention from distractions.","Un attention-a distractions kitta waste pannaadha."],["🐺","Wolf wisdom","Stay loyal to the mission: courage means taking the next useful step.","Bayam irundhaalum next correct step eduppadhu dhaan courage."],["🐺","Wolf wisdom","Stay loyal to the mission: adapt your method when the old one fails.","Old method work aagala na pudhu method try pannu."],["🐺","Wolf wisdom","Stay loyal to the mission: respect the process as much as the result.","Result mattum illa, process-um mukkiyam."],["🐺","Wolf wisdom","Stay loyal to the mission: practice turns difficult skills into familiar ones.","Practice pannina kashtamaana skill-um familiar aagum."],["🐺","Wolf wisdom","Stay loyal to the mission: stay calm enough to make a clear decision.","Clear decision edukka calm-ah iru."],["🐺","Wolf wisdom","Stay loyal to the mission: finish what you start, one step at a time.","Start pannadha step-by-step finish pannu."],["🐺","Wolf wisdom","Stay loyal to the mission: listen carefully before you act.","Act panna munnaadi gavanama kelu."],["🐺","Wolf wisdom","Stay loyal to the mission: choose progress over excuses.","Excuse vida progress-a choose pannu."],["🐺","Wolf wisdom","Stay loyal to the mission: recover, reflect, and return with a plan.","Rest eduthu, yosichu, plan-oda thirumbi vaa."],["🐺","Wolf wisdom","Stay loyal to the mission: keep your standards high and your ego low.","Ego kammiya vechuko; standards high-ah irukkattum."],["🐺","Wolf wisdom","Stay loyal to the mission: make today's effort useful for tomorrow.","Innikki seyyura effort naalaikku use aaganum."]];
-function fresh(){return{start:today,theme:"#6D5BFF",days:{},used:[]}}
-var acc={},accountsStorageValid=true;try{var storedAccounts=localStorage.getItem("leaderAcc");if(storedAccounts!==null){var parsedAccounts=JSON.parse(storedAccounts);if(!parsedAccounts||typeof parsedAccounts!=="object"||Array.isArray(parsedAccounts))throw new Error("Invalid account store");acc=parsedAccounts;}}catch(e){accountsStorageValid=false;acc={};}
-var user="",S=fresh();
-if(user&&acc[user]&&acc[user].data&&typeof acc[user].data.theme==="string")S.theme=acc[user].data.theme;
-document.documentElement.style.setProperty("--a",S.theme);document.documentElement.classList.toggle("theme-premium",S.theme==="#6D5BFF");
-function save(){
-if(user&&acc[user])acc[user].data=JSON.parse(JSON.stringify(S));
-try{localStorage.setItem("leaderAcc",JSON.stringify(acc))}catch(e){}
-}
-function day(){if(!S.days[today])S.days[today]={t:{},w:0,m:false,h:false};return S.days[today]}
-function toast(t){var b=$("toast");b.innerHTML=t;b.className="toast show";setTimeout(function(){b.className="toast"},2200)}
-function speak(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
-function score(d){if(!d)return 0;var n=0;T.forEach(function(t){if(d.t[t[0]])n++});return Math.round(n/T.length*100)}
-function rankName(x){return x>=2000?"Legend":x>=1200?"Elite":x>=700?"Warrior":x>=300?"Rising Star":"Starter"}
-var popupTimer=null;
-var praise={wake:"Early warrior bro! You beat the sun today.",phone:"Focus king bro! The phone cannot control you.",work:"Strong bro! Your body is becoming a weapon.",food:"Good bro! Clean food is your power.",water:"Good bro! Water is your power.",study1:"Sharp mind bro! Knowledge is your sword.",study2:"Sharp mind bro! Knowledge is your sword.",read:"Keep learning bro! Every page makes you wiser.",journal:"Peace power bro. Your mind is getting strong.",cleanroom:"Clean room, clean mind bro!",meditate:"Peace power bro. Your mind is getting strong.",sleep:"Rest well warrior. Tomorrow is another war."};
-function praiseTask(id){var d=day();if(!d.popupSeen)d.popupSeen=[];if(d.popupSeen.indexOf(id)!==-1)return;d.popupSeen.push(id);save();var box=$("taskPopup"),line=$("taskDialogue");if(!box||!line)return;line.textContent=praise[id]||"Great work bro! Keep moving forward.";box.style.display="flex";clearTimeout(popupTimer);popupTimer=setTimeout(function(){box.style.display="none"},2000);try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance((window.life365TaskLabel?window.life365TaskLabel(id):id)+". "+line.textContent);u.lang="en-US";u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
-function xp(){var x=0;Object.values(S.days).forEach(function(d){T.forEach(function(t){if(d.t[t[0]])x+=t[3]});if(score(d)==100)x+=50});return x}
-function dn(){return Math.min(365,Math.max(1,Math.floor((new Date(today)-new Date(S.start))/86400000)+1))}
-function streak(){var s=0,d=new Date();if(score(S.days[K(d)])<60)d.setDate(d.getDate()-1);while(s<365&&score(S.days[K(d)])>=60){s++;d.setDate(d.getDate()-1)}return s}
-function render(){
-document.documentElement.style.setProperty("--a",S.theme);document.documentElement.classList.toggle("theme-premium",S.theme==="#6D5BFF");
-var d=day(),sc=score(d),x=xp(),n=dn();
-if(sc<100)d.m=false;if(d.w<8)d.h=false;
-$("dayTag").innerHTML="DAY "+n+" / 365";
-$("leftText").innerHTML="🔥 Innum "+(365-n)+" Days Left Bro!";
-$("leftDays").innerHTML=365-n;
-$("score").innerHTML=sc+"%";$("ring").style.setProperty("--p",sc);
-$("scoreMsg").innerHTML=sc==100?"PERFECT DAY BRO! 🏆":sc>=70?"Almost perfect ⚡":"Start pannu bro 💪";
-$("streak").innerHTML=streak();$("xp").innerHTML=x;$("level").innerHTML=Math.floor(x/200)+1;$("rank").innerHTML=rankName(x);if(window.updateBossReplayButton)window.updateBossReplayButton();
-var h="";
-T.forEach(function(t){
-h+='<div class="task '+(d.t[t[0]]?"done":"")+'"><button class="tick" onclick="tick(\''+t[0]+'\')">✓</button>';
-h+='<div class="task-copy" style="flex:1;min-width:0"><div class="title">'+escapeTaskLabel(taskLabel(t))+'</div><div class="desc">'+t[2]+'</div>';
-if(t[0]=="water"){h+='<div class="water">';for(var i=1;i<=8;i++)h+='<button class="cup '+(d.w>=i?"fill":"")+'" onclick="setWater('+i+')">💧</button>';h+='</div>'}
-h+='</div><div class="xp">+'+t[3]+' XP</div><button type="button" class="task-edit" onclick="openTaskEdit(\''+t[0]+'\',event)" aria-label="Edit task name">✎</button></div>';
-});
-$("list").innerHTML=h;
-var c="";
-for(var i=0;i<365;i++){var dt=new Date(S.start);dt.setDate(dt.getDate()+i);c+='<div class="sq '+(score(S.days[K(dt)])==100?"done":"")+(i+1==n?" today":"")+'"></div>'}
-$("heat").innerHTML=c;save();
-}
-function accounts(){
-var box=$("accountList");box.innerHTML="";
-Object.keys(acc).forEach(function(n){var b=document.createElement("button");b.className="big alt";b.textContent="👤 "+n;b.addEventListener("click",function(){pickName(n)});box.appendChild(b)});
-}
-function enter(){
-$("loginPass").value="";
-S=Object.assign(fresh(),acc[user].data);
-$("loginPage").style.display="none";
-$("hello").innerHTML="👤 "+user+" bro, inniku 1% better aagalaam 🔥";
-render();toast("🔥 Welcome "+user+" bro!");
-}
-function pickName(n){$("loginName").value=n;$("loginPass").focus()}
-var editingTaskId="";
-window.openTaskEdit=function(id,event){if(event){event.preventDefault();event.stopPropagation();}var t=T.find(function(x){return x[0]===id;});if(!t)return;editingTaskId=id;$("taskEditName").value=taskLabel(t);$("taskEditWarning").textContent="";$("taskEditDialog").classList.add("active");};
-window.cancelTaskEdit=function(){$("taskEditDialog").classList.remove("active");editingTaskId="";};
-window.resetTaskEdit=function(){var t=T.find(function(x){return x[0]===editingTaskId;});if(!t)return;if(S.taskNames)delete S.taskNames[editingTaskId];save();window.cancelTaskEdit();render();toast("Original task name restored.");};
-window.saveTaskEdit=function(){var name=$("taskEditName").value.trim();if(!name){$("taskEditWarning").textContent="Task name cannot be empty.";return;}if(name.length>30){$("taskEditWarning").textContent="Maximum 30 characters.";return;}if(!S.taskNames)S.taskNames={};var t=T.find(function(x){return x[0]===editingTaskId;});if(!t)return;if(name===t[1])delete S.taskNames[editingTaskId];else S.taskNames[editingTaskId]=name;save();window.cancelTaskEdit();render();toast("Task name updated.");};
-var REMEMBER_KEY="life365DeviceSession";
-function taskLabel(t){return S&&S.taskNames&&typeof S.taskNames[t[0]]==="string"?S.taskNames[t[0]]:t[1];}
-function escapeTaskLabel(value){return String(value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch];});}
-window.life365TaskLabel=function(id){var t=T.find(function(x){return x[0]===id;});return t?taskLabel(t):String(id);};
-async function sessionDigest(token,a){var bytes=new TextEncoder().encode(token+":"+a.salt+":"+a.verifier);var hash=await crypto.subtle.digest("SHA-256",bytes);return bytesToHex(new Uint8Array(hash));}
-async function issueDeviceSession(name){var a=acc[name];$("rememberMe").checked=true;$("rememberMe").disabled=true;if(!crypto||!crypto.subtle||!crypto.getRandomValues)throw Error("Secure session unavailable");var raw=new Uint8Array(32);crypto.getRandomValues(raw);var token=bytesToHex(raw),check=await sessionDigest(token,a),next=JSON.parse(JSON.stringify(acc));next[name].deviceSessionVerifier=check;if(!persistAccounts(next))throw Error("Session save failed");localStorage.setItem(REMEMBER_KEY,JSON.stringify({name:name,token:token}));return true;}
-async function validateDeviceSession(){try{var saved=JSON.parse(localStorage.getItem(REMEMBER_KEY)||"null"),a=saved&&acc[saved.name];if(!saved||typeof saved.name!=="string"||typeof saved.token!=="string"||!/^[0-9a-f]{64}$/i.test(saved.token)||!validAccountRecord(a)||!/^[0-9a-f]{32}$/i.test(a.salt)||!/^[0-9a-f]{64}$/i.test(a.verifier)||typeof a.deviceSessionVerifier!=="string")throw Error("Bad session");var check=await sessionDigest(saved.token,a);if(!sameVerifier(check,a.deviceSessionVerifier))throw Error("Expired session");return saved.name;}catch(e){try{localStorage.removeItem(REMEMBER_KEY);}catch(x){}return false;}}
-function bytesToHex(bytes){return Array.prototype.map.call(bytes,function(b){return b.toString(16).padStart(2,"0")}).join("");}
-function hexToBytes(hex){if(typeof hex!=="string"||!/^(?:[0-9a-f]{2})+$/i.test(hex))throw new Error("Invalid salt");var out=new Uint8Array(hex.length/2);for(var i=0;i<out.length;i++)out[i]=parseInt(hex.slice(i*2,i*2+2),16);return out;}
-function newSalt(){if(!window.crypto||!crypto.getRandomValues)throw new Error("Secure random unavailable");var bytes=new Uint8Array(16);crypto.getRandomValues(bytes);return bytesToHex(bytes);}
-async function makePasswordVerifier(password,saltHex){
-if(!window.crypto||!crypto.subtle||!window.TextEncoder)throw new Error("Secure password hashing unavailable");
-var material=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
-var bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:hexToBytes(saltHex),iterations:120000,hash:"SHA-256"},material,256);
-return bytesToHex(new Uint8Array(bits));
-}
-function sameVerifier(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;var diff=0;for(var i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
-function validAccountRecord(a){return !!a&&typeof a==="object"&&!Array.isArray(a)&&!!a.data&&typeof a.data==="object"&&!Array.isArray(a.data)&&!!a.data.days&&typeof a.data.days==="object"&&!Array.isArray(a.data.days);}
-function persistAccounts(next){try{localStorage.setItem("leaderAcc",JSON.stringify(next));acc=next;return true;}catch(e){return false;}}
-async function migrateLegacyAccounts(){
-if(!accountsStorageValid)return{ok:false,changed:false};
-var staged;try{staged=JSON.parse(JSON.stringify(acc));}catch(e){return{ok:false,changed:false};}
-var changed=false,failed=false;
-for(var name of Object.keys(staged)){
-var a=staged[name];
-if(!validAccountRecord(a)){failed=true;continue;}
-if(typeof a.pass==="string"){
-try{if(!/^[0-9]{6}$/.test(a.pass))throw new Error("Legacy credential format invalid");var salt=newSalt(),verifier=await makePasswordVerifier(a.pass,salt);a.salt=salt;a.verifier=verifier;delete a.pass;changed=true;}
-catch(e){failed=true;}
-}else if(typeof a.salt!=="string"||typeof a.verifier!=="string"||!/^[0-9a-f]{32}$/i.test(a.salt)||!/^[0-9a-f]{64}$/i.test(a.verifier)){failed=true;}
-}
-if(changed&&!persistAccounts(staged))return{ok:false,changed:false};
-return{ok:!failed,changed:changed};
-}
-async function rememberSuccessfulLogin(name){try{return await issueDeviceSession(name);}catch(e){try{localStorage.removeItem(REMEMBER_KEY);}catch(x){}return false;}}
-async function createAccount(){
-if(window.__life365AuthManualStart)window.__life365AuthManualStart();
-var n=$("loginName").value.trim(),p=$("loginPass").value.trim();
-if(!n||!/^[0-9]{6}$/.test(p)){$("loginMsg").textContent="❌ Name + 6 digit password podu bro";return;}
-if(acc[n]){$("loginMsg").textContent="❌ Indha name already irukku. Login pannu.";return;}
-if(!accountsStorageValid){$("loginMsg").textContent="❌ Account storage read panna mudiyala. Data safe-ah irukku; browser storage check pannu.";return;}
-try{
-var salt=newSalt(),verifier=await makePasswordVerifier(p,salt),next=JSON.parse(JSON.stringify(acc));
-next[n]={salt:salt,verifier:verifier,data:fresh()};
-if(!persistAccounts(next))throw new Error("Storage write failed");
-user=n;
-if(!await rememberSuccessfulLogin(n))$("loginMsg").textContent="Account created, but secure auto-login could not be saved on this device.";
-accounts();enter();
-}catch(e){$("loginMsg").textContent="❌ Secure storage unavailable. Account create pannala; password save pannala.";}
-}
-async function login(){
-if(window.__life365AuthManualStart)window.__life365AuthManualStart();
-var n=$("loginName").value.trim(),p=$("loginPass").value.trim(),a=acc[n];
-if(!n||!/^[0-9]{6}$/.test(p)){$("loginMsg").textContent="❌ Name + 6 digit password podu bro";return;}
-if(!a){$("loginMsg").textContent="❌ Indha name illa bro. Create Account pannu.";return;}
-if(!validAccountRecord(a)){$("loginMsg").textContent="❌ Account data read panna mudiyala. Data delete pannala; backup/source storage check pannu.";return;}
-try{
-var valid=false;
-if(typeof a.salt==="string"&&typeof a.verifier==="string"){
-var candidate=await makePasswordVerifier(p,a.salt);valid=sameVerifier(candidate,a.verifier);
-}else if(typeof a.pass==="string"&&a.pass===p){
-var salt=newSalt(),verifier=await makePasswordVerifier(p,salt),next=JSON.parse(JSON.stringify(acc));
-next[n].salt=salt;next[n].verifier=verifier;delete next[n].pass;
-if(!persistAccounts(next))throw new Error("Could not safely save migrated account");
-a=acc[n];valid=true;
-}
-if(!valid){$("loginMsg").textContent="❌ Password thappu bro.";return;}
-user=n;
-if(!await rememberSuccessfulLogin(n))$("loginMsg").textContent="Login successful, but secure auto-login could not be saved.";
-enter();
-}catch(e){$("loginMsg").textContent="❌ Secure login/migration unavailable. Account data safe-ah irukku; try again in a secure browser tab.";}
-}
-function logout(){save();try{sessionStorage.removeItem("leaderUser");localStorage.removeItem(REMEMBER_KEY);}catch(e){}user="";S=fresh();Object.keys(pages).forEach(function(k){pages[k].style.display="none";});$("privateActivityPage").style.display="none";$("privatePinDialog").classList.remove("active");$("mainNav").style.display="none";$("loginName").value="";$("loginPass").value="";$("loginMsg").textContent="";accounts();$("loginPage").style.display="flex";window.currentPage="login";window.scrollTo(0,0);}
-async function initializeAuth(){
- Object.keys(pages).forEach(function(k){pages[k].style.display="none";});
- var splash=$("splash");if(splash){splash.style.display="none";splash.style.pointerEvents="none";}
- $("mainNav").style.display="none";$("loginPage").style.display="flex";
- if(!accountsStorageValid){$("loginMsg").textContent="Account storage read panna mudiyala. Existing data overwrite/delete pannala.";return;}
- accounts();
- var manualLoginStarted=false,sessionCheck;
- window.__life365AuthManualStart=function(){manualLoginStarted=true;};
- try{sessionCheck=validateDeviceSession();}catch(e){sessionCheck=Promise.resolve(false);}
- var timeoutId;var fallback=new Promise(function(resolve){timeoutId=setTimeout(function(){resolve(false);},1800);});
- var valid=await Promise.race([sessionCheck,fallback]);clearTimeout(timeoutId);
- if(valid){user=valid;$("loginPage").style.display="none";enter();return;}
- user="";accounts();$("loginPage").style.display="flex";
- sessionCheck.then(function(name){if(name&&!user&&!manualLoginStarted){user=name;$("loginPage").style.display="none";enter();}}).catch(function(){});
-}
-function tick(id){
-var d=day(),was=!!d.t[id];d.t[id]=!was;if(id=="water")d.w=d.t[id]?8:0;
-render();if(d.t[id]&&!was)praiseTask(id);check();
-}
-function setWater(n){
-var d=day(),was=!!d.t.water;d.w=d.w==n?n-1:n;d.t.water=d.w>=8;render();
-if(d.t.water&&!was)praiseTask("water");if(d.t.water)check();
-}
-function check(){
-var d=day();
-if(d.w>=8&&d.t.water&&!d.h){d.h=true;save();if(score(d)==100&&!d.m)pendingHydration=true;else setTimeout(waterHero,450)}
-if(score(d)==100&&!d.m){d.m=true;save();setTimeout(villain,500)}
-}
-var pendingHydration=false;
-function closeScene(){$("scene").style.display="none";try{speechSynthesis.cancel()}catch(e){}if(pendingHydration){pendingHydration=false;setTimeout(waterHero,250)}}
-function villain(){
-$("scene").style.display="flex";document.body.classList.add("screenShake");
-try{if(navigator.vibrate)navigator.vibrate([120,70,180])}catch(e){}
-var battle='<div class="battle"><img class="heroImg" src="hero-blue.webp" alt="Blue masked hero"><div class="blueSword"></div><img class="villainImg" src="villain-red.webp" alt="Red monster"></div>';
-$("sceneBox").innerHTML=battle+'<div class="bubble">FINAL CHALLENGE</div>';window.__quoteStarted=false;
-setTimeout(function(){var line="Today you may have won. Tomorrow, let us see if you can win again.";
-$("sceneBox").innerHTML=battle+'<div class="bubble">'+line+'</div>';
-function nextQuote(){if(!window.__quoteStarted){window.__quoteStarted=true;setTimeout(quote,500)}}
-try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(line);u.lang="en-US";u.rate=.9;u.onend=nextQuote;speechSynthesis.speak(u)}catch(e){nextQuote()}
-setTimeout(nextQuote,7000);
-},1500);
-}
-function waterHero(){
-$("scene").style.display="flex";
-$("sceneBox").innerHTML='<div class="battle"><img class="heroImg" style="width:68%" src="hero-blue.webp" alt="Blue masked hero"></div><div class="bubble">Great bro!</div><button class="big gold" id="waterContinue" style="display:none" onclick="closeScene()">➡️ Go To Normal Page</button>';
-function showButton(){var b=$("waterContinue");if(b)b.style.display="block"}
-setTimeout(showButton,1800);
-}
-function quote(){
-if(!Array.isArray(S.used))S.used=[];
-if(S.used.length>=Q.length)S.used=[];
-var available=[];
-for(var i=0;i<Q.length;i++)if(S.used.indexOf(i)===-1)available.push(i);
-if(!available.length){S.used=[];for(var j=0;j<Q.length;j++)available.push(j)}
-var pick=available[Math.floor(Math.random()*available.length)];S.used.push(pick);save();
-var q=Q[pick];
-$("sceneBox").innerHTML='<div class="actor">'+q[0]+'</div><h2>'+q[1]+'</h2><div class="bubble">“'+q[2]+'”</div><div class="bubble" id="meaning" style="display:none;background:#12351f;color:#fff">🇮🇳 Meaning:<br>'+q[3]+'</div><button class="big gold" id="quoteContinue" style="display:none" onclick="closeScene()">➡️ Go To Normal Page</button>';
-var shown=false;function reveal(){if(shown)return;shown=true;var m=$("meaning"),b=$("quoteContinue");if(m)m.style.display="block";if(b)b.style.display="block"}
-try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(q[2]);u.lang="en-US";u.rate=.9;u.onend=reveal;speechSynthesis.speak(u);setTimeout(reveal,7000)}
-catch(e){reveal()}
-}
-function setTheme(c){S.theme=c;render();toast("🎨 Theme maariduchu bro!")}
-var sec=3000,tInt=null,timerMode=50;
-function drawT(){$("timerNum").innerHTML=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
-function setTimer(m){clearInterval(tInt);timerMode=m;sec=m*60;drawT()}
-function startTimer(){clearInterval(tInt);tInt=setInterval(function(){if(sec>0){sec--;drawT();if(timerMode!==10){if(!S.focusDate||S.focusDate!==today){S.focusDate=today;S.focusSeconds=0}S.focusSeconds=(Number(S.focusSeconds)||0)+1;if(S.focusSeconds%60===0)save()}}else{clearInterval(tInt);toast("⏰ Focus mudinjiduchu bro!")}},1000)}
-function pauseTimer(){clearInterval(tInt)}
-function resetTimer(){clearInterval(tInt);sec=timerMode*60;drawT()}
-var gs=0,gst=0,gl=1,ga=0,gt=15,gInt=null;
-document.addEventListener("visibilitychange",function(){if(document.hidden){pauseTimer();if(gInt){clearInterval(gInt);gInt=null;}}});
-function R(a,b){return Math.floor(Math.random()*(b-a+1))+a}
-function openGame(){$("gamePage").style.display="flex";gs=0;gst=0;gl=1;newMath()}
-function closeGame(){clearInterval(gInt);$("gamePage").style.display="none";toast("🧠 Maths Score: "+gs+" bro!")}
-function newMath(){
-clearInterval(gInt);gt=15;var type=R(1,4),a,b,q;
-if(type==1){a=R(50,500*gl);b=R(5,99);ga=a+b;q=a+" + "+b}
-else if(type==2){a=R(100,900*gl);b=R(5,99);ga=a-b;q=a+" - "+b}
-else if(type==3){a=R(5,99);b=R(100,500*gl);ga=a-b;q=a+" - "+b}
-else{a=R(6,12+gl*3);b=R(6,15);ga=a*b;q=a+" × "+b}
-var o=[ga];while(o.length<4){var w=ga+R(-30,30);if(w!=ga&&o.indexOf(w)==-1)o.push(w)}
-o.sort(function(){return Math.random()-.5});
-var h='<p class="msg">🏆 '+gs+' 🔥 '+gst+' ⭐ Level '+gl+'</p><p class="msg" id="gmTime">⏱️ 15</p><h1>'+q+' = ?</h1><div class="grid">';
-o.forEach(function(x){h+='<button onclick="answerMath('+x+')">'+x+'</button>'});
-h+='</div><p class="msg" id="gmMsg"></p>';$("mathBox").innerHTML=h;
-gInt=setInterval(function(){gt--;var t=$("gmTime");if(t)t.innerHTML="⏱️ "+gt;if(gt<=0){clearInterval(gInt);gst=0;$("gmMsg").innerHTML="⏰ Answer: "+ga;setTimeout(newMath,900)}},1000);
-}
-function answerMath(n){
-clearInterval(gInt);
-if(n==ga){gs+=10+gst*2;gst++;if(gst%5==0)gl++;$("gmMsg").innerHTML="✅ Correct bro 🔥"}
-else{gst=0;$("gmMsg").innerHTML="❌ Answer: "+ga}
-setTimeout(newMath,550);
-}
-$("loginPass").addEventListener("input",function(){
-this.value=this.value.replace(/\D/g,"").slice(0,6);
-});
-accounts();drawT();
-// Authentication initialization owns the splash/login transition; no competing startup timer.
-window.addEventListener("beforeunload",function(){save()});
-/* PIN-gated private activity log: no visible navigation item or hint is added. */
-var privatePinMode="setup";
-window.closePrivatePin=function(){$("privatePinDialog").classList.remove("active");};
-function openPrivatePin(mode){privatePinMode=mode;$("privatePinHeading").textContent=mode==="setup"?"Create private PIN":mode==="change"?"Change private PIN":"Enter private PIN";$("privatePinCurrent").style.display=mode==="setup"?"none":"block";$("privatePinNew").style.display=mode==="open"?"none":"block";$("privatePinConfirm").style.display=mode==="open"?"none":"block";$("privatePinCurrent").value="";$("privatePinNew").value="";$("privatePinConfirm").value="";$("privatePinMessage").textContent="";$("privatePinDialog").classList.add("active");}
-async function pinHash(pin,salt){return makePasswordVerifier(pin,salt);}
-function showPrivateActivity(){Object.keys(pages).forEach(function(k){pages[k].style.display="none";});$("privateActivityPage").style.display="block";$("mainNav").style.display="none";window.currentPage="privateActivity";privateWallIndex=0;privateNoteEditingId="";privateNoteOpenId="";privateNoteFormReset();renderPrivatePage();window.scrollTo(0,0);}
-window.submitPrivatePin=async function(){var one=$("privatePinNew").value,two=$("privatePinConfirm").value;try{if(privatePinMode==="setup"){if(!/^[0-9]{4}$/.test(one)||one!==two){$("privatePinMessage").textContent="Enter the same 4 digit PIN twice.";return;}var salt=newSalt();S.privatePinSalt=salt;S.privatePinVerifier=await pinHash(one,salt);save();$("privatePinDialog").classList.remove("active");showPrivateActivity();return;}if(privatePinMode==="open"){one=$("privatePinCurrent").value;if(!/^[0-9]{4}$/.test(one)){$("privatePinMessage").textContent="Enter your 4 digit PIN.";return;}var candidate=await pinHash(one,S.privatePinSalt);if(!sameVerifier(candidate,S.privatePinVerifier)){$("privatePinMessage").textContent="Wrong PIN. Try again.";return;}$("privatePinDialog").classList.remove("active");showPrivateActivity();return;}var current=$("privatePinCurrent").value;if(!/^[0-9]{4}$/.test(current)||!sameVerifier(await pinHash(current,S.privatePinSalt),S.privatePinVerifier)){$("privatePinMessage").textContent="Current PIN is incorrect.";return;}if(!/^[0-9]{4}$/.test(one)||one!==two){$("privatePinMessage").textContent="Enter matching new 4 digit PINs.";return;}var newSaltValue=newSalt();S.privatePinSalt=newSaltValue;S.privatePinVerifier=await pinHash(one,newSaltValue);save();$("privatePinDialog").classList.remove("active");toast("Private PIN changed.");}catch(e){$("privatePinMessage").textContent="Secure PIN storage is unavailable in this browser.";}}
-window.changePrivatePin=function(){openPrivatePin("change");};
+      <section class="page" id="page-progress" data-page="progress" aria-labelledby="progress-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">LOOK HOW FAR YOU'VE COME</p><h1 id="progress-title">Your <span>Progress</span></h1></div><span class="date-label">365 DAY VIEW</span></div>
+        <div class="chart-grid">
+          <article class="chart-card"><div class="chart-title"><div><p class="eyebrow">CONSISTENCY</p><h2>Daily Completion</h2></div><span class="chart-period">7 DAYS</span></div><div class="chart-placeholder" data-chart="daily-completion" aria-label="Daily completion for the last seven days"></div></article>
+          <article class="chart-card"><div class="chart-title"><div><p class="eyebrow">GROWTH</p><h2>Cumulative XP</h2></div><span class="chart-period">ALL TIME</span></div><div class="chart-placeholder" data-chart="cumulative-xp" aria-label="Cumulative XP graph"></div></article>
+        </div>
+        <article class="calendar-card"><div class="section-heading"><div><p class="eyebrow">THE LONG GAME</p><h2>365-Day Calendar</h2></div><span class="subtle-note">DAY 1 — DAY 365</span></div><div class="calendar-grid" id="year-calendar" aria-label="Calendar from Day 1 to Day 365"></div><div class="calendar-legend"><span><i class="legend-dot empty"></i> Not started</span><span><i class="legend-dot done"></i> Completed</span></div></article>
+        <button class="boss-launch-button" id="boss-launch" type="button">Enter Boss Challenge <span aria-hidden="true">↗</span></button>
+        <article class="badges-card"><div class="section-heading"><div><p class="eyebrow">MILESTONES</p><h2>Badges</h2></div><span class="subtle-note">EARN AS YOU GROW</span></div><div class="badge-grid"><div class="achievement" data-badge="1"><span>✦</span><strong>First Step</strong><small>1 completed day</small></div><div class="achievement" data-badge="7"><span>◇</span><strong>7-Day Focus</strong><small>7 completed days</small></div><div class="achievement" data-badge="30"><span>✧</span><strong>30-Day Rhythm</strong><small>30 completed days</small></div><div class="achievement" data-badge="100"><span>⬡</span><strong>100-Day Mark</strong><small>100 completed days</small></div></div></article>
+        <article class="weekly-card"><p class="eyebrow">REFLECT & RESET</p><h2>Weekly Review</h2><p>Notice your wins, learn from the hard days, and choose one improvement for next week.</p><div class="review-lines"><label>Wins this week<textarea id="review-wins" rows="2" placeholder="What went well?"></textarea></label><label>What I learned<textarea id="review-learned" rows="2" placeholder="What did you learn?"></textarea></label><label>One focus for next week<textarea id="review-focus" rows="2" placeholder="What will you focus on?"></textarea></label></div></article>
+      </section>
 
-/* Private-only data. Stored inside the signed-in account data object and never read by public pages. */
-var privateWallDefaults=["Strong Body is a Strong Weapon!","Super bro, next one!","Form focus pannu bro!","Innum konjam dhaan!","Strong aagura bro!","Last set, full power!","Never give up bro!"];
-var privateWallIndex=0,privateNoteEditingId="",privateNoteOpenId="";
-function privateVaultData(){
- if(!S.privateVault||typeof S.privateVault!=="object"||Array.isArray(S.privateVault))S.privateVault={};
- var v=S.privateVault;
- if(!v.goal||typeof v.goal!=="object"||Array.isArray(v.goal))v.goal={text:"",date:""};
- if(typeof v.goal.text!=="string")v.goal.text="";
- v.goal.text=v.goal.text.slice(0,180);
- if(typeof v.goal.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v.goal.date)||isNaN(Date.parse(v.goal.date+"T00:00:00")))v.goal.date="";
- if(!Array.isArray(v.notes))v.notes=[];
- v.notes=v.notes.filter(function(n){return n&&typeof n==="object"&&!Array.isArray(n);}).slice(0,500).map(function(n,i){
-  var created=typeof n.createdAt==="string"&& !isNaN(Date.parse(n.createdAt))?n.createdAt:new Date().toISOString();
-  var updated=typeof n.updatedAt==="string"&& !isNaN(Date.parse(n.updatedAt))?n.updatedAt:created;
-  return{id:typeof n.id==="string"?n.id:"legacy-"+i,title:typeof n.title==="string"?n.title.slice(0,80):"",text:typeof n.text==="string"?n.text.slice(0,2000):"",createdAt:created,updatedAt:updated};
- });
- if(!Array.isArray(v.ownerLines))v.ownerLines=[];
- v.ownerLines=v.ownerLines.filter(function(x){return typeof x==="string"&&x.trim();}).slice(0,50).map(function(x){return x.trim().slice(0,120);});
- return v;
-}
-function privateDateLabel(value){if(!value)return"";var d=new Date(value);return isNaN(d.getTime())?"":d.toLocaleString();}
-function privateRenderPage(){privateWallRender();privateGoalRender();privateNotesRender();privateNoteCount();}
-function privateWallLines(){return privateWallDefaults.concat(privateVaultData().ownerLines);}
-function privateWallRender(){
- var line=$("privateWallLine"),all=privateWallLines();if(!line)return;
- if(privateWallIndex<0||privateWallIndex>=all.length)privateWallIndex=0;
- line.classList.remove("private-wall-change");void line.offsetWidth;line.textContent=all[privateWallIndex];line.classList.add("private-wall-change");
- var own=$("privateWallOwnedLines");if(!own)return;own.textContent="";
- privateVaultData().ownerLines.forEach(function(value,index){
-  var row=document.createElement("div");row.className="private-owned-line";
-  var label=document.createElement("span");label.textContent=value;row.appendChild(label);
-  var del=document.createElement("button");del.type="button";del.className="private-delete-line";del.textContent="Delete";
-  del.addEventListener("click",function(){if(!window.confirm("Delete this custom motivation line?"))return;var v=privateVaultData();v.ownerLines.splice(index,1);save();var max=privateWallLines().length;privateWallIndex=max?Math.min(privateWallIndex,max-1):0;privateWallRender();});
-  row.appendChild(del);own.appendChild(row);
- });
-}
-window.privateWallNext=function(){var all=privateWallLines();if(!all.length)return;privateWallIndex=(privateWallIndex+1)%all.length;privateWallRender();};
-window.privateWallAdd=function(){
- var input=$("privateWallNewLine"),value=input.value.trim();if(!value){toast("Type your line first.");return;}if(value.length>120){toast("Maximum 120 characters.");return;}
- var v=privateVaultData();if(v.ownerLines.length>=50){toast("Maximum 50 custom lines.");return;}
- v.ownerLines.push(value);save();privateWallIndex=privateWallDefaults.length+v.ownerLines.length-1;input.value="";privateWallRender();
-};
-function privateGoalRender(){
- var v=privateVaultData(),display=$("privateGoalDisplay"),editor=$("privateGoalEditor"),edit=$("privateGoalEditButton");if(!display||!editor||!edit)return;
- display.textContent="";editor.style.display=v.goal.text?"none":"block";edit.style.display=v.goal.text?"inline-flex":"none";
- if(v.goal.text){var goal=document.createElement("div");goal.className="private-goal-text";goal.textContent=v.goal.text;display.appendChild(goal);
-  if(v.goal.date){var target=new Date(v.goal.date+"T00:00:00"),now=new Date();now.setHours(0,0,0,0);var left=Math.round((target.getTime()-now.getTime())/86400000);var days=document.createElement("div");days.className="private-goal-days";days.textContent=left>0?left+" days left":left===0?"Target date is today":"Target date passed";display.appendChild(days);}
- }
- $("privateGoalInput").value=v.goal.text;$("privateGoalDate").value=v.goal.date;
-}
-window.privateGoalEdit=function(){$("privateGoalEditor").style.display="block";$("privateGoalEditButton").style.display="none";$("privateGoalInput").focus();};
-window.privateGoalSave=function(){
- var text=$("privateGoalInput").value.trim(),date=$("privateGoalDate").value;
- if(!text){toast("Type your goal before saving.");return;}if(text.length>180){toast("Goal must be 180 characters or less.");return;}
- if(date&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(Date.parse(date+"T00:00:00")))){toast("Choose a valid target date.");return;}
- var v=privateVaultData();v.goal={text:text,date:date};save();privateGoalRender();toast("Goal saved privately.");
-};
-function privateNoteFormReset(){var title=$("privateNoteTitle"),body=$("privateNoteText"),warning=$("privateNoteWarning"),cancel=$("privateNoteCancel");if(title)title.value="";if(body)body.value="";if(warning)warning.textContent="";if(cancel)cancel.style.display="none";privateNoteEditingId="";privateNoteCount();}
-window.privateNoteCount=function(){var body=$("privateNoteText"),counter=$("privateNoteCount"),warning=$("privateNoteWarning");if(!body||!counter||!warning)return;var n=body.value.length;counter.textContent=n+" / 2000";warning.textContent=n>2000?"Maximum 2000 characters. Shorten your note before saving.":"";};
-window.privateNoteCancelEdit=function(){privateNoteFormReset();};
-window.privateNoteSave=function(){
- var title=$("privateNoteTitle").value.trim(),textValue=$("privateNoteText").value;
- if(!title){$("privateNoteWarning").textContent="Add a note title first.";return;}
- if(!textValue.trim()){$("privateNoteWarning").textContent="Write your note before saving.";return;}
- if(textValue.length>2000){$("privateNoteWarning").textContent="Maximum 2000 characters. Shorten your note before saving.";return;}
- var v=privateVaultData(),now=new Date().toISOString(),existing=v.notes.find(function(n){return n.id===privateNoteEditingId;});
- if(existing){existing.title=title;existing.text=textValue;existing.updatedAt=now;}
- else{v.notes.push({id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9),title:title,text:textValue,createdAt:now,updatedAt:now});}
- privateNoteOpenId=existing?existing.id:"";save();privateNoteFormReset();privateNotesRender();toast(existing?"Private note updated.":"Private note saved.");
-};
-window.privateNoteEdit=function(id){
- var n=privateVaultData().notes.find(function(x){return x.id===id;});if(!n)return;
- privateNoteEditingId=id;$("privateNoteTitle").value=n.title;$("privateNoteText").value=n.text;$("privateNoteCancel").style.display="inline-flex";$("privateNoteWarning").textContent="";privateNoteCount();$("privateNoteTitle").focus();
-};
-window.privateNoteDelete=function(id){
- if(!window.confirm("Delete this private note? This cannot be undone."))return;
- var v=privateVaultData();v.notes=v.notes.filter(function(n){return n.id!==id;});if(privateNoteOpenId===id)privateNoteOpenId="";if(privateNoteEditingId===id)privateNoteFormReset();save();privateNotesRender();toast("Private note deleted.");
-};
-window.privateNoteOpen=function(id){privateNoteOpenId=privateNoteOpenId===id?"":id;privateNotesRender();};
-function privateNotesRender(){
- var list=$("privateNotesList"),detail=$("privateNoteDetail"),search=$("privateNoteSearch");if(!list||!detail)return;
- var v=privateVaultData(),query=search?search.value.trim().toLowerCase():"",items=v.notes.slice().sort(function(a,b){return Date.parse(b.updatedAt)-Date.parse(a.updatedAt);});
- list.textContent="";var filtered=items.filter(function(n){return !query||(n.title+" "+n.text).toLowerCase().indexOf(query)!==-1;});
- if(!filtered.length){var empty=document.createElement("p");empty.className="private-notes-empty";empty.textContent=v.notes.length?"No matching private notes.":"No private notes yet bro";list.appendChild(empty);}
- filtered.forEach(function(n){
-  var row=document.createElement("div");row.className="private-note-row";
-  var open=document.createElement("button");open.type="button";open.className="private-note-open";open.textContent=n.title;open.addEventListener("click",function(){privateNoteOpen(n.id);});row.appendChild(open);
-  var date=document.createElement("small");date.className="private-note-date";date.textContent=privateDateLabel(n.updatedAt);row.appendChild(date);list.appendChild(row);
- });
- var selected=v.notes.find(function(n){return n.id===privateNoteOpenId;});
- if(selected&&!query){detail.style.display="block";detail.textContent="";
-  var title=document.createElement("h4");title.textContent=selected.title;detail.appendChild(title);
-  var date=document.createElement("small");date.className="private-note-date";date.textContent=privateDateLabel(selected.updatedAt);detail.appendChild(date);
-  var body=document.createElement("p");body.className="private-note-fulltext";body.textContent=selected.text;detail.appendChild(body);
-  var actions=document.createElement("div");actions.className="private-note-actions";
-  var edit=document.createElement("button");edit.type="button";edit.className="private-action";edit.textContent="Edit";edit.addEventListener("click",function(){privateNoteEdit(selected.id);});actions.appendChild(edit);
-  var del=document.createElement("button");del.type="button";del.className="private-action private-danger";del.textContent="Delete";del.addEventListener("click",function(){privateNoteDelete(selected.id);});actions.appendChild(del);detail.appendChild(actions);
- }else{detail.style.display="none";detail.textContent="";}
-}
-window.privateNotesRender=privateNotesRender;
+      <section class="page" id="page-focus" data-page="focus" aria-labelledby="focus-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">ONE TASK. FULL ATTENTION.</p><h1 id="focus-title">Deep <span>Focus</span></h1></div><span class="date-label">FOCUS MODE</span></div>
+        <article class="focus-character-card"><div class="focus-character-copy"><span class="mini-label">LOCK IN</span><h2>Stay calm.<br><em>Stay focused.</em></h2><p>Give this moment your best attention.</p></div><div class="focus-character-art media-frame" data-image-slot="IMG4" aria-label="Goku focus artwork"><img src="Meta_AI_934716284_2454458411967767_6900474793277959294_n_20261224_135319.webp" alt="IMG4 artwork" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span></div></article>
+        <article class="timer-card"><p class="eyebrow">FOCUS SESSION</p><div class="timer-display">25:00</div><div class="timer-actions"><button class="primary-button" id="timer-toggle" type="button">Start focus</button><button class="secondary-button" id="timer-reset" type="button">Reset</button></div><div class="timer-presets"><button type="button" data-minutes="15">15 MIN</button><button class="selected" type="button" data-minutes="25">25 MIN</button><button type="button" data-minutes="45">45 MIN</button></div></article>
+        <div class="focus-tools-grid">
+          <article class="tool-card maths-card"><span class="tool-icon">∑</span><h2>Quick Maths</h2><p>A small mental warm-up.</p><div class="math-practice"><strong id="math-question">12 + 8 = ?</strong><div class="tool-controls"><input id="math-answer" type="number" inputmode="numeric" aria-label="Math answer" placeholder="Answer"><button class="secondary-button" id="math-check" type="button">Check</button><button class="secondary-button" id="math-new" type="button">New</button></div><small id="math-feedback" aria-live="polite">Solve to warm up your focus.</small></div></article>
+          <article class="tool-card music-card"><span class="tool-icon">♫</span><h2>Focus Music</h2><p>Choose a calm background sound.</p><div class="music-player"><select id="music-track" aria-label="Choose focus music"><option value="AUD-20261223-WA0001.mp3">Track 1</option><option value="AUD-20261223-WA0002.mp3">Track 2</option></select><button class="secondary-button" id="music-toggle" type="button">Play music</button><audio id="focus-audio" preload="none"></audio></div></article>
+        </div>
+      </section>
 
-(function(){var rank=$("rank");if(!rank)return;var target=rank.parentElement,timer=null,startX=0,startY=0,pointerId=null;function clear(){if(timer)clearTimeout(timer);timer=null;pointerId=null;}target.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse"&&e.button!==0)return;clear();startX=e.clientX;startY=e.clientY;pointerId=e.pointerId;timer=setTimeout(function(){timer=null;if(!user||!acc[user])return;openPrivatePin(S.privatePinVerifier?"open":"setup");},2000);});target.addEventListener("pointermove",function(e){if(timer&&pointerId===e.pointerId&&Math.hypot(e.clientX-startX,e.clientY-startY)>14)clear();});target.addEventListener("pointerup",function(e){if(pointerId===e.pointerId)clear();});target.addEventListener("pointercancel",function(e){if(pointerId===e.pointerId)clear();});target.addEventListener("contextmenu",function(e){e.preventDefault();});target.addEventListener("selectstart",function(e){e.preventDefault();});})();
+      <section class="page" id="page-profile" data-page="profile" aria-labelledby="profile-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">YOUR SPACE</p><h1>Your <span>Profile</span></h1></div><span class="date-label">SETTINGS</span></div>
+        <article class="profile-card"><div class="avatar-mark">M</div><div><span class="mini-label">YOUR ACCOUNT</span><h2>My Journey</h2><p>Day 1 of becoming more consistent.</p></div></article>
+        <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Choose a theme</h2></div></div><div class="theme-options"><button class="theme-swatch theme-green" type="button" aria-label="Green theme"></button><button class="theme-swatch theme-blue is-selected" type="button" aria-label="Blue theme"></button><button class="theme-swatch theme-purple" type="button" aria-label="Purple theme"></button><button class="theme-swatch theme-yellow" type="button" aria-label="Yellow theme"></button></div><p class="settings-hint">Default theme: blue-violet</p></article>
+        <article class="settings-card instagram-id-card"><div class="section-heading"><div><p class="eyebrow">POSTER SETTINGS</p><h2>Instagram ID</h2></div></div><label class="instagram-id-label" for="instagram-id-input">Your Instagram username</label><input id="instagram-id-input" class="instagram-id-input" type="text" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@itz_vicky_empire"><p class="settings-hint">This ID appears on your progress poster.</p></article>
+        <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">KEEP YOUR DATA SAFE</p><h2>Backup & Restore</h2></div></div><div class="settings-actions"><button class="settings-action" id="backup-button" type="button"><span>⇧</span><strong>Backup data</strong><small>Download a copy of your progress</small></button><button class="settings-action" id="restore-button" type="button"><span>⇩</span><strong>Restore data</strong><small>Choose and confirm a backup</small></button><input id="restore-file" type="file" accept="application/json,.json" hidden></div></article>
+        <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>More tools</h2></div></div><button class="settings-link settings-link-button" id="install-button" type="button">＋ <span><strong>Install App</strong><small>Add this tracker to your device</small></span><b>›</b></button><button class="settings-link settings-link-button" id="poster-button" type="button">↗ <span><strong>Share poster</strong><small>Create a 9:16 progress story</small></span><b>›</b></button></article>
+      </section>
+    </main>
 
-</script>
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <a class="nav-item is-active" href="#home" data-nav="home"><span>⌂</span><small>Home</small></a>
+      <a class="nav-item" href="#tasks" data-nav="tasks"><span>☷</span><small>Tasks</small></a>
+      <a class="nav-item" href="#progress" data-nav="progress"><span>▥</span><small>Progress</small></a>
+      <a class="nav-item" href="#focus" data-nav="focus"><span>◉</span><small>Focus</small></a>
+      <a class="nav-item" href="#profile" data-nav="profile"><span>♙</span><small>Profile</small></a>
+    </nav>
+  </div>
 
-<style>
+  <section class="screen-overlay intro-overlay" id="intro-screen" aria-label="Introduction video screen">
+    <video class="screen-video" id="intro-video" autoplay muted playsinline preload="metadata">
+      <source src="Meta_AI_intro_20261223_163413.mp4" type="video/mp4">
+    </video>
+    <button class="overlay-skip" type="button">Skip</button>
+    <button class="overlay-mute intro-mute" type="button" aria-label="Unmute introduction video">♪</button>
+  </section>
 
-.home-poster-card{grid-column:1/-1;width:100%;margin:14px 0 8px;padding:0;background:#090d13;border:1px solid #263345;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px #0005}
-.home-poster-open{display:block;width:100%;padding:8px;border:0;background:transparent;cursor:zoom-in;line-height:0}
-.home-poster-open img{display:block;width:100%;height:420px;max-height:420px;object-fit:contain;object-position:center;border-radius:12px;background:#05070b}
-.home-poster-viewer{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.97);padding:58px 10px 12px}
-.home-poster-viewer.active{display:flex}
-.home-poster-viewer img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;cursor:zoom-out}
-.home-poster-close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:2;border:0;border-radius:30px;background:#fff;color:#111;padding:11px 17px;font-weight:800}
+  <section class="screen-overlay boss-overlay" id="boss-screen" aria-label="Boss introduction">
+    <video class="screen-video" id="boss-video" muted playsinline preload="metadata">
+      <source src="Meta_AI_boss-1_20261223_163420.mp4" type="video/mp4">
+    </video>
+    <button class="overlay-skip" type="button">Skip</button>
+    <button class="overlay-mute" type="button" aria-label="Mute or unmute">♪</button>
+    <div class="boss-quote-card media-frame" id="boss-quote" data-image-slot="IMG2" hidden><img src="Meta_AI_935258549_2192002538080318_2399514534915998293_n_20261224_135334.webp" alt="IMG2 artwork" loading="lazy" decoding="async"></div>
+    <button class="boss-close" id="boss-close" type="button" hidden aria-label="Close boss challenge">×</button>
+  </section>
 
-#quoteBreakOverlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;overflow:hidden;background:#000;padding:24px 18px;color:#fff;text-align:center;isolation:isolate}
-#quoteBreakOverlay.active{display:flex}
-#quoteCracks{position:absolute;inset:-4%;z-index:0;pointer-events:none;opacity:0}
-#quoteCracks svg{width:100%;height:100%;overflow:visible}
-#quoteCracks .crack-line{fill:none;stroke:#fff7d6;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #fbbf24);stroke-dasharray:1500;stroke-dashoffset:1500;animation:crackSpread .52s cubic-bezier(.2,.7,.2,1) forwards}
-#quoteCracks .crack-branch{stroke:#fef3c7;stroke-width:1.25;stroke-dasharray:800;stroke-dashoffset:800;animation:crackSpread .48s .12s ease-out forwards}
-#quoteBreakOverlay.cracking #quoteCracks{opacity:1}
-#quoteBreakOverlay.cracking{animation:quoteScreenShake .34s ease-out}
-#quoteBreakOverlay:after{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(circle at 50% 50%,#fff9 0%,#fbbf2433 12%,transparent 48%);opacity:0;pointer-events:none;animation:crackFlash .62s ease-out forwards}
-.quote-burst{position:relative;z-index:2;width:min(760px,100%);max-height:88vh;overflow-y:auto;opacity:0;transform:scale(.25);filter:drop-shadow(0 0 0 #fbbf24);padding:12px 4px}
-#quoteBreakOverlay.quote-visible .quote-burst{animation:quoteBurst .62s cubic-bezier(.12,.85,.2,1.12) forwards}
-.quote-emoji{font-size:44px;margin-bottom:8px}
-.quote-heading{font-size:clamp(15px,4vw,21px);font-weight:900;letter-spacing:2px;color:#facc15;margin-bottom:12px;text-transform:uppercase}
-.quote-text{font-size:clamp(25px,6.3vw,43px);font-weight:1000;line-height:1.22;color:#fff;text-shadow:0 0 8px #fff,0 0 22px #fbbf24,0 0 42px #f59e0b;margin:0 auto 18px}
-.quote-tamil{font-size:clamp(16px,4vw,21px);line-height:1.5;color:#fde68a;margin:0 auto 18px;max-width:650px}
-.quote-actions{display:flex;flex-direction:column;gap:10px;width:min(390px,100%);margin:12px auto 0}
-.quote-actions button{width:100%;min-height:48px}
-.quote-next{background:linear-gradient(90deg,#facc15,#f59e0b);color:#15100a}
-.quote-normal{background:#fff;color:#111}
-@keyframes crackSpread{to{stroke-dashoffset:0}}
-@keyframes quoteScreenShake{0%,100%{transform:translate(0)}20%{transform:translate(-3px,2px)}45%{transform:translate(3px,-2px)}70%{transform:translate(-2px,-1px)}}
-@keyframes crackFlash{0%{opacity:0}22%{opacity:.95}100%{opacity:0}}
-@keyframes quoteBurst{0%{opacity:0;transform:scale(.25);filter:drop-shadow(0 0 0 #fbbf24)}68%{opacity:1;transform:scale(1.08);filter:drop-shadow(0 0 28px #fbbf24)}100%{opacity:1;transform:scale(1);filter:drop-shadow(0 0 15px #fbbf24)}}
-.task:has(.water){flex-wrap:wrap}
-.task:has(.water)>div:first-of-type{flex:1 1 calc(100% - 62px);min-width:0}
-.task:has(.water)>.xp{flex:1 0 100%;width:100%;margin:0;text-align:right;padding-right:4px}
-.task:has(.water) .water{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;width:100%;max-width:100%;min-width:0}
-.task:has(.water) .cup{min-width:0;width:100%;padding:8px 0;font-size:clamp(12px,3.4vw,16px);border-width:1.5px;border-radius:9px;line-height:1.1}
-@media(prefers-reduced-motion:reduce){#quoteBreakOverlay.cracking,#quoteBreakOverlay.quote-visible .quote-burst{animation-duration:.12s!important}#quoteCracks .crack-line,#quoteCracks .crack-branch{animation-duration:.12s!important}}
+  <section class="auth-overlay" id="auth-screen" aria-label="Account access">
+    <div class="auth-card">
+      <div class="auth-brand"><span class="brand-mark">M</span><p class="eyebrow">YOUR NEXT CHAPTER</p></div>
+      <h1>Welcome <span>back.</span></h1>
+      <p class="auth-subtitle">A fresh start, one day at a time.</p>
+      <div class="auth-tabs"><button class="is-active" type="button">Login</button><button type="button">Create account</button></div>
+      <form class="auth-form">
+        <label for="account-name">Name</label><input id="account-name" name="name" type="text" autocomplete="username" placeholder="Enter your name">
+        <label for="account-pin">6-digit password</label><input id="account-pin" name="password" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="Enter password">
+        <label class="remember-option"><input id="remember-me" type="checkbox" checked><span>Remember me</span></label>
+        <button class="primary-button auth-submit" type="button">Continue</button>
+      </form>
+      <div class="auth-art media-frame" data-image-slot="IMG5"><span class="media-placeholder">IMG5 · LOGIN ARTWORK</span></div>
+    </div>
+  </section>
 
+  <section class="secret-overlay" id="secret-screen" aria-label="Private rank access">
+    <div class="secret-card">
+      <button class="secret-close" id="secret-close" type="button" aria-label="Close private area">×</button>
+      <div class="secret-pin-panel" id="secret-pin-panel" hidden>
+        <p class="eyebrow">PRIVATE AREA</p><h2 id="secret-pin-title">Create PIN</h2>
+        <input id="secret-pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="Private PIN">
+        <button class="primary-button" id="secret-pin-submit" type="button">Continue</button>
+        <p class="secret-pin-feedback" id="secret-pin-feedback" aria-live="polite"></p>
+      </div>
+      <div class="secret-gallery" id="secret-gallery" hidden>
+        <p class="eyebrow">PRIVATE CHALLENGE</p><h2>Secret Rank</h2>
+        <div class="secret-gallery-grid">
+          <div class="secret-art media-frame" data-image-slot="IMG3"><img src="Meta_AI_981770266_1185783403997405_2739028067975731771_n_20261224_135326.webp" alt="IMG3 Kill Lust artwork" loading="lazy" decoding="async"></div>
+          <div class="secret-art media-frame" data-image-slot="Exercise 1"><img src="Meta_AI_935258575_1497387255055124_2375738759956113521_n_20261221_164727.webp" alt="Exercise 1 artwork" loading="lazy" decoding="async"></div>
+          <div class="secret-art media-frame" data-image-slot="Exercise 2"><img src="Meta_AI_936119096_2661769967632474_8766290306574970517_n_20261221_164731.webp" alt="Exercise 2 artwork" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-.task-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.task-head h2{margin:0}
-.task-reset-icon{width:32px;height:32px;min-width:32px;padding:0;border-radius:50%;background:#ffffff12;color:#cbd5e1;border:1px solid #ffffff24;font-size:18px;line-height:1;box-shadow:none}
-.reset-dialog{position:fixed;inset:0;z-index:13000;background:#000b;display:none;align-items:center;justify-content:center;padding:22px}.reset-dialog.active{display:flex}
-.reset-card{width:min(360px,100%);padding:22px;border-radius:18px;background:#111a18;border:1px solid #ffffff2a;text-align:center;box-shadow:0 16px 55px #0009}.reset-card h3{margin:0 0 10px;color:#fff}.reset-card p{color:#b7c4bd;font-size:14px;line-height:1.5}
-.reset-actions{display:flex;gap:10px;margin-top:18px}.reset-actions button{flex:1;min-height:44px}.reset-actions .danger{background:#b91c1c;color:#fff}
-.today-boss-replay{display:block;grid-column:1/-1;width:100%;margin:12px 0 4px;padding:11px 16px;border-radius:13px;background:linear-gradient(90deg,#facc15,#d97706);color:#161006;font-weight:1000;box-shadow:0 0 18px #f59e0b35}
-#sharePage{padding-bottom:18px}.share-id-row{display:flex;gap:8px;align-items:center;margin:12px 0}.share-id-row input{flex:1;min-width:0;margin:0}.share-id-row button{min-width:76px}
-.share-poster-wrap{width:min(100%,430px);margin:12px auto;background:#080b14;border-radius:16px;overflow:hidden;border:1px solid #ffffff22;box-shadow:0 12px 35px #0008}#sharePosterCanvas{display:block;width:100%;height:auto}
-.share-actions{gap:8px}.share-actions button{min-width:0;padding:12px 8px;font-size:13px}
-
-.appPage{display:none;max-width:760px;margin:0 auto 18px;min-height:50vh}
-#home,#system,#timerPage,#progress,#gamePage{max-width:760px;margin:0 auto 18px}
-#gamePage{position:relative;inset:auto;z-index:1;background:transparent;padding:0;min-height:50vh;overflow:visible;text-align:left;display:none}
-#gamePage .loginCard{width:100%;animation:none}
-#mainNav{gap:3px;overflow-x:auto;justify-content:space-between}
-#mainNav a{min-width:42px;font-size:10px;line-height:1.25;white-space:nowrap}
-#taskPopup{width:auto;min-width:160px;max-width:90vw;justify-content:center;padding:15px 24px;border-radius:18px}
-#taskPopup img{display:none!important}
-#taskPopup .bubble{font-size:25px;letter-spacing:1px;text-align:center;background:transparent;border:0;color:#fff;text-shadow:0 0 12px #38bdf8}
-.videoOverlay{position:fixed;inset:0;z-index:500;background:#000;display:flex;align-items:center;justify-content:center}
-.videoOverlay video{width:100%;height:100%;object-fit:contain;background:#000}
-.videoSkip{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:3;background:#ffffffdd;color:#000;padding:12px 17px;border-radius:99px}
-#bossLabel{position:absolute;top:18px;left:16px;color:#fff;font-weight:900;letter-spacing:2px;text-shadow:0 2px 10px #000;z-index:2}
-.graphWrap{position:relative;min-height:300px;background:#0b1110;border-radius:18px;padding:12px;overflow:hidden}
-.watermark{position:absolute;inset:0;display:grid;place-items:center;color:#ffffff08;font-size:clamp(25px,8vw,58px);font-weight:1000;letter-spacing:3px;pointer-events:none}
-#statsGraph{position:relative;z-index:1;width:100%;height:280px}
-.groupTitle{color:var(--a);font-size:13px;font-weight:900;letter-spacing:2px;padding:14px 4px 4px}
-@media(max-width:390px){#mainNav{left:5px;right:5px;padding:8px 3px}#mainNav a{font-size:9px;min-width:38px}}
-
-/* ===== PREMIUM APP POLISH ===== */
-:root{--a:#22c55e;--a-soft:rgba(34,197,94,.14);--surface:#111a18;--surface-2:#151f25;--line:rgba(255,255,255,.11);--muted:#aab6b2;--shadow:0 12px 30px rgba(0,0,0,.22)}
-html{background:#080d12;scroll-behavior:smooth}
-body{min-height:100vh;max-width:900px;margin:0 auto;padding:14px 14px 100px;background:radial-gradient(ellipse at 50% -15%,color-mix(in srgb,var(--a) 11%,#080d12),#080d12 55%);color:#f7faf9;overflow-x:hidden}
-.card{background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 14px;box-shadow:var(--shadow);animation:cardArrive .22s ease both}
-@keyframes cardArrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-@keyframes pageArrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-.page-enter{animation:pageArrive .22s ease both}
-h1{font-size:clamp(29px,7vw,40px);line-height:1.08;font-weight:950;letter-spacing:-1px}
-h2{font-size:clamp(21px,5.4vw,26px);line-height:1.2;font-weight:900;letter-spacing:-.35px;margin:4px 0 14px}
-h3{font-weight:900}
-p,.small,.quote{overflow-wrap:anywhere}
-.small{font-size:12px;color:var(--muted)}
-.tag,.groupTitle,.msg{color:var(--a);border-color:var(--a)}
-button{background:var(--a);color:#06110c;border-radius:13px;min-height:42px;padding:11px 14px;font-weight:850;box-shadow:0 5px 15px rgba(0,0,0,.14);transition:transform .12s ease,filter .12s ease,background-color .18s ease}
-button:active{transform:scale(.965);filter:brightness(1.08)}
-button.gold{background:var(--a);color:#06110c}
-button.alt{background:transparent;color:#f4f7f5;border:1px solid var(--a);box-shadow:none}
-input{max-width:100%;min-width:0;border-radius:12px}
-.grid{gap:11px}
-.mini{border-radius:15px;padding:11px 3px;margin:0;min-width:0;background:rgba(255,255,255,.045);border-color:var(--line);box-shadow:none;font-size:10px;white-space:nowrap;text-align:center}
-.mini b{color:var(--a);font-size:clamp(17px,4.8vw,22px);margin-top:5px}
-.ring{width:clamp(142px,39vw,166px);height:clamp(142px,39vw,166px);margin:10px auto 12px;background:conic-gradient(var(--a) calc(var(--p)*1%),#26323b 0);transition:background .22s ease,transform .22s ease}
-.ring:before{background:#101820;inset:9px}
-.ring b{font-size:clamp(34px,9vw,43px);font-weight:950}
-.msg{font-size:15px}
-.task{gap:11px;padding:13px 4px;border-color:rgba(255,255,255,.08)}
-.task .title{font-size:15px;line-height:1.35}
-.task .desc{font-size:12px;line-height:1.4}
-.task.done .tick{animation:tickPulse .2s ease}
-@keyframes tickPulse{50%{transform:scale(1.12)}}
-.task.done{background:color-mix(in srgb,var(--a) 12%,transparent)}
-.tick{border-color:var(--a);background:transparent}
-.done .tick{background:var(--a);color:#07120b}
-.xp{font-size:12px}
-.water{gap:5px}
-.cup{min-width:0;padding:8px 0;border-radius:10px;border-color:#38bdf8}
-#home,#system,#progress,.appPage{width:100%;max-width:760px;margin:0 auto 14px}
-#home{display:flex;flex-direction:column;gap:10px}
-#home #dayTag{order:1;align-self:flex-start}
-#home #ring{order:2}
-#home #scoreMsg{order:3;margin:0}
-#home>h1{order:4;margin:4px 0 0;text-align:center}
-#home>.quote{order:5;text-align:center;margin:0}
-#home>#hello{order:6;margin:0;text-align:center}
-#home>#leftText{order:7;margin:0;font-size:12px}
-#home>.grid{order:8;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0}
-#home .grid>.mini{min-width:0}
-#home .grid>.mini:nth-child(1){order:2}
-#home .grid>.mini:nth-child(2){order:1}
-#home .grid>.mini:nth-child(3){order:3}
-#home .grid>.mini:has(#leftDays){display:none}
-#home .grid>.mini:has(#rank){order:4}
-#home .home-poster-card{grid-column:1/-1;order:5;width:100%;margin:3px 0 0}
-.home-poster-open{width:100%;padding:5px;background:#080d12;border:1px solid var(--line);border-radius:17px;box-shadow:none}
-.home-poster-open img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;object-position:center}
-#home .today-boss-replay{grid-column:1/-1;order:6;width:100%;margin:0}
-#home .home-theme-panel{order:9;margin:2px 0 0;width:100%;padding:14px}
-#home .install-app-btn{order:10;margin:0;width:100%}
-#home>button[onclick*="logout"]{order:11;margin:0}
-#home .home-theme-panel h2{font-size:15px;margin:0 0 10px}
-#home .home-theme-panel .row{gap:8px}
-#home .home-theme-panel .row button{min-width:0;min-height:38px;padding:7px;flex:1}
-#progress .heat{gap:4px}
-#progress .sq{border-radius:5px}
-.backup-tools{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.035)}
-.backup-tools strong{font-size:15px}
-.backup-tools p{margin:5px 0 10px}
-.backup-actions{display:flex;gap:9px}
-.backup-btn{flex:1;min-width:0;padding:10px 8px;font-size:12px;min-height:40px}
-#mainNav{left:8px;right:8px;bottom:8px;height:66px;padding:6px 5px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;align-items:center;border:1px solid rgba(255,255,255,.13);border-radius:19px;background:rgba(9,15,20,.94);backdrop-filter:blur(18px);box-shadow:0 12px 35px rgba(0,0,0,.4);z-index:90}
-#mainNav a{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#89949b;text-decoration:none;font-size:10px;font-weight:750;border-radius:12px;transition:color .15s ease,background .15s ease,transform .15s ease}
-#mainNav .nav-icon{font-size:23px;line-height:1.05;font-weight:900}
-#mainNav .nav-label{display:none;font-size:9px;line-height:1.1;letter-spacing:-.2px}
-#mainNav a.active{color:var(--a);background:color-mix(in srgb,var(--a) 13%,transparent);transform:scale(1.035)}
-#mainNav a.active .nav-icon{font-size:24px}
-#mainNav a.active .nav-label{display:block}
-#mainNav a:active{transform:scale(.94)}
-.groupTitle{color:var(--a);font-size:12px;letter-spacing:1.7px;padding:14px 4px 5px}
-.appPage,.page-enter{will-change:opacity,transform}
-.graphWrap,.share-poster-wrap{border-radius:18px;overflow:hidden}
-#statsGraph{max-width:100%}
-#sharePage,.share-poster-wrap{max-width:100%}
-#sharePage .row{gap:9px}
-#sharePage .row button{min-width:0}
-#loginPage{background:#080d12}
-#splash{animation:splashOut .2s ease .55s forwards}
-#splash .logo{width:94px;height:94px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--a) 60%,transparent);border-radius:27px;background:linear-gradient(145deg,color-mix(in srgb,var(--a) 25%,#111827),#101827);color:var(--a);font-size:31px;font-weight:1000;letter-spacing:-1px;box-shadow:0 0 35px color-mix(in srgb,var(--a) 22%,transparent)}
-#splash h1{font-size:27px;margin:18px 0 6px}
-#splash .splash-year{font-size:10px;color:var(--a);font-weight:900;letter-spacing:2px;margin:0}
-.loadTrack{height:5px;width:170px;margin-top:22px;background:#ffffff18}
-.loadFill{animation:loadBar .55s ease both}
-@media(min-width:600px){#home .grid{grid-template-columns:repeat(4,minmax(0,1fr))}#mainNav{left:50%;right:auto;width:min(760px,calc(100% - 24px));transform:translateX(-50%)}#home .grid>.mini{min-height:94px}}
-@media(max-width:360px){body{padding-left:10px;padding-right:10px}#mainNav{left:4px;right:4px;padding-left:2px;padding-right:2px}#mainNav .nav-icon{font-size:21px}#mainNav a.active .nav-label{font-size:8px}.backup-actions{gap:6px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-
-</style>
-<script>
-(function(){
-var oldRender=window.render, oldEnter=window.enter, oldOpenGame=window.openGame, oldCloseGame=window.closeGame;
-var pageIds={home:"home",task:"system",timer:"timerPage",graph:"graphPage",music:"musicPage",game:"gamePage",progress:"progress",share:"sharePage"};
-var pages={};
-Object.keys(pageIds).forEach(function(k){pages[k]=$(pageIds[k]);});
-var mainNav=$("mainNav");
-var themeTitle=null,themeRow=null;
-Array.prototype.slice.call($("progress").children).forEach(function(el){
- if(el.tagName==="H2"&&/Theme/.test(el.textContent)){themeTitle=el;themeRow=el.nextElementSibling;}
-});
-if(themeTitle&&themeRow){var panel=document.createElement("div");panel.className="card home-theme-panel";panel.appendChild(themeTitle);panel.appendChild(themeRow);$("home").appendChild(panel);}
-var installPrompt=null,installButton=document.createElement("button");installButton.type="button";installButton.className="big install-app-btn";installButton.textContent="⬇ Install App";installButton.addEventListener("click",function(){if(installPrompt){installPrompt.prompt();installPrompt.userChoice.then(function(choice){if(choice&&choice.outcome==="accepted")installButton.textContent="✓ App Installed";installPrompt=null;}).catch(function(){installPrompt=null;});}else{toast("Chrome menu ⋮ → Install app / Add to Home screen.");}});$("home").appendChild(installButton);window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();installPrompt=e;installButton.textContent="⬇ Install App";});window.addEventListener("appinstalled",function(){installPrompt=null;installButton.textContent="✓ App Installed";toast("MY LIFE SYSTEM 365 installed.");});
-var homeButtons=$("home").querySelectorAll("button");
-Array.prototype.forEach.call(homeButtons,function(b){if(/Maths Game/.test(b.textContent))b.remove();});
-var game=$("gamePage");game.style.position="relative";game.style.inset="auto";game.style.zIndex="1";game.style.background="transparent";game.style.padding="0";game.style.overflow="visible";
-function showPage(name){
- $("privateActivityPage").style.display="none";
- Object.keys(pages).forEach(function(k){pages[k].style.display=k===name?"block":"none";});
- if(name==="game"){game.style.display="block";}
- var activePage=name==="game"?"game":name;Array.prototype.forEach.call(mainNav.querySelectorAll("a[data-page]"),function(a){a.classList.toggle("active",a.getAttribute("data-page")===activePage);});
- var activeNode=pages[name];if(activeNode){activeNode.classList.remove("page-enter");void activeNode.offsetWidth;activeNode.classList.add("page-enter");}
- window.currentPage=name;
- if(name==="graph")drawGraph(window.graphMode||1);
- if(name==="music")refreshSong();
-  if(name==="share"){$("instagramIdInput").value=S.instagramId||"";renderSharePoster();}
- if(mainNav)mainNav.style.display="flex";
- window.scrollTo(0,0);
-}
-window.showPage=showPage;
-window.render=function(){var scoreNode=$("score"),oldPercent=scoreNode?parseInt(scoreNode.textContent,10)||0:0;if(oldRender)oldRender();groupTasks();updateBossReplayButton();if(window.currentPage==="share")renderSharePoster();var newPercent=scoreNode?parseInt(scoreNode.textContent,10)||0:0;if(scoreNode&&oldPercent!==newPercent){var start=performance.now(),duration=220;function countFrame(now){var p=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-p,3);scoreNode.textContent=Math.round(oldPercent+(newPercent-oldPercent)*ease)+"%";if(p<1)requestAnimationFrame(countFrame);}requestAnimationFrame(countFrame);}};
-function groupTasks(){
- var list=$("list");if(!list)return;
- var rows=Array.prototype.slice.call(list.querySelectorAll(":scope > .task"));
- if(!rows.length)return;
- var groups=[{name:"MORNING",ids:["wake","phone","water","meditate"]},{name:"DAY",ids:["work","food","study1","study2","read"]},{name:"NIGHT",ids:["journal","cleanroom","sleep"]}];
- var map={};rows.forEach(function(row,i){var btn=row.querySelector("button.tick");var onclick=btn&&btn.getAttribute("onclick")||"";var m=onclick.match(/tick\('([^']+)'\)/);if(m)map[m[1]]=row;});
- list.innerHTML="";
- groups.forEach(function(g){var section=document.createElement("section");var heading=document.createElement("div");heading.className="groupTitle";heading.textContent=g.name;section.appendChild(heading);g.ids.forEach(function(id){if(map[id])section.appendChild(map[id]);});if(section.querySelector(".task"))list.appendChild(section);});
- rows.forEach(function(row){if(!row.parentNode)list.appendChild(row);});
-}
-window.enter=function(){if(oldEnter)oldEnter();bossTriggeredAt100=score(day())===100;showPage("home");maybeIntro();};
-window.openGame=function(){showPage("game");gs=0;gst=0;gl=1;newMath();};
-window.closeGame=function(){clearInterval(gInt);showPage("home");toast("Maths Score: "+gs+" bro!");};
-var mediaList=[
- {title:"Song 1",file:"AUD-20261223-WA0001.mp3"},
- {title:"Song 2",file:"AUD-20261223-WA0002.mp3"}
-];
-var songIndex=0,audio=$("musicAudio");
-function refreshSong(){if(!audio)return;$("songTitle").textContent=mediaList[songIndex].title;$("songStatus").textContent=audio.src&&audio.src.indexOf(mediaList[songIndex].file)!==-1?"Selected":"Ready to play";}
-function loadSong(){audio.pause();audio.src=mediaList[songIndex].file;audio.load();refreshSong();}
-window.musicPlay=function(){if(!audio.src||audio.src.indexOf(mediaList[songIndex].file)===-1)loadSong();audio.play().then(function(){$("songStatus").textContent="Playing: "+mediaList[songIndex].title;}).catch(function(){$("songStatus").textContent="Play failed. Check the MP3 file.";});};
-window.musicPause=function(){audio.pause();$("songStatus").textContent="Paused: "+mediaList[songIndex].title;};
-window.musicNext=function(){songIndex=(songIndex+1)%mediaList.length;loadSong();window.musicPlay();};
-window.musicPrevious=function(){songIndex=(songIndex+mediaList.length-1)%mediaList.length;loadSong();window.musicPlay();};
-audio.addEventListener("ended",function(){songIndex=(songIndex+1)%mediaList.length;loadSong();window.musicPlay();});
-function graphData(mode){
- var keys=Object.keys(S.days||{}).sort();
- if(mode===1){var out=[];for(var i=6;i>=0;i--){var dt=new Date();dt.setDate(dt.getDate()-i);var key=K(dt);out.push({label:key.slice(5),value:score(S.days[key]||null)});}return out;}
- return keys.slice(-7).map(function(k){var total=0;Object.keys(S.days).forEach(function(dayKey){if(dayKey<=k){var d=S.days[dayKey];T.forEach(function(t){if(d.t&&d.t[t[0]])total+=t[3];});}});return{label:k.slice(5),value:total};});
-}
-window.getGraphData=function(mode){return graphData(mode);};
-window.getGraphDayNumber=function(label){var parts=label.split("-"),now=new Date();now.setHours(0,0,0,0);var year=now.getFullYear(),d=new Date(year,Number(parts[0])-1,Number(parts[1]));if(d>now)d.setFullYear(year-1);var sp=S.start.split("-"),start=new Date(Number(sp[0]),Number(sp[1])-1,Number(sp[2]));return Math.max(1,Math.floor((d-start)/86400000)+1);};
-window.drawGraph=function(mode){
- window.graphMode=mode;var c=$("statsGraph");if(!c)return;
- var rect=c.getBoundingClientRect(),w=Math.max(280,rect.width||320),h=280,dpr=window.devicePixelRatio||1;
- c.width=w*dpr;c.height=h*dpr;var ctx=c.getContext("2d");ctx.scale(dpr,dpr);
- ctx.clearRect(0,0,w,h);ctx.strokeStyle="#ffffff20";ctx.fillStyle="#dbeafe";ctx.font="11px Arial";
- var data=graphData(mode),max=mode===1?100:Math.max(100,...data.map(function(x){return x.value;}));
- for(var g=0;g<5;g++){var y=20+g*52;ctx.beginPath();ctx.moveTo(32,y);ctx.lineTo(w-8,y);ctx.strokeStyle="#ffffff18";ctx.stroke();ctx.fillStyle="#aab7b0";ctx.fillText(String(Math.round(max*(4-g)/4)),2,y+4);}
- var slot=(w-48)/Math.max(1,data.length),bar=Math.min(28,slot*.55);
- data.forEach(function(p,i){var bh=(p.value/max)*205,x=40+i*slot+slot/2-bar/2,y=230-bh;ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--a")||"#22c55e";ctx.fillRect(x,y,bar,bh);ctx.fillStyle="#e5e7eb";ctx.textAlign="center";ctx.fillText(String(p.value),x+bar/2,Math.max(12,y-7));ctx.fillStyle="#aab7b0";ctx.fillText(p.label,x+bar/2,253);});
- $("graphCaption").textContent=mode===1?"Graph 1 · Last 7 days task completion (%)":"Graph 2 · XP growth (cumulative)";
-};
-var introVideo=$("introVideo"),bossVideo=$("bossVideo");
-var introFile="Meta_AI_intro_20261223_163413.mp4";
-var bossFiles=[
- "Meta_AI_boss-1_20261223_163420.mp4",
- "Meta_AI_boss-2_20261223_163427.mp4",
- "Meta_AI_boss-3_20261223_163440.mp4",
- "Meta_AI_boss-4_20261223_163446.mp4"
-];
-var introFinished=false,bossFinished=false,bossPending=false,bossTriggeredAt100=false;
-function maybeIntro(){
- if(!S||S.introPlayedDate===today){showPage("home");return;}
- S.introPlayedDate=today;save();introFinished=false;
- $("introOverlay").style.display="flex";introVideo.src=introFile;introVideo.currentTime=0;
- introVideo.onended=window.finishIntro;
- introVideo.onerror=function(){window.finishIntro();};
- var p=introVideo.play();if(p&&p.catch)p.catch(function(){$("introOverlay").style.display="flex";});
-}
-window.finishIntro=function(){if(introFinished)return;introFinished=true;introVideo.pause();$("introOverlay").style.display="none";showPage("home");};
-function playBoss(){
- if(!S){return;}
- var alreadyPlayed=S.bossPlayedDate===today;
- var last=Number(S.lastBossNumber)||0,num=alreadyPlayed?(last||1):(last%4+1);
- if(!alreadyPlayed){S.lastBossNumber=num;S.bossPlayedDate=today;S.m=true;save();}
- bossFinished=false;$("bossLabel").textContent="BOSS "+num+" / 4";
- bossVideo.src=bossFiles[num-1];$("bossOverlay").style.display="flex";bossVideo.currentTime=0;
- bossVideo.onended=window.finishBoss;bossVideo.onerror=function(){window.finishBoss();};
- var p=bossVideo.play();if(p&&p.catch)p.catch(function(){$("bossLabel").textContent="Press Play if video is blocked";});
-}
-window.finishBoss=function(){if(bossFinished)return;bossFinished=true;bossVideo.pause();$("bossOverlay").style.display="none";startBreakQuotes();};
-window.check=function(){
- var d=day(),percent=score(d);
- if(percent<100){bossTriggeredAt100=false;}
- if(d.w>=8&&d.t.water&&!d.h){d.h=true;save();if(percent<100)setTimeout(waterHero,450);}
- if(percent===100&&!bossTriggeredAt100){bossTriggeredAt100=true;playBoss();}
-};
-function hydratedVoice(done){
- var line="Great bro!";
- var popup=$("taskPopup");$("taskDialogue").textContent="FULLY HYDRATED!";
- popup.style.display="flex";setTimeout(function(){popup.style.display="none";},2100);
- try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(line);u.lang="en-US";u.rate=.9;u.onend=function(){if(done)done();};speechSynthesis.speak(u);setTimeout(function(){if(done)done=null;},8000);}
- catch(e){if(done)setTimeout(done,1800);}
-}
-var oldPraise=window.praiseTask;
-window.praiseTask=function(id){
- var d=day();if(!d.popupSeen)d.popupSeen=[];
- if(d.popupSeen.indexOf(id)!==-1)return;
- d.popupSeen.push(id);save();
- var words=["GREAT!","SUPER!","YOU DID IT!","WELL DONE!","KEEP GOING!"];
- var box=$("taskPopup"),line=$("taskDialogue"),heroImage=box&&box.querySelector("img");if(heroImage&&heroImage.dataset.src&&!heroImage.getAttribute("src"))heroImage.setAttribute("src",heroImage.dataset.src);
- line.textContent=id==="water"?"Great bro!":words[Math.floor(Math.random()*words.length)];
- box.style.display="flex";clearTimeout(popupTimer);
- popupTimer=setTimeout(function(){box.style.display="none";},2000);
- try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance((window.life365TaskLabel?window.life365TaskLabel(id):id)+". "+line.textContent);u.lang="en-US";u.rate=.95;speechSynthesis.speak(u);}catch(e){}
-};
-
-window.openHomePoster=function(){var v=$("homePosterViewer"),img=v&&v.querySelector("img");if(img&&img.dataset.src&&!img.getAttribute("src"))img.setAttribute("src",img.dataset.src);if(v)v.classList.add("active");};window.closeHomePoster=function(){var v=$("homePosterViewer");if(v)v.classList.remove("active");};
-
-window.askTaskReset=function(){$("taskResetDialog").classList.add("active");};
-window.cancelTaskReset=function(){$("taskResetDialog").classList.remove("active");};
-window.confirmTaskReset=function(){var d=day();d.t={};d.w=0;d.h=false;d.popupSeen=[];bossTriggeredAt100=false;save();$("taskResetDialog").classList.remove("active");render();toast("Today's tasks reset. Old progress is safe.");};
-function updateBossReplayButton(){var b=$("todayBossReplay");if(b)b.style.display=score(day())===100?"block":"none";}
-window.updateBossReplayButton=updateBossReplayButton;
-var bossReplayMode=false,replayQuoteUsed=[];
-window.replayTodaysBoss=function(){if(score(day())!==100){updateBossReplayButton();return;}bossReplayMode=true;replayQuoteUsed=[];var num=S.bossPlayedDate===today?(Number(S.lastBossNumber)||1):((Number(S.lastBossNumber)||0)%4+1);bossFinished=false;bossVideo.pause();bossVideo.src=bossFiles[num-1];$("bossLabel").textContent="BOSS "+num+" / 4 · REPLAY";$("bossOverlay").style.display="flex";bossVideo.currentTime=0;bossVideo.onended=window.finishBoss;bossVideo.onerror=function(){window.finishBoss();};var p=bossVideo.play();if(p&&p.catch)p.catch(function(){$("bossLabel").textContent="Press Play if video is blocked";});};
-window.saveInstagramId=function(){var v=$("instagramIdInput").value.trim().replace(/^@+/,"").slice(0,30);S.instagramId=v;save();$("shareStatus").textContent=v?"Instagram ID saved for this account.":"Instagram ID cleared.";renderSharePoster();};
-function shareQuote(){var idx=-1;if(S.quoteUsedDate===today&&Array.isArray(S.quoteUsedToday)&&S.quoteUsedToday.length)idx=S.quoteUsedToday[S.quoteUsedToday.length-1];if(idx<0||!Q[idx]){idx=(dn()-1)%Q.length;var guard=0;while(Array.isArray(S.used)&&S.used.indexOf(idx)!==-1&&guard<Q.length){idx=(idx+1)%Q.length;guard++;}}return Q[idx][2];}
-function improvementStars(p){return p<=0?0:Math.min(5,Math.ceil(p/20));}
-function roundRect(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}}
-function posterText(ctx,txt,x,y,font,color,align){ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align||"left";ctx.fillText(String(txt),x,y);}
-function renderSharePoster(){
- var canvas=$("sharePosterCanvas");if(!canvas)return;if(!S||!user||!acc[user]){var waiting=$("shareStatus");if(waiting)waiting.textContent="Login to prepare your poster.";canvas.dataset.ready="false";return;}
- var ctx=canvas.getContext("2d");if(!ctx){var noCtx=$("shareStatus");if(noCtx)noCtx.textContent="Poster canvas is not available in this browser.";return;}canvas.dataset.ready="false";var readyStatus=$("shareStatus");if(readyStatus)readyStatus.textContent="Preparing your progress poster…";try{var W=1080,d=day(),pct=score(d),dayNo=String(dn()).padStart(2,"0"),xpNow=xp(),levelNow=Math.floor(xpNow/200)+1,streakNow=streak(),accent=S.theme||"#22c55e";
- ctx.clearRect(0,0,W,1920);var bg=ctx.createLinearGradient(0,0,W,1920);bg.addColorStop(0,"#090d1a");bg.addColorStop(.52,"#11132a");bg.addColorStop(1,"#080b16");ctx.fillStyle=bg;ctx.fillRect(0,0,W,1920);
- ctx.strokeStyle="#ffffff12";ctx.lineWidth=2;for(var k=0;k<9;k++){ctx.beginPath();ctx.arc(930,150+k*4,90+k*36,0,Math.PI*2);ctx.stroke();}
- posterText(ctx,"MY LIFE SYSTEM",540,112,"900 65px Arial","#ffffff","center");posterText(ctx,"365",540,192,"900 76px Arial","#f6c453","center");ctx.fillStyle="#d9a93d";ctx.fillRect(420,222,240,4);
- posterText(ctx,S.instagramId?"@"+S.instagramId:String(user),540,250,"700 22px Arial","#b9c8e8","center");posterText(ctx,"DAY "+dayNo+"  •  "+(pct===100?"PERFECT DAY":pct+"%"),540,286,"800 31px Arial","#f8e7b1","center");
- roundRect(ctx,48,330,984,500,26,"#151b2d","#343c56");posterText(ctx,"TODAY COMPLETED",88,386,"900 31px Arial",accent);
- var rowH=Math.min(36,420/Math.max(1,T.length)),taskFont=T.length>14?17:20;
- T.forEach(function(t,i){var y=432+i*rowH,done=!!(d.t&&d.t[t[0]]);ctx.beginPath();ctx.arc(104,y-7,11,0,Math.PI*2);ctx.fillStyle=done?"#22c55e":"#667085";ctx.fill();if(done){ctx.strokeStyle="#062a16";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(98,y-7);ctx.lineTo(103,y-1);ctx.lineTo(112,y-14);ctx.stroke();}posterText(ctx,taskLabel(t),132,y,"700 "+taskFont+"px Arial",done?"#f2f6f3":"#9299a8");if(done)posterText(ctx,"DONE",970,y,"900 16px Arial","#4ade80","right");});
- roundRect(ctx,48,850,984,350,26,"#151b2d","#343c56");posterText(ctx,"PROGRESS",88,905,"900 30px Arial",accent);posterText(ctx,pct+"%",970,914,"900 64px Arial","#ffffff","right");
- roundRect(ctx,88,940,884,18,9,"#30384b");if(pct>0)roundRect(ctx,88,940,884*pct/100,18,9,accent);posterText(ctx,"LAST 7 DAYS",88,1010,"800 17px Arial","#aab3c5");
- var vals=[];for(var z=6;z>=0;z--){var dt=new Date();dt.setDate(dt.getDate()-z);var key=K(dt);vals.push({label:String(dt.getDate()).padStart(2,"0"),value:score(S.days[key]||null),today:z===0});}
- var baseY=1144,barW=48,gap=68,startX=140;vals.forEach(function(v,i){var bh=Math.max(4,Math.round(v.value*1.15)),x=startX+i*(barW+gap);ctx.fillStyle=S.theme||"#22c55e";ctx.globalAlpha=v.today?1:.58;roundRect(ctx,x,baseY-bh,barW,bh,8,ctx.fillStyle);ctx.globalAlpha=1;posterText(ctx,v.value+"%",x+barW/2,baseY-bh-10,"700 15px Arial","#e7e9f0","center");posterText(ctx,v.label,x+barW/2,1174,"600 15px Arial","#aab3c5","center");});
- roundRect(ctx,48,1220,984,220,26,"#151b2d","#343c56");ctx.save();ctx.textAlign="center";ctx.fillStyle="#fff";ctx.shadowColor="#eabf58";ctx.shadowBlur=15;
- var words=shareQuote().split(" "),lines=[],line="";ctx.font="italic 700 27px Arial";words.forEach(function(w){var test=line?line+" "+w:w;if(ctx.measureText(test).width>860&&line){lines.push(line);line=w;}else line=test;});if(line)lines.push(line);if(lines.length>3){lines=lines.slice(0,3);lines[2]=lines[2].slice(0,Math.max(0,lines[2].length-3))+"…";}lines.forEach(function(s,i){ctx.fillText(s,540,1288+i*36);});ctx.restore();posterText(ctx,"TODAY'S MOTIVATION",540,1402,"900 18px Arial",accent,"center");
- roundRect(ctx,48,1460,984,300,26,"#151b2d","#343c56");posterText(ctx,"MY IMPROVEMENT",88,1516,"900 30px Arial",accent);
- var focusSeconds=S.focusDate===today?(Number(S.focusSeconds)||0):0,focusMin=Math.floor(focusSeconds/60),focusPct=Math.min(100,focusMin/50*100),disciplinePct=pct,energyPct=Math.round((Number(d.w)||0)/8*100),rows=[["Focus",improvementStars(focusPct)],["Discipline",improvementStars(disciplinePct)],["Energy",improvementStars(energyPct)]];
- rows.forEach(function(r,i){var y=1580+i*55;posterText(ctx,r[0],100,y,"700 24px Arial","#e6eaf2");for(var s=1;s<=5;s++)posterText(ctx,s<=r[1]?"★":"☆",440+(s-1)*65,y+2,"900 33px Arial",s<=r[1]?"#f6c453":"#5c6474");});
- var footer=xpNow+" XP  •  LEVEL "+levelNow+"  •  STREAK "+streakNow+(S.instagramId?"  •  @"+S.instagramId:"");var footerSize=22;ctx.font="800 "+footerSize+"px Arial";while(ctx.measureText(footer).width>980&&footerSize>12){footerSize--;ctx.font="800 "+footerSize+"px Arial";}posterText(ctx,footer,540,1830,"800 "+footerSize+"px Arial","#e7eaf2","center");posterText(ctx,"ONE DAY AT A TIME",540,1874,"700 15px Arial","#9ca3af","center");
- canvas.dataset.ready="true";if(readyStatus)readyStatus.textContent="Poster ready · "+pct+"% progress · "+streakNow+" day streak";
- }catch(e){canvas.dataset.ready="false";ctx.clearRect(0,0,1080,1920);ctx.fillStyle="#090d1a";ctx.fillRect(0,0,1080,1920);ctx.fillStyle="#ffffff";ctx.font="bold 38px Arial";ctx.textAlign="center";ctx.fillText("POSTER COULD NOT RENDER",540,900);if(readyStatus)readyStatus.textContent="Poster render failed. Reopen Share page.";
- }
-}
-window.downloadSharePoster=function(){renderSharePoster();var canvas=$("sharePosterCanvas");if(!canvas)return;canvas.toBlob(function(blob){if(!blob){toast("Poster export failed.");return;}var url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="my-life-system-progress.png";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1500);$("shareStatus").textContent="Poster PNG downloaded (1080 × 1920).";},"image/png");};
-window.shareProgressPoster=function(){renderSharePoster();var canvas=$("sharePosterCanvas");if(!canvas)return;canvas.toBlob(async function(blob){if(!blob){toast("Poster export failed.");return;}var file=new File([blob],"my-life-system-progress.png",{type:"image/png"});try{if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"My Life System 365",text:"My daily progress"});$("shareStatus").textContent="Share sheet opened.";}else{downloadSharePoster();$("shareStatus").textContent="Phone share unavailable. Poster downloaded instead.";toast("Share unavailable — downloaded poster instead.");}}catch(e){if(e&&e.name==="AbortError"){$("shareStatus").textContent="Sharing cancelled.";}else{downloadSharePoster();toast("Share unavailable — downloaded poster instead.");}}},"image/png");};
-var quoteSequenceToken=0,quoteSpeechTimer=null;
-function playCrackSound(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ac=new AC(),o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.setValueAtTime(920,ac.currentTime);o.frequency.exponentialRampToValueAtTime(180,ac.currentTime+.09);g.gain.setValueAtTime(.045,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.11);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.12);o.onended=function(){ac.close();};}catch(e){}}
-function makeCrackSvg(){var paths=[],cx=500,cy=500;for(var i=0;i<16;i++){var a=(Math.PI*2*i/16)+(Math.random()-.5)*.13,ex=cx+Math.cos(a)*760,ey=cy+Math.sin(a)*760,mx=cx+Math.cos(a)*350+(Math.random()-.5)*65,my=cy+Math.sin(a)*350+(Math.random()-.5)*65;paths.push('<path class="crack-line" d="M '+cx+' '+cy+' L '+mx.toFixed(1)+' '+my.toFixed(1)+' L '+ex.toFixed(1)+' '+ey.toFixed(1)+'"/>');for(var b=0;b<2;b++){var t=.35+b*.22,bx=cx+(ex-cx)*t,by=cy+(ey-cy)*t,side=(Math.random()>.5?1:-1),ba=a+side*(.45+Math.random()*.5),bl=100+Math.random()*145;paths.push('<path class="crack-branch" d="M '+bx.toFixed(1)+' '+by.toFixed(1)+' L '+(bx+Math.cos(ba)*bl).toFixed(1)+' '+(by+Math.sin(ba)*bl).toFixed(1)+'"/>');}}return '<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">'+paths.join("")+'</svg>';}
-function startBreakQuotes(){var overlay=$("quoteBreakOverlay");if(!overlay)return;if(bossReplayMode)replayQuoteUsed=[];quoteSequenceToken++;if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);try{speechSynthesis.cancel()}catch(e){}overlay.classList.add("active");overlay.classList.remove("quote-visible","cracking");$("quoteActions").style.display="none";$("quoteTamil").textContent="";$("quoteText").textContent="";runBreakQuote(true);}
-function runBreakQuote(first){var overlay=$("quoteBreakOverlay"),cracks=$("quoteCracks"),token=++quoteSequenceToken;overlay.classList.remove("quote-visible","cracking");cracks.innerHTML=makeCrackSvg();void overlay.offsetWidth;overlay.classList.add("cracking");playCrackSound();setTimeout(function(){if(token!==quoteSequenceToken)return;var used=bossReplayMode?replayQuoteUsed:(Array.isArray(S.quoteUsedToday)&&S.quoteUsedDate===today?S.quoteUsedToday:[]);if(used.length>=Q.length){$("quoteEmoji").textContent="🏆";$("quoteHeading").textContent="ALL 120 QUOTES COMPLETED";$("quoteText").textContent="You have read every quote for today.";$("quoteTamil").textContent="Indraikku 120 quotes-um padichitta. Naalaikku pudhu shuffle kidaikkum.";$("quoteActions").style.display="flex";overlay.classList.add("quote-visible");return;}var available=[];for(var i=0;i<Q.length;i++)if(used.indexOf(i)===-1)available.push(i);var pick=available[Math.floor(Math.random()*available.length)],q=Q[pick];if(bossReplayMode){replayQuoteUsed.push(pick);}else{if(!Array.isArray(S.quoteUsedToday)||S.quoteUsedDate!==today){S.quoteUsedDate=today;S.quoteUsedToday=[];}S.quoteUsedToday.push(pick);S.used=S.quoteUsedToday.slice();save();}$("quoteEmoji").textContent=q[0];$("quoteHeading").textContent=q[1];$("quoteText").textContent="“"+q[2]+"”";$("quoteTamil").textContent=q[3];overlay.classList.add("quote-visible");speakQuoteInOrder(q,token);},first?560:480);}
-function speakQuoteInOrder(q,token){
- // Boss quote screen is silent. Stop any queued/current speech before revealing text.
- try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
- if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);
- var quoteNode=$("quoteText"),actions=$("quoteActions");
- if(!quoteNode||!actions)return;
- actions.style.display="none";
- var raw=quoteNode.textContent||"",parts=raw.split(/(\s+)/),fragment=document.createDocumentFragment(),wordIndex=0;
- parts.forEach(function(part){
-  if(!part)return;
-  if(/^\s+$/.test(part)){fragment.appendChild(document.createTextNode(part));return;}
-  var span=document.createElement("span");span.className="quote-word";span.textContent=part;
-  span.style.animationDelay=(wordIndex*16)+"ms";fragment.appendChild(span);wordIndex++;
- });
- quoteNode.textContent="";quoteNode.appendChild(fragment);
- var revealDelay=Math.min(950,Math.max(540,wordIndex*16+260));
- quoteSpeechTimer=setTimeout(function(){
-  if(token!==quoteSequenceToken)return;
-  actions.style.display="flex";
- },revealDelay);
-}
-window.nextBreakQuote=function(){if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);try{speechSynthesis.cancel()}catch(e){}$("quoteActions").style.display="none";runBreakQuote(false);};
-window.closeBreakQuotes=function(){bossReplayMode=false;replayQuoteUsed=[];quoteSequenceToken++;if(quoteSpeechTimer)clearTimeout(quoteSpeechTimer);try{speechSynthesis.cancel()}catch(e){}$("quoteBreakOverlay").classList.remove("active","cracking","quote-visible");showPage("task");};
-
-
-/* ===== ACCOUNT DATA BACKUP / RESTORE ===== */
-function backupUserData(){
- if(!user||!acc[user]){toast("Login first to back up this account.");return;}
- save();
- var payload={app:"MY LIFE SYSTEM 365",formatVersion:1,account:user,exportedAt:new Date().toISOString(),data:JSON.parse(JSON.stringify(acc[user].data||S))};
- var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="my-life-system-365-"+user.replace(/[^a-z0-9_-]/gi,"_")+"-backup.json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1500);toast("Backup file downloaded safely.");
-}
-function validBackupData(data){
- if(!data||typeof data!=="object"||Array.isArray(data))return false;
- if(typeof data.start!=="string"||isNaN(Date.parse(data.start)))return false;
- if(!data.days||typeof data.days!=="object"||Array.isArray(data.days))return false;
- if(typeof data.theme!=="string"||!/^#[0-9a-f]{6}$/i.test(data.theme))return false;
- var keys=Object.keys(data.days);if(keys.length>5000)return false;
- for(var i=0;i<keys.length;i++){var entry=data.days[keys[i]];if(!/^\d{4}-\d{1,2}-\d{1,2}$/.test(keys[i])||!entry||typeof entry!=="object"||!entry.t||typeof entry.t!=="object"||Array.isArray(entry.t))return false;if(entry.w!==undefined&&(!Number.isFinite(Number(entry.w))||Number(entry.w)<0||Number(entry.w)>8))return false;}
- if(data.used!==undefined&&!Array.isArray(data.used))return false;
- if(data.quoteUsedToday!==undefined&&!Array.isArray(data.quoteUsedToday))return false;
- if(data.lastBossNumber!==undefined&&(!Number.isInteger(Number(data.lastBossNumber))||Number(data.lastBossNumber)<0||Number(data.lastBossNumber)>4))return false;
- return true;
-}
-function restoreUserData(file){
- if(!file||!user||!acc[user]){toast("Login first, then choose a backup file.");return;}
- if(file.size>5*1024*1024){toast("Backup file is too large or invalid.");return;}
- var reader=new FileReader();
- reader.onerror=function(){toast("Could not read that backup file.");};
- reader.onload=function(){
-  var payload;try{payload=JSON.parse(reader.result);}catch(e){toast("Invalid backup file. Current data is safe.");return;}
-  if(!payload||payload.app!=="MY LIFE SYSTEM 365"||payload.formatVersion!==1||!validBackupData(payload.data)){toast("Backup file is not valid. Nothing changed.");return;}
-  if(!window.confirm("Restore this backup for "+user+"? Your current data for this account will be replaced.")){toast("Restore cancelled. Current data is safe.");return;}
-  var restored=JSON.parse(JSON.stringify(payload.data)),nextAccounts=JSON.parse(JSON.stringify(acc)),previous=acc[user].data;
-  nextAccounts[user].data=restored;
-  try{localStorage.setItem("leaderAcc",JSON.stringify(nextAccounts));}
-  catch(e){toast("Not enough browser storage. Current data is safe.");return;}
-  acc=nextAccounts;S=restored;
-  if(typeof window.render==="function")window.render();
-  if(window.currentPage==="share"&&typeof renderSharePoster==="function")renderSharePoster();
-  var fileInput=$("restoreDataFile");if(fileInput)fileInput.value="";
-  toast("Backup restored successfully.");
- };
- reader.readAsText(file);
-}
-window.backupUserData=backupUserData;
-var restoreInput=$("restoreDataFile");if(restoreInput)restoreInput.addEventListener("change",function(){if(this.files&&this.files[0])restoreUserData(this.files[0]);});
-/* ===== PWA SERVICE WORKER REGISTRATION ===== */
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=10").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
-
-window.addEventListener("resize",function(){if(window.currentPage==="graph")drawGraph(window.graphMode||1);});
-Object.keys(pages).forEach(function(k){pages[k].style.display="none";});
-refreshSong();
-window.life365Bridge = {
- getData: function(){ return S; },
- getAccount: function(){ return user; },
- getTasks: function(){ return T; },
- getToday: function(){ return today; },
- dateKey: function(d){ return K(d); },
- scoreFor: function(key){ return score(S.days[key] || null); },
- getStreak: function(){ return streak(); },
- getXP: function(){ return xp(); },
- save: function(){ save(); },
- render: function(){ render(); },
- showPage: function(name){ showPage(name); },
- setTheme: function(color){ setTheme(color); },
- migratePremiumThemeOnce: function(){ if(!user || !acc[user] || !acc[user].data) return; var data = acc[user].data; if(data.premiumThemeMigrated === true) return; data.theme = "#6D5BFF"; data.premiumThemeMigrated = true; S.theme = "#6D5BFF"; save(); render(); }
-};
-initializeAuth();
-})();
-</script><script src="./polish.js?v=8" defer></script></body></html>
+  <section class="day-complete-overlay" id="day-complete-screen" aria-label="Day complete celebration" hidden><div class="celebration-firework firework-left"></div><div class="celebration-firework firework-right"></div><div class="celebration-confetti" id="celebration-confetti"></div><div class="day-complete-panel"><p class="eyebrow">NEXT LEVEL UNLOCKED</p><h1>DAY COMPLETE</h1><div class="celebration-stat stat-pop-one"><strong id="celebration-tasks">12/12</strong><span>TASKS DONE</span></div><div class="celebration-stat stat-pop-two"><strong id="celebration-score">100/100</strong><span>TODAY SCORE</span></div><div class="celebration-stat stat-pop-three"><strong><i class="celebration-flame">♨</i> <b id="celebration-streak">0</b></strong><span>DAY STREAK</span></div><p class="celebration-dismiss">TAP TO CONTINUE</p></div></section>
+  <section class="poster-loading-overlay" id="poster-loading" aria-label="Poster loading" hidden><div class="poster-loading-panel"><p class="poster-loading-title">FOCUS ENERGY</p><strong class="poster-loading-number" id="poster-loading-count">0</strong><span class="poster-loading-total">/ 100</span><div class="poster-loading-track"><div class="poster-loading-bar" id="poster-loading-bar"></div></div><p class="poster-loading-energy" id="poster-loading-energy">TICK TICK TICK</p></div></section>
+  <section class="poster-overlay" id="poster-screen" aria-label="Progress poster preview" hidden><div class="poster-panel"><button type="button" id="poster-close" aria-label="Close poster">×</button><canvas id="progress-poster" width="1080" height="1920"></canvas><div class="poster-actions"><button type="button" id="poster-download">Download poster</button><button type="button" id="poster-share">Share poster</button></div></div></section>
+  <div class="image-viewer" id="image-viewer" aria-label="Expanded image view"><button type="button" aria-label="Close image">×</button><div class="viewer-content"></div></div>
+  <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script src="v2.js" defer></script>
+</body>
+</html>

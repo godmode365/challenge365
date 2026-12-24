@@ -3,7 +3,7 @@
   "name": "MY LIFE SYSTEM 365",
   "short_name": "LIFE 365",
   "description": "A daily 365-day personal progress system.",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
