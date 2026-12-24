@@ -148,7 +148,27 @@ button:active{transform:scale(.97)}
 .v2-water-cups .cup.fill{filter:drop-shadow(0 0 5px #6685ff);transform:translateY(-2px)}
 @media(prefers-reduced-motion:reduce){.v2-page,button{animation:none!important;transition:none!important}}
 </style>
-</head><body>
+<style id="step2b-polish">
+:root{--life-accent:#6d5bff}body{transition:background .25s ease,color .25s ease}
+.focus-ring-wrap{display:grid;place-items:center;margin:18px auto;position:relative;width:190px;height:190px}
+.focus-ring{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--a) var(--focus-progress,0%),#283344 0);transition:background .25s}
+.focus-ring:before{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:#101827}
+.focus-ring-content{position:relative;text-align:center;z-index:1}.focus-ring-content b{font-size:35px;display:block;font-variant-numeric:tabular-nums}
+.focus-finished{animation:focusFinish .75s ease 2}@keyframes focusFinish{50%{transform:scale(1.07);filter:drop-shadow(0 0 20px var(--a))}}
+.focus-goku-card{display:block;width:100%;border:1px solid var(--line);background:#101827;border-radius:18px;padding:8px;margin:8px 0 16px}
+.focus-goku-card img{display:block;width:100%;height:140px;object-fit:contain;object-position:center}
+.music-disc-wrap{display:grid;place-items:center;padding:15px}.music-disc{width:116px;height:116px;border-radius:50%;background:repeating-radial-gradient(circle,#111827 0 5px,#263348 6px 8px);border:5px solid #44516b;display:grid;place-items:center;box-shadow:0 8px 22px #0008}
+.music-disc:after{content:"";width:18px;height:18px;border-radius:50%;background:var(--a);border:4px solid #0b1220}.music-disc.playing{animation:discSpin 3.2s linear infinite}@keyframes discSpin{to{transform:rotate(360deg)}}
+.music-eq{display:flex;align-items:center;justify-content:center;gap:4px;height:24px;margin:6px auto}.music-eq i{width:4px;height:6px;border-radius:5px;background:var(--a);opacity:.55}
+.music-eq.playing i{animation:eq .55s ease-in-out infinite alternate}.music-eq i:nth-child(2){animation-delay:.12s}.music-eq i:nth-child(3){animation-delay:.24s}.music-eq i:nth-child(4){animation-delay:.08s}.music-eq i:nth-child(5){animation-delay:.2s}@keyframes eq{to{height:22px;opacity:1}}
+.math-answer-correct{background:#16a34a!important;color:#fff!important;box-shadow:0 0 0 3px #4ade8066,0 0 22px #22c55e88!important}.math-answer-wrong{background:#991b1b!important;color:#fff!important;animation:mathWrong .32s ease}@keyframes mathWrong{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.profile-section{padding:16px;margin:12px 0;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.035)}
+.profile-themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.profile-themes button{min-width:0;padding:9px 3px;font-size:11px}
+.profile-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.profile-actions button{min-width:0;font-size:13px;padding:11px 7px}.profile-delete{background:#991b1b!important;color:#fff!important}
+.profile-privacy{font-size:12px;line-height:1.6;color:var(--muted)}#v2-profile #sharePage{display:block!important}#v2-profile #sharePage .share-poster-wrap{max-width:430px}
+.poster-bg-toggle{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:var(--muted)}.poster-bg-toggle input{width:18px;height:18px}
+@media(prefers-reduced-motion:reduce){.music-disc.playing,.music-eq.playing i,.focus-finished{animation:none!important}}
+</style></head><body>
 
 <!-- ===== SPLASH ANIMATION ===== -->
 <div id="splash"><div class="logo">365</div>
@@ -1194,4 +1214,45 @@ setTimeout(function(){try{render()}catch(e){}},400);
 })();
 
 </script>
-</body></html>
+<script id="life365-step2b">
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)},profile=$("v2-profile"),focus=$("v2-focus");
+if(!profile||!focus)return;
+var focusImage="Meta_AI_934716284_2454458411967767_6900474793277959294_n_20261224_135319.webp";
+var bannerImage="Meta_AI_936119282_1159791746923529_2228319834758599313_n_20261224_135305.webp";
+var focusCard=focus.querySelector(".focus-quote-v2");
+if(focusCard){focusCard.classList.add("focus-goku-card");var im=focusCard.querySelector("img");if(im){im.src=focusImage;im.loading="lazy";im.decoding="async";im.style.objectFit="contain";im.style.maxHeight="140px";im.alt="Goku training — keep training";}}
+var timer=$("timerPage"),timerNum=$("timerNum"),timerSec=3000,timerMode=50,timerHandle=null,timerRunning=false;
+if(timer&&timerNum){
+ var ring=document.createElement("div");ring.className="focus-ring-wrap";ring.innerHTML='<div class="focus-ring" id="lifeFocusRing"><div class="focus-ring-content"><b id="lifeFocusTime">50:00</b><small>FOCUS TIME</small></div></div>';timer.insertBefore(ring,timerNum);timerNum.style.display="none";
+ function timerDraw(){var label=$("lifeFocusTime"),r=$("lifeFocusRing");if(label)label.textContent=String(Math.floor(timerSec/60)).padStart(2,"0")+":"+String(timerSec%60).padStart(2,"0");if(r)r.style.setProperty("--focus-progress",((timerMode*60-timerSec)/(timerMode*60)*100)+"%");}
+ function timerStop(){if(timerHandle){clearInterval(timerHandle);timerHandle=null;}timerRunning=false;}
+ function timerSet(m){timerStop();timerMode=m;timerSec=m*60;timerDraw();}
+ function timerStart(){if(timerRunning||timerSec<=0)return;timerRunning=true;timerHandle=setInterval(function(){if(timerSec>0){timerSec--;timerDraw();if(timerMode!==10&&window.life365Bridge){var d=window.life365Bridge.getData();if(d){var key=window.life365Bridge.getToday();if(d.focusDate!==key){d.focusDate=key;d.focusSeconds=0;}d.focusSeconds=(Number(d.focusSeconds)||0)+1;if(d.focusSeconds%60===0)window.life365Bridge.save();}}}if(timerSec<=0){timerStop();var r=$("lifeFocusRing");if(r){r.classList.remove("focus-finished");void r.offsetWidth;r.classList.add("focus-finished");}if(window.toast)window.toast("Focus session complete. Take a short break.");else alert("Focus session complete.");}},1000);}
+ function timerReset(){timerStop();timerSec=timerMode*60;timerDraw();}
+ timer.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(e){var t=b.getAttribute("onclick")||"";if(!/setTimer\(|startTimer\(|pauseTimer\(|resetTimer\(/.test(t))return;e.preventDefault();e.stopImmediatePropagation();if(t.indexOf("setTimer(50")>=0)timerSet(50);else if(t.indexOf("setTimer(25")>=0)timerSet(25);else if(t.indexOf("setTimer(10")>=0)timerSet(10);else if(t.indexOf("startTimer")>=0)timerStart();else if(t.indexOf("pauseTimer")>=0)timerStop();else timerReset();},true);});
+ document.addEventListener("visibilitychange",function(){if(document.hidden)timerStop();});timerDraw();
+}
+var music=$("musicPage"),audio=$("musicAudio");
+if(music&&audio){var disc=document.createElement("div");disc.className="music-disc-wrap";disc.innerHTML='<div class="music-disc" id="lifeMusicDisc"></div><div class="music-eq" id="lifeMusicEq"><i></i><i></i><i></i><i></i><i></i></div>';music.insertBefore(disc,music.querySelector(".row"));function musicState(on){$("lifeMusicDisc").classList.toggle("playing",!!on);$("lifeMusicEq").classList.toggle("playing",!!on);}audio.addEventListener("play",function(){musicState(true)});audio.addEventListener("pause",function(){musicState(false)});audio.addEventListener("ended",function(){musicState(false)});}
+var game=$("gamePage");if(game){game.addEventListener("click",function(e){var b=e.target.closest("#mathBox button[onclick*='answerMath']");if(!b)return;setTimeout(function(){var msg=$("gmMsg");if(!msg)return;var good=/Correct/i.test(msg.textContent);b.classList.remove("math-answer-correct","math-answer-wrong");b.classList.add(good?"math-answer-correct":"math-answer-wrong");},20);},true);}
+var old=profile.querySelector(".card");if(old)old.remove();
+var title=document.createElement("div");title.className="profile-section";title.innerHTML='<h2>Profile</h2><p class="small" id="lifeProfileName">Account and app settings</p>';profile.appendChild(title);
+var themePanel=document.createElement("section");themePanel.className="profile-section";themePanel.innerHTML='<h3>Appearance</h3><p class="small">Choose your app accent colour.</p><div class="profile-themes"><button type="button" data-life-theme="#16a34a">Green</button><button type="button" data-life-theme="#3478f6">Blue</button><button type="button" data-life-theme="#8b5cf6">Purple</button><button type="button" data-life-theme="#eab308">Yellow</button><button type="button" data-life-theme="#6D5BFF">Blue-Violet</button></div>';profile.appendChild(themePanel);
+themePanel.querySelectorAll("[data-life-theme]").forEach(function(b){b.addEventListener("click",function(){var color=b.dataset.lifeTheme;if(window.life365Bridge)window.life365Bridge.setTheme(color);document.documentElement.style.setProperty("--a",color);var d=window.life365Bridge&&window.life365Bridge.getData();if(d){d.theme=color;window.life365Bridge.save();}themePanel.querySelectorAll("button").forEach(function(x){x.style.outline=x===b?"2px solid white":"none"});});});
+var oldTheme=document.querySelector(".home-theme-panel");if(oldTheme)oldTheme.remove();
+var backup=$("progress")&&$("progress").querySelector(".backup-tools");if(backup)profile.appendChild(backup);
+var install=document.querySelector(".install-app-btn");if(install){var wrap=document.createElement("section");wrap.className="profile-section";wrap.innerHTML="<h3>App</h3>";wrap.appendChild(install);profile.appendChild(wrap);}
+var poster=$("sharePage");if(poster){var toggle=document.createElement("label");toggle.className="poster-bg-toggle";toggle.innerHTML="<input type='checkbox' id='lifePosterBg'> Use DON'T QUIT background";poster.insertBefore(toggle,poster.querySelector(".share-poster-wrap"));}
+var canvas=$("sharePosterCanvas"),bg=new Image(),bgOn=false;bg.onload=function(){if(bgOn)texture();};bg.src=bannerImage;
+function texture(){if(!canvas||!canvas.getContext||!bg.complete||!bg.naturalWidth)return;var c=canvas.getContext("2d");c.save();c.globalAlpha=.12;c.globalCompositeOperation="screen";c.drawImage(bg,0,0,1080,1920);c.restore();}
+var oldPoster=window.renderSharePoster;if(typeof oldPoster==="function"){window.renderSharePoster=function(){var out=oldPoster.apply(this,arguments);if(bgOn)setTimeout(texture,0);return out;};}
+var bgToggle=$("lifePosterBg");if(bgToggle)bgToggle.addEventListener("change",function(){bgOn=bgToggle.checked;if(typeof window.renderSharePoster==="function")window.renderSharePoster();if(bgOn)setTimeout(texture,0);});
+var actions=document.createElement("section");actions.className="profile-section";actions.innerHTML='<h3>Account & Privacy</h3><div class="profile-actions"><button type="button" id="lifePrivacy">Privacy</button><button type="button" id="lifeLogout" class="alt">Logout</button><button type="button" id="lifeDelete" class="profile-delete">Delete Account</button></div><p class="profile-privacy" id="lifePrivacyText" hidden>Privacy: Account data is stored in this browser on this device. Backup files are saved only when you choose Backup. Account deletion here does not contact or delete a cloud account.</p><p class="small">Delete Account removes only the selected account from this browser and clears its remembered session. It does not delete a cloud account.</p>';profile.appendChild(actions);
+$("lifePrivacy").addEventListener("click",function(){var p=$("lifePrivacyText");p.hidden=!p.hidden;});
+$("lifeLogout").addEventListener("click",function(){if(confirm("Log out of this device?")){sessionStorage.removeItem("leaderUser");localStorage.removeItem("life365DeviceSession");location.reload();}});
+$("lifeDelete").addEventListener("click",function(){var name=window.life365Bridge&&window.life365Bridge.getAccount();if(!name){alert("No active local account found.");return;}if(!confirm("Delete local account '"+name+"' from this browser? This removes its saved data and remembered session. This cannot be undone. No cloud account will be deleted."))return;try{var raw=localStorage.getItem("leaderAcc"),db=raw?JSON.parse(raw):{};if(!db||typeof db!=="object"||Array.isArray(db)||!Object.prototype.hasOwnProperty.call(db,name)){alert("Local account record was not found. Nothing was changed.");return;}delete db[name];localStorage.setItem("leaderAcc",JSON.stringify(db));localStorage.removeItem("life365DeviceSession");sessionStorage.removeItem("leaderUser");alert("Local browser account deleted. No cloud account was changed.");location.reload();}catch(err){alert("Could not safely delete the local account. No further changes were made.");}});
+var name=window.life365Bridge&&window.life365Bridge.getAccount();$("lifeProfileName").textContent=name?"Signed in as "+name:"Account settings";
+})();
+</script></body></html>
