@@ -246,6 +246,7 @@ var box=$("accountList");box.innerHTML="";
 Object.keys(acc).forEach(function(n){var b=document.createElement("button");b.className="big alt";b.textContent="👤 "+n;b.addEventListener("click",function(){pickName(n)});box.appendChild(b)});
 }
 function enter(){
+$("loginPass").value="";
 S=Object.assign(fresh(),acc[user].data);
 $("loginPage").style.display="none";
 $("hello").innerHTML="👤 "+user+" bro, inniku 1% better aagalaam 🔥";
