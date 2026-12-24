@@ -332,6 +332,7 @@ return{ok:!failed,changed:changed};
 }
 async function rememberSuccessfulLogin(name){try{return await issueDeviceSession(name);}catch(e){try{localStorage.removeItem(REMEMBER_KEY);}catch(x){}return false;}}
 async function createAccount(){
+if(window.__life365AuthManualStart)window.__life365AuthManualStart();
 var n=$("loginName").value.trim(),p=$("loginPass").value.trim();
 if(!n||!/^[0-9]{6}$/.test(p)){$("loginMsg").textContent="❌ Name + 6 digit password podu bro";return;}
 if(acc[n]){$("loginMsg").textContent="❌ Indha name already irukku. Login pannu.";return;}
