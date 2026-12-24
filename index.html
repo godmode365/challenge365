@@ -179,7 +179,17 @@ button:active{transform:scale(.97)}
 #p2cConfetti{position:fixed;inset:0;z-index:14900;pointer-events:none;overflow:hidden}#p2cConfetti i{position:absolute;top:-12px;width:6px;height:9px;border-radius:2px;background:#7db5ff;animation:p2cFall 1.5s ease-in forwards}
 #p2cConfetti i:nth-child(3n){background:#facc15}#p2cConfetti i:nth-child(3n + 1){background:#34d399}@keyframes p2cFall{to{transform:translate3d(var(--drift),105vh,0) rotate(620deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.p2c-pin-shake,#p2cCompleteQuote.active,#p2cConfetti i{animation:none!important}}
-</style></head><body>
+</style><style id="life365-phone-navigation-fix">
+#mainNav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:center;gap:3px}
+#mainNav a{min-width:0;flex:1 1 0;white-space:nowrap}
+#mainNav .nav-label{display:block!important;font-size:10px!important;line-height:1.1}
+#life365PageShell{width:100%;max-width:100%;min-height:60vh}
+.v2-page{width:100%;max-width:100%;min-width:0}
+.v2-page.active{display:block!important;visibility:visible!important;opacity:1!important}
+#loginPage{z-index:190}
+#introOverlay{z-index:210}
+</style>
+</head><body>
 
 <!-- ===== SPLASH ANIMATION ===== -->
 <div id="splash"><div class="logo">365</div>
@@ -1088,7 +1098,7 @@ function restoreUserData(file){
 window.backupUserData=backupUserData;
 var restoreInput=$("restoreDataFile");if(restoreInput)restoreInput.addEventListener("change",function(){if(this.files&&this.files[0])restoreUserData(this.files[0]);});
 /* ===== PWA SERVICE WORKER REGISTRATION ===== */
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=10").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=11").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
 
 window.addEventListener("resize",function(){if(window.currentPage==="graph")drawGraph(window.graphMode||1);});
 Object.keys(pages).forEach(function(k){pages[k].style.display="none";});
@@ -1284,4 +1294,34 @@ window.check=window.life365Step2CCheck;
 var v=$("bossVideo");if(v){v.onended=finishBoss;v.onerror=finishBoss;}
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&quoteNode&&quoteNode.classList.contains("active")){quoteNode.classList.remove("active");flowBusy=false;if(window.showPage)window.showPage("task");}});
 })();
-</script></body></html>
+</script><script id="life365-phone-navigation-fix-script">
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)},nav=$("mainNav"),shell=$("life365PageShell");if(!nav)return;
+var names=["home","task","progress","focus","profile"],labels={home:"Home",task:"Tasks",progress:"Progress",focus:"Focus",profile:"Profile"},icons={home:"⌂",task:"✓",progress:"▥",focus:"◷",profile:"○"};
+var ids={home:["home"],task:["system"],progress:["graphPage","progress"],focus:["timerPage","musicPage","gamePage"],profile:["sharePage"]};
+if(!shell){shell=document.createElement("main");shell.id="life365PageShell";document.body.insertBefore(shell,nav);}
+var pages={};names.forEach(function(name){var page=$("v2-"+name);if(!page){page=document.createElement("section");page.id="v2-"+name;page.className="v2-page";shell.appendChild(page);}pages[name]=page;});
+function move(id,target){var node=$(id);if(node&&target&&node.parentNode!==target)target.appendChild(node);}
+Object.keys(ids).forEach(function(name){ids[name].forEach(function(id){move(id,pages[name]);});});
+var profile=pages.profile;
+if(!profile.querySelector(".profile-section")&&!profile.querySelector(".profile-card-fallback")){var fallback=document.createElement("section");fallback.className="profile-section profile-card-fallback";fallback.innerHTML="<h2>Profile</h2><p class='small'>Account, sharing and app settings.</p><button type='button' class='big alt' id='phoneFixLogout'>Log out</button>";profile.insertBefore(fallback,profile.firstChild);var logout=$("phoneFixLogout");if(logout)logout.addEventListener("click",function(){if(typeof window.logout==="function")window.logout();});}
+var backup=$("progress")&&$("progress").querySelector(".backup-tools");if(backup&&!profile.contains(backup))profile.appendChild(backup);
+var game=$("gamePage");if(game){game.style.position="relative";game.style.inset="auto";game.style.zIndex="1";game.style.background="transparent";game.style.padding="0";game.style.overflow="visible";}
+function normalize(name){if(name==="timer"||name==="music"||name==="game")return"focus";if(name==="graph")return"progress";if(name==="share")return"profile";return names.indexOf(name)>=0?name:"home";}
+function showPage(name){name=normalize(name);names.forEach(function(k){pages[k].classList.toggle("active",k===name);});Object.keys(ids).forEach(function(k){ids[k].forEach(function(id){var node=$(id);if(!node)return;if(k!==name)node.style.display="none";else if(id==="home"||id==="system")node.style.removeProperty("display");else node.style.display="block";});});var privatePage=$("privateActivityPage");if(privatePage)privatePage.style.display="none";Array.prototype.forEach.call(nav.querySelectorAll("a[data-page]"),function(a){a.classList.toggle("active",a.dataset.page===name);a.setAttribute("aria-current",a.dataset.page===name?"page":"false");});nav.style.display="grid";nav.style.gridTemplateColumns="repeat(5,minmax(0,1fr))";window.currentPage=name;window.scrollTo(0,0);if(name==="progress"&&typeof window.drawGraph==="function")window.drawGraph(window.graphMode||1);if(name==="profile"&&typeof window.renderSharePoster==="function")window.renderSharePoster();if(name==="focus"&&typeof window.refreshSong==="function")window.refreshSong();}
+nav.innerHTML="";names.forEach(function(name){var a=document.createElement("a");a.href="#";a.dataset.page=name;a.innerHTML='<span class="nav-icon">'+icons[name]+'</span><span class="nav-label">'+labels[name]+'</span>';a.addEventListener("click",function(e){e.preventDefault();showPage(name);});nav.appendChild(a);});
+window.showPage=showPage;window.enter=function(){showPage("home");};
+var oldLogin=window.login,oldCreate=window.createAccount;
+function routeAfterAuth(){var account=window.life365Bridge&&window.life365Bridge.getAccount();if(account){var lp=$("loginPage");if(lp)lp.style.display="none";showPage("home");}}
+if(typeof oldLogin==="function")window.login=async function(){var r=await oldLogin.apply(this,arguments);routeAfterAuth();return r;};
+if(typeof oldCreate==="function")window.createAccount=async function(){var r=await oldCreate.apply(this,arguments);routeAfterAuth();return r;};
+var intro=$("introOverlay"),video=$("introVideo"),login=$("loginPage"),done=false,routeTimer=null;
+function afterIntro(){if(done)return;done=true;if(video){video.pause();video.onended=null;video.onerror=null;}if(intro)intro.style.display="none";var data=window.life365Bridge&&window.life365Bridge.getData();if(data){data.introPlayedDate=window.life365Bridge.getToday();if(window.life365Bridge.getAccount())window.life365Bridge.save();}clearTimeout(routeTimer);routeTimer=setTimeout(function(){var account=window.life365Bridge&&window.life365Bridge.getAccount();if(account){if(login)login.style.display="none";showPage("home");}else{names.forEach(function(k){pages[k].classList.remove("active");});nav.style.display="none";if(login)login.style.display="flex";window.currentPage="login";}},1850);}
+window.finishIntro=afterIntro;
+if(video&&intro){nav.style.display="none";if(login)login.style.display="none";names.forEach(function(k){pages[k].classList.remove("active");});intro.style.display="flex";video.src="Meta_AI_intro_20261223_163413.mp4";video.currentTime=0;video.onended=afterIntro;video.onerror=afterIntro;var play=video.play();if(play&&play.catch)play.catch(function(){});}else{if(login)login.style.display="flex";nav.style.display="none";}
+window.openGame=function(){showPage("focus");if(typeof window.newMath==="function")window.newMath();};var oldClose=window.closeGame;if(typeof oldClose==="function")window.closeGame=function(){oldClose.apply(this,arguments);showPage("focus");};
+window.life365PhonePageTest=function(){return names.every(function(name){return !!pages[name]&&pages[name].classList.contains("v2-page");})&&nav.querySelectorAll("a[data-page]").length===5&&Array.prototype.every.call(nav.querySelectorAll(".nav-label"),function(x){return !!x.textContent.trim();});};
+})();
+</script>
+</body></html>
