@@ -117,8 +117,8 @@
       <section class="page" id="page-focus" data-page="focus" aria-labelledby="focus-title" hidden>
         <div class="page-heading"><div><p class="eyebrow">ONE TASK. FULL ATTENTION.</p><h1 id="focus-title">Deep <span>Focus</span></h1></div><span class="date-label">FOCUS MODE</span></div>
         <article class="focus-character-card"><div class="focus-character-copy"><span class="mini-label">LOCK IN</span><h2>Stay calm.<br><em>Stay focused.</em></h2><p>Give this moment your best attention.</p></div><div class="focus-character-art media-frame" data-image-slot="IMG4" aria-label="Goku focus artwork"><span class="media-placeholder">IMG4 · GOKU</span></div></article>
-        <article class="timer-card"><p class="eyebrow">FOCUS SESSION</p><div class="timer-display">25:00</div><div class="timer-actions"><button class="primary-button" type="button">Start focus</button><button class="secondary-button" type="button">Reset</button></div><div class="timer-presets"><span>15 MIN</span><span class="selected">25 MIN</span><span>45 MIN</span></div></article>
-        <div class="focus-tools-grid"><article class="tool-card"><span class="tool-icon">∑</span><h2>Quick Maths</h2><p>A small mental warm-up.</p><div class="tool-placeholder">Math practice area</div></article><article class="tool-card"><span class="tool-icon">♫</span><h2>Focus Music</h2><p>Choose a calm background sound.</p><div class="tool-placeholder">Music player area</div></article></div>
+        <article class="timer-card"><p class="eyebrow">FOCUS SESSION</p><div class="timer-display">25:00</div><div class="timer-actions"><button class="primary-button" id="timer-toggle" type="button">Start focus</button><button class="secondary-button" id="timer-reset" type="button">Reset</button></div><div class="timer-presets"><button type="button" data-minutes="15">15 MIN</button><button class="selected" type="button" data-minutes="25">25 MIN</button><button type="button" data-minutes="45">45 MIN</button></div></article>
+        <div class="focus-tools-grid"><article class="tool-card"><span class="tool-icon">∑</span><h2>Quick Maths</h2><p>A small mental warm-up.</p><div class="math-practice"><strong id="math-question">12 + 8 = ?</strong><div class="tool-controls"><input id="math-answer" type="number" inputmode="numeric" aria-label="Math answer" placeholder="Answer"><button class="secondary-button" id="math-check" type="button">Check</button><button class="secondary-button" id="math-new" type="button">New</button></div><small id="math-feedback" aria-live="polite">Solve to warm up your focus.</small></div></article><article class="tool-card"><span class="tool-icon">♫</span><h2>Focus Music</h2><p>Choose a calm background sound.</p><div class="music-player"><select id="music-track" aria-label="Choose focus music"><option value="AUD-20261223-WA0001.mp3">Track 1</option><option value="AUD-20261223-WA0002.mp3">Track 2</option></select><button class="secondary-button" id="music-toggle" type="button">Play music</button><audio id="focus-audio" preload="none"></audio></div></article></div>
       </section>
 
       <section class="page" id="page-profile" data-page="profile" aria-labelledby="profile-title" hidden>
@@ -145,6 +145,7 @@
       <source src="Meta_AI_intro_20261223_163413.mp4" type="video/mp4">
     </video>
     <button class="overlay-skip" type="button">Skip</button>
+    <button class="overlay-mute intro-mute" type="button" aria-label="Unmute introduction video">♪</button>
   </section>
 
   <section class="screen-overlay boss-overlay" id="boss-screen" aria-label="Boss introduction">
