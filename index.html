@@ -569,6 +569,7 @@ function privateNotesRender(){
   var del=document.createElement("button");del.type="button";del.className="private-action private-danger";del.textContent="Delete";del.addEventListener("click",function(){privateNoteDelete(selected.id);});actions.appendChild(del);detail.appendChild(actions);
  }else{detail.style.display="none";detail.textContent="";}
 }
+window.privateNotesRender=privateNotesRender;
 
 (function(){var rank=$("rank");if(!rank)return;var target=rank.parentElement,timer=null;function clear(){if(timer)clearTimeout(timer);timer=null;}target.addEventListener("pointerdown",function(){timer=setTimeout(function(){if(!user||!acc[user])return;openPrivatePin(S.privatePinVerifier?"open":"setup");},2000);});target.addEventListener("pointermove",clear);target.addEventListener("pointerup",clear);target.addEventListener("pointercancel",clear);target.addEventListener("contextmenu",function(e){e.preventDefault();});})();
 
