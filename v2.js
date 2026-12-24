@@ -311,24 +311,18 @@
     const content=viewer?$('.viewer-content',viewer):null;
     const close=viewer?$('button',viewer):null;
     $$('[data-image-slot]').forEach(slot=>{
-      const file=IMAGE_FILES[slot.dataset.imageSlot];
-      if(!file)return;
-      const img=document.createElement('img');
-      img.alt=slot.getAttribute('aria-label')||slot.dataset.imageSlot;
-      img.loading=slot.dataset.imageSlot==='IMG1'?'eager':'lazy';
-      img.decoding='async';
+      const img=$('img',slot);
+      if(!img)return;
+      const file=img.getAttribute('src')||'';
       let retries=0;
       img.onerror=()=>{
-        if(retries<1){retries+=1;img.src=file+'?retry='+retries;return;}
-        slot.replaceChildren();
+        if(retries<1&&file){retries+=1;img.src=file+'?retry='+retries;return;}
         const diagnostic=document.createElement('span');
-        diagnostic.textContent=file;
+        diagnostic.textContent=file||'Image failed to load';
         diagnostic.setAttribute('role','status');
         diagnostic.style.cssText='display:block;padding:8px;overflow-wrap:anywhere;font-size:10px;color:var(--muted,#aaa);';
-        slot.appendChild(diagnostic);
+        slot.replaceChildren(diagnostic);
       };
-      img.src=file;
-      slot.replaceChildren(img);
       slot.addEventListener('click',()=>{
         if(!content||!viewer||!img.naturalWidth)return;
         const full=img.cloneNode();full.loading='eager';content.replaceChildren(full);setOverlay(viewer,true);
