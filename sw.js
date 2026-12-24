@@ -1,4 +1,4 @@
-const CACHE_NAME="my-life-system-365-v5";
+const CACHE_NAME="my-life-system-365-v6";
 const APP_SHELL=["./","./index.html","./manifest.webmanifest","./icon.svg","./polish.css?v=4","./polish.js?v=5","./additions.css?v=1"];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));
