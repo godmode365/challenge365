@@ -367,12 +367,17 @@
         mute.setAttribute('aria-label',video.muted?'Unmute introduction video':'Mute introduction video');
       });
     }
-    const failed=()=>{playButton.hidden=false;playButton.textContent='↻';playButton.setAttribute('aria-label','Retry introduction video');};
+    const showPlay=()=>{playButton.hidden=false;playButton.style.display='grid';};
+    const hidePlay=()=>{playButton.hidden=true;playButton.style.display='none';};
+    const failed=()=>{started=false;showPlay();playButton.textContent='↻';playButton.setAttribute('aria-label','Retry introduction video');};
     video.addEventListener('error',failed);
+    video.addEventListener('playing',()=>{started=true;markSeen();hidePlay();});
+    video.addEventListener('pause',()=>{if(!video.ended){started=false;showPlay();}});
     video.addEventListener('ended',close,{once:true});
     playButton.addEventListener('click',async()=>{
       if(started)return;
-      try{video.muted=false;video.volume=1;const result=video.play();if(result&&typeof result.then==='function')await result;started=true;markSeen();playButton.hidden=true;}
+      started=true;hidePlay();
+      try{video.muted=false;video.volume=1;const result=video.play();if(result&&typeof result.then==='function')await result;markSeen();}
       catch(_){failed();}
     });
   }
@@ -497,6 +502,7 @@
       done=tasks.filter(Boolean).length,score=Math.round(done/12*100),xp=calculateXP(),level=calculateLevel().level,streak=calculateStreak(),
       accent=getComputedStyle(document.body).getPropertyValue('--accent').trim()||'#8292ff',
       gold='#ffc64d',panel='#171e30',line='#35415e',muted='#a9b2c7',
+      instagramId=getInstagramId(),
       labels=['🌅','🚫','💪','🍗','💧','📚','🧠','📖','📓','🧹','🙏','🌙'],
       focus=[5,6,7],discipline=[0,1,8,9,10,11],energy=[2,3,4],
       stars=ids=>Math.round(ids.filter(i=>tasks[i]).length/ids.length*5);
@@ -533,13 +539,39 @@
       text('when pressure rises.',600,1355,'italic 600 27px Arial','#fff5df','center');text("TODAY'S MOTIVATION",600,1410,'500 18px Arial',accent,'center');
       panelBox(48,1470,984,300);text('MY IMPROVEMENT',88,1530,'600 34px Arial',accent);
       [['Focus',stars(focus)],['Discipline',stars(discipline)],['Energy',stars(energy)]].forEach((row,i)=>{const y=1600+i*62;text(row[0],100,y,'500 27px Arial','#e7eaf4');for(let s=1;s<=5;s++)text(s<=row[1]?'★':'☆',455+s*65,y+2,'500 34px Arial',s<=row[1]?gold:'#667087','center');});
-      text(xp+' XP  •  LEVEL '+level+'  •  STREAK '+streak+'  •  @itz_vicky_empire',540,1840,'600 24px Arial','#e9edf8','center');
+      text(xp+' XP  •  LEVEL '+level+'  •  STREAK '+streak+'  •  '+instagramId,540,1840,'600 24px Arial','#e9edf8','center');
       text('ONE DAY AT A TIME',540,1885,'500 17px Arial','#a7afc2','center');
     };
     if(goku.complete)draw();else{goku.onload=draw;goku.onerror=draw;}
     screen.hidden=false;screen.style.display='flex';
   }
-  function initPoster(){$('#poster-button')?.addEventListener('click',makePoster);$('#poster-close')?.addEventListener('click',()=>{$('#poster-screen').hidden=true;});$('#poster-download')?.addEventListener('click',()=>{const c=$('#progress-poster');if(!c)return;c.toBlob(b=>{if(!b){showToast('Poster export failed.');return;}const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='my-life-system-progress.png';a.click();URL.revokeObjectURL(u);},'image/png');});$('#poster-share')?.addEventListener('click',async()=>{const c=$('#progress-poster');if(!c)return;try{const b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)throw Error('No poster');const file=new File([b],'my-life-system-progress.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share)await navigator.share({files:[file],title:'My Life System progress'});else{$('#poster-download').click();showToast('Sharing unavailable; poster downloaded.');}}catch(e){if(e.name!=='AbortError')showToast('Share unavailable. Use Download poster.');}});}
+  const INSTAGRAM_ID_KEY='my-life-instagram-id-v1';
+  function normalizeInstagramId(value){
+    const clean=String(value??'').trim().replace(/\s+/g,'');
+    if(!clean)return '@itz_vicky_empire';
+    return clean.startsWith('@')?clean:'@'+clean;
+  }
+  function getInstagramId(){
+    let saved='';
+    try{saved=localStorage.getItem(INSTAGRAM_ID_KEY)||'';}catch(_){}
+    const normalized=normalizeInstagramId(saved);
+    try{localStorage.setItem(INSTAGRAM_ID_KEY,normalized);}catch(_){}
+    return normalized;
+  }
+  function initPoster(){
+    const instagramInput=$('#instagram-id-input');
+    if(instagramInput){
+      instagramInput.value=getInstagramId();
+      const saveInstagramId=()=>{
+        const normalized=normalizeInstagramId(instagramInput.value);
+        instagramInput.value=normalized;
+        try{localStorage.setItem(INSTAGRAM_ID_KEY,normalized);}catch(_){showToast('Instagram ID could not be saved on this device.');}
+      };
+      instagramInput.addEventListener('change',saveInstagramId);
+      instagramInput.addEventListener('blur',saveInstagramId);
+      instagramInput.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();saveInstagramId();instagramInput.blur();}});
+    }
+    $('#poster-button')?.addEventListener('click',makePoster);$('#poster-close')?.addEventListener('click',()=>{$('#poster-screen').hidden=true;});$('#poster-download')?.addEventListener('click',()=>{const c=$('#progress-poster');if(!c)return;c.toBlob(b=>{if(!b){showToast('Poster export failed.');return;}const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='my-life-system-progress.png';a.click();URL.revokeObjectURL(u);},'image/png');});$('#poster-share')?.addEventListener('click',async()=>{const c=$('#progress-poster');if(!c)return;try{const b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)throw Error('No poster');const file=new File([b],'my-life-system-progress.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share)await navigator.share({files:[file],title:'My Life System progress'});else{$('#poster-download').click();showToast('Sharing unavailable; poster downloaded.');}}catch(e){if(e.name!=='AbortError')showToast('Share unavailable. Use Download poster.');}});}
   function initBackupRestore(){const input=$('#restore-file');$('#backup-button')?.addEventListener('click',()=>{if(!state)return;const b=new Blob([JSON.stringify({format:'my-life-system-backup',version:1,exportedAt:new Date().toISOString(),state},null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='my-life-system-backup.json';a.click();URL.revokeObjectURL(u);showToast('Backup downloaded.');});$('#restore-button')?.addEventListener('click',()=>input?.click());input?.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;try{const p=JSON.parse(await file.text()),c=p&&p.format==='my-life-system-backup'?p.state:p,ok=c&&c.account&&typeof c.account.name==='string'&&typeof c.account.password==='string'&&c.days&&typeof c.days==='object'&&Number.isFinite(Number(c.totalXP))&&Number(c.totalXP)>=0&&typeof c.createdAt==='string'&&Object.values(c.days).every(d=>d&&Array.isArray(d.tasks)&&d.tasks.length===12&&d.tasks.every(v=>typeof v==='boolean')&&Array.isArray(d.earnedTasks)&&d.earnedTasks.length===12);if(!ok){showToast('Invalid backup. Nothing changed.');return;}if(!confirm('Restore this backup and replace saved progress on this device? This cannot be undone.'))return;state=c;saveAppState();refreshReview();updateDashboard();renderProgress();showToast('Backup restored.');}catch(_){showToast('Could not read backup. Nothing changed.');}finally{input.value='';}});}
   function renderProgress(){renderCalendar();renderGraphs();renderBadges();}
   function initInstall(){let promptEvent=null;const b=$('#install-button');if(!b)return;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;});b.addEventListener('click',async()=>{if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null;return;}showToast('Use browser menu → Add to Home screen / Install app.');});if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>showToast('Offline install setup could not start.'));}
