@@ -38,6 +38,7 @@
   });
   window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
+    if (installButton) { installButton.hidden = true; installButton.style.display = 'none'; }
     refreshInstallButton();
   });
   const standaloneQuery = window.matchMedia('(display-mode: standalone)');
