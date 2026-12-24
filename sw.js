@@ -1,4 +1,4 @@
-const CACHE_NAME="my-life-system-365-v13-main";
+const CACHE_NAME="my-life-system-365-v14-install-fix";
 const APP_SHELL=[
   "./index.html",
   "./v2.html",
