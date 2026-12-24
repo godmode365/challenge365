@@ -61,11 +61,11 @@
     const allowed = ['home','tasks','progress','focus','profile'];
     if (!allowed.includes(pageName)) pageName = 'home';
     activePage = pageName;
-    $$('[data-page]').forEach(page => {
+    $$$('[data-page]').forEach(page => {
       const active = page.dataset.page === pageName;
       page.classList.toggle('is-active',active); page.hidden = !active;
     });
-    $$('[data-nav]').forEach(link => {
+    $$$('[data-nav]').forEach(link => {
       const active = link.dataset.nav === pageName;
       link.classList.toggle('is-active',active);
       if (active) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
@@ -103,8 +103,8 @@
     const now = new Date(todayKey()+'T00:00:00');
     const elapsed = Math.max(0,Math.floor((now-start)/86400000));
     const dayNumber = Math.min(365,elapsed+1);
-    $$('.day-chip strong').forEach(node => node.textContent = String(dayNumber).padStart(2,'0'));
-    $$('.date-label').forEach(node => {
+    $$$('.day-chip strong').forEach(node => node.textContent = String(dayNumber).padStart(2,'0'));
+    $$$('.date-label').forEach(node => {
       if (node.textContent.includes('DAY')) node.textContent = 'DAY '+String(dayNumber).padStart(2,'0')+' / 365';
     });
   }
@@ -192,7 +192,7 @@
     if (!card) return;
     const count = $('.water-head > strong',card);
     if (count) count.innerHTML = day.water+' <small>/ 8 glasses</small>';
-    $$('.water-glasses span',card).forEach((glass,index) => {
+    $$$('.water-glasses span',card).forEach((glass,index) => {
       const filled = index < day.water;
       glass.classList.toggle('is-filled',filled);
       glass.setAttribute('role','button'); glass.setAttribute('tabindex','0'); glass.setAttribute('aria-pressed',String(filled));
@@ -288,16 +288,66 @@
   }
 
   const IMAGE_FILES = {'IMG1':'Meta_AI_981905867_2495280937881763_277011503396026654_n_20261224_135341.webp','IMG2':'Meta_AI_935258549_2192002538080318_2399514534915998293_n_20261224_135334.webp','IMG4':'Meta_AI_934716284_2454458411967767_2907522618586205114_n_20261224_135319.webp','IMG5':'Meta_AI_981607985_1685142331346096_1573296004665294258_n_20261224_135311.webp','IMG6':'Meta_AI_936119282_1159791746923529_2228319834758599313_n_20261224_135305.webp'};
-  function initImages(){const viewer=$('#image-viewer'),content=$('.viewer-content',viewer),close=$('button',viewer);$('[data-image-slot]').forEach(slot=>{const file=IMAGE_FILES[slot.dataset.imageSlot];if(!file)return;const img=document.createElement('img');img.src=file;img.alt=slot.getAttribute('aria-label')||slot.dataset.imageSlot;img.loading='lazy';img.decoding='async';slot.replaceChildren(img);slot.addEventListener('click',()=>{const full=img.cloneNode();full.loading='eager';content.replaceChildren(full);viewer.style.display='flex';});});if(close)close.addEventListener('click',()=>{viewer.style.display='none';content.replaceChildren();});if(viewer)viewer.addEventListener('click',e=>{if(e.target===viewer){viewer.style.display='none';content.replaceChildren();}});}
-  function initIntro(){const overlay=$('#intro-screen'),video=$('#intro-video'),skip=$('.overlay-skip',overlay),mute=$('.intro-mute',overlay);if(!overlay||!video)return;const close=()=>{overlay.style.display='none';try{video.pause();}catch(_){}};overlay.style.display='block';video.muted=true;video.playsInline=true;const play=video.play();if(play&&typeof play.catch==='function')play.catch(()=>{});if(skip)skip.addEventListener('click',close,{once:true});if(mute)mute.addEventListener('click',()=>{video.muted=!video.muted;mute.textContent=video.muted?'♪':'♫';mute.setAttribute('aria-label',video.muted?'Unmute introduction video':'Mute introduction video');});video.addEventListener('ended',close,{once:true});}
-  function initTimer(){const display=$('.timer-display'),toggle=$('#timer-toggle'),reset=$('#timer-reset');if(!display||!toggle||!reset)return;let remaining=1500,running=false,interval=null;const render=()=>{display.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');toggle.textContent=running?'Pause':'Start focus';};const stop=()=>{running=false;if(interval!==null)clearInterval(interval);interval=null;render();};toggle.addEventListener('click',()=>{if(running){stop();return;}if(remaining<=0)remaining=1500;running=true;render();interval=setInterval(()=>{remaining=Math.max(0,remaining-1);render();if(remaining===0){stop();showToast('Focus session complete.');}},1000);});reset.addEventListener('click',()=>{stop();remaining=1500;render();});$('.timer-presets [data-minutes]').forEach(btn=>btn.addEventListener('click',()=>{stop();remaining=Number(btn.dataset.minutes)*60;$('.timer-presets button').forEach(b=>b.classList.toggle('selected',b===btn));render();}));render();}
-  function initThemes(){const key='my-life-system-theme',valid=['green','blue','purple','yellow'];let selected='blue';try{const saved=localStorage.getItem(key);if(valid.includes(saved))selected=saved;}catch(_){}const apply=name=>{selected=name;document.body.dataset.theme=name;$('.theme-swatch').forEach(btn=>btn.classList.toggle('is-selected',btn.classList.contains('theme-'+name)));try{localStorage.setItem(key,name);}catch(_){}};$('.theme-swatch').forEach(btn=>btn.addEventListener('click',()=>{const name=valid.find(n=>btn.classList.contains('theme-'+n));if(name)apply(name);}));apply(selected);}
+  function initImages(){const viewer=$('#image-viewer'),content=$('.viewer-content',viewer),close=$('button',viewer);$$('[data-image-slot]').forEach(slot=>{const file=IMAGE_FILES[slot.dataset.imageSlot];if(!file)return;const img=document.createElement('img');img.src=file;img.alt=slot.getAttribute('aria-label')||slot.dataset.imageSlot;img.loading='lazy';img.decoding='async';slot.replaceChildren(img);slot.addEventListener('click',()=>{const full=img.cloneNode();full.loading='eager';content.replaceChildren(full);viewer.style.display='flex';});});if(close)close.addEventListener('click',()=>{viewer.style.display='none';content.replaceChildren();});if(viewer)viewer.addEventListener('click',e=>{if(e.target===viewer){viewer.style.display='none';content.replaceChildren();}});}
+  function initIntro(){
+    const overlay=$('#intro-screen'),video=$('#intro-video');
+    if(!overlay||!video)return;
+    const skip=$('.overlay-skip',overlay),mute=$('.intro-mute',overlay);
+    let fallback=null;
+    const close=()=>{overlay.style.display='none';try{video.pause();}catch(_){}};
+    const showFallback=(message)=>{
+      video.style.display='none';
+      if(!fallback){
+        fallback=document.createElement('div');
+        fallback.setAttribute('role','status');
+        Object.assign(fallback.style,{position:'absolute',inset:'0',display:'grid',placeItems:'center',padding:'28px',textAlign:'center',color:'#fff',background:'#090b14',fontSize:'14px'});
+        overlay.appendChild(fallback);
+      }
+      fallback.textContent=message;
+    };
+    const showPlayFallback=()=>{
+      showFallback('Tap here to play the introduction');
+      fallback.style.cursor='pointer';
+      fallback.addEventListener('click',()=>{
+        video.style.display='block';
+        const attempt=video.play();
+        if(attempt&&typeof attempt.then==='function')attempt.then(()=>fallback.remove()).catch(()=>showFallback('Introduction video could not play. Tap Skip to continue.'));
+      },{once:true});
+    };
+    overlay.style.display='flex';
+    overlay.style.zIndex='75';
+    video.muted=true;
+    video.playsInline=true;
+    video.setAttribute('playsinline','');
+    video.setAttribute('muted','');
+    video.setAttribute('autoplay','');
+    if(skip){
+      Object.assign(skip.style,{position:'absolute',top:'max(10px, env(safe-area-inset-top))',right:'10px',left:'auto',padding:'2px 3px',border:'0',background:'transparent',boxShadow:'none',color:'rgba(255,255,255,.78)',fontSize:'10px',lineHeight:'1',opacity:'.8'});
+      skip.addEventListener('click',close,{once:true});
+    }
+    if(mute){
+      Object.assign(mute.style,{position:'absolute',top:'max(10px, env(safe-area-inset-top))',right:'auto',left:'10px',bottom:'auto',padding:'2px 3px',border:'0',background:'transparent',boxShadow:'none',color:'rgba(255,255,255,.78)',fontSize:'13px',lineHeight:'1',opacity:'.8'});
+      mute.addEventListener('click',()=>{
+        video.muted=!video.muted;
+        mute.textContent=video.muted?'♪':'♫';
+        mute.setAttribute('aria-label',video.muted?'Unmute introduction video':'Mute introduction video');
+      });
+    }
+    video.addEventListener('error',()=>showFallback('Introduction video is unavailable. Tap Skip to continue.'),{once:true});
+    video.addEventListener('ended',close,{once:true});
+    try{
+      const attempt=video.play();
+      if(attempt&&typeof attempt.catch==='function')attempt.catch(showPlayFallback);
+    }catch(_){showPlayFallback();}
+  }
+  function initTimer(){const display=$('.timer-display'),toggle=$('#timer-toggle'),reset=$('#timer-reset');if(!display||!toggle||!reset)return;let remaining=1500,running=false,interval=null;const render=()=>{display.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');toggle.textContent=running?'Pause':'Start focus';};const stop=()=>{running=false;if(interval!==null)clearInterval(interval);interval=null;render();};toggle.addEventListener('click',()=>{if(running){stop();return;}if(remaining<=0)remaining=1500;running=true;render();interval=setInterval(()=>{remaining=Math.max(0,remaining-1);render();if(remaining===0){stop();showToast('Focus session complete.');}},1000);});reset.addEventListener('click',()=>{stop();remaining=1500;render();});$$('.timer-presets [data-minutes]').forEach(btn=>btn.addEventListener('click',()=>{stop();remaining=Number(btn.dataset.minutes)*60;$$('.timer-presets button').forEach(b=>b.classList.toggle('selected',b===btn));render();}));render();}
+  function initThemes(){const key='my-life-system-theme',valid=['green','blue','purple','yellow'];let selected='blue';try{const saved=localStorage.getItem(key);if(valid.includes(saved))selected=saved;}catch(_){}const apply=name=>{selected=name;document.body.dataset.theme=name;$$('.theme-swatch').forEach(btn=>btn.classList.toggle('is-selected',btn.classList.contains('theme-'+name)));try{localStorage.setItem(key,name);}catch(_){}};$$('.theme-swatch').forEach(btn=>btn.addEventListener('click',()=>{const name=valid.find(n=>btn.classList.contains('theme-'+n));if(name)apply(name);}));apply(selected);}
   function initMaths(){const q=$('#math-question'),a=$('#math-answer'),feedback=$('#math-feedback');let answer=20;const next=()=>{const x=10+Math.floor(Math.random()*40),y=5+Math.floor(Math.random()*35);answer=x+y;q.textContent=x+' + '+y+' = ?';a.value='';feedback.textContent='Solve to warm up your focus.';};$('#math-new')?.addEventListener('click',next);$('#math-check')?.addEventListener('click',()=>{if(!a.value){feedback.textContent='Enter your answer first.';return;}feedback.textContent=Number(a.value)===answer?'Correct. Nice work!':'Not quite. Try again.';});next();}
   function initMusic(){const audio=$('#focus-audio'),track=$('#music-track'),toggle=$('#music-toggle');if(!audio||!track||!toggle)return;const setTrack=()=>{audio.pause();audio.src=track.value;toggle.textContent='Play music';};track.addEventListener('change',setTrack);toggle.addEventListener('click',async()=>{if(!audio.src||!audio.src.endsWith(track.value))setTrack();if(!audio.paused){audio.pause();toggle.textContent='Play music';}else{try{await audio.play();toggle.textContent='Pause music';}catch(_){showToast('Music could not play on this device.');}}});audio.addEventListener('ended',()=>{toggle.textContent='Play music';});setTrack();}
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
     document.documentElement.dataset.v2Initialized = 'true';
-    initNavigation(); initTasks(); initCalendar(); initAuth(); initImages(); initTimer(); initThemes(); initMaths(); initMusic(); initIntro();
+    initIntro(); initNavigation(); initTasks(); initCalendar(); initAuth(); initImages(); initTimer(); initThemes(); initMaths(); initMusic();
     if (state) { updateDashboard(); showPage('home'); }
     const initial = location.hash.replace('#','');
     if (state && initial) showPage(initial);
