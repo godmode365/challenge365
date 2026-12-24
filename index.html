@@ -330,7 +330,7 @@ if(!migration.ok){$("loginMsg").textContent="One or more accounts could not be m
 var sessionName="";try{sessionName=sessionStorage.getItem("leaderUser")||"";}catch(e){}
 var remembered="";try{remembered=localStorage.getItem(REMEMBER_KEY)||"";}catch(e){}
 var candidate=remembered;
-if(candidate&&acc[candidate]&&validAccountRecord(acc[candidate])&&typeof acc[candidate].salt==="string"&&typeof acc[candidate].verifier==="string"){
+if(candidate&&acc[candidate]&&validAccountRecord(acc[candidate])&&typeof acc[candidate].salt==="string"&&/^[0-9a-f]{32}$/i.test(acc[candidate].salt)&&typeof acc[candidate].verifier==="string"&&/^[0-9a-f]{64}$/i.test(acc[candidate].verifier)){
 user=candidate;try{sessionStorage.setItem("leaderUser",candidate);}catch(e){}
 $("loginPage").style.display="none";enter();return;
 }
