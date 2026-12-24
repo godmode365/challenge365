@@ -77,7 +77,8 @@ nav a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:900;f
 @keyframes villainPulse{to{transform:scale(1.035)}}
 body.screenShake{animation:screenJolt .38s linear 2}
 @keyframes screenJolt{0%,100%{transform:translate(0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,-3px)}}
-</style><link rel="stylesheet" href="./polish.css?v=4"></head><body>
+</style><link rel="stylesheet" href="./polish.css?v=4">
+<link rel="stylesheet" href="./additions.css?v=1"></head><body>
 
 <!-- ===== SPLASH ANIMATION ===== -->
 <div id="splash"><div class="logo">365</div>
@@ -757,11 +758,26 @@ function restoreUserData(file){
 window.backupUserData=backupUserData;
 var restoreInput=$("restoreDataFile");if(restoreInput)restoreInput.addEventListener("change",function(){if(this.files&&this.files[0])restoreUserData(this.files[0]);});
 /* ===== PWA SERVICE WORKER REGISTRATION ===== */
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=4").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js?v=5").catch(function(){/* Browser-only mode remains available if install support is unavailable. */});});}
 
 window.addEventListener("resize",function(){if(window.currentPage==="graph")drawGraph(window.graphMode||1);});
 showPage("home");
 if(!user||!acc[user]){Object.keys(pages).forEach(function(k){pages[k].style.display="none";});}
 refreshSong();
+window.life365Bridge = {
+ getData: function(){ return S; },
+ getAccount: function(){ return user; },
+ getTasks: function(){ return T; },
+ getToday: function(){ return today; },
+ dateKey: function(d){ return K(d); },
+ scoreFor: function(key){ return score(S.days[key] || null); },
+ getStreak: function(){ return streak(); },
+ getXP: function(){ return xp(); },
+ save: function(){ save(); },
+ render: function(){ render(); },
+ showPage: function(name){ showPage(name); },
+ setTheme: function(color){ setTheme(color); },
+ migratePremiumThemeOnce: function(){ if(!user || !acc[user] || !acc[user].data) return; var data = acc[user].data; if(data.premiumThemeMigrated === true) return; data.theme = "#6D5BFF"; data.premiumThemeMigrated = true; S.theme = "#6D5BFF"; save(); render(); }
+};
 })();
-</script><script src="./polish.js?v=4" defer></script></body></html>
+</script><script src="./polish.js?v=5" defer></script></body></html>
