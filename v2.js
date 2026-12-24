@@ -215,11 +215,16 @@
     if (index < 0 || index >= 12) return;
     const day = getDay(), wasDone = Boolean(day.tasks[index]);
     day.tasks[index] = !wasDone;
+    const justCompleted = !wasDone && day.tasks.every(Boolean);
     if (!wasDone) {
       if (!day.earnedTasks[index]) { day.earnedTasks[index] = true; state.totalXP = calculateXP()+10; }
       speakCompletion();
     }
-    updatePerfectDay(); updateDashboard(); saveAppState();
+    updatePerfectDay();
+    const celebrateNow = justCompleted && state.lastCelebratedDay !== todayKey();
+    if (celebrateNow) state.lastCelebratedDay = todayKey();
+    updateDashboard(); saveAppState();
+    if (celebrateNow) showDayComplete();
   }
   function addWaterGlass(glass) {
     const glasses = $$('.water-glasses span'), index = glasses.indexOf(glass);
@@ -323,7 +328,8 @@
         diagnostic.style.cssText='display:block;padding:8px;overflow-wrap:anywhere;font-size:10px;color:var(--muted,#aaa);';
         slot.replaceChildren(diagnostic);
       };
-      slot.addEventListener('click',()=>{
+      slot.addEventListener('click',event=>{
+        if(slot.dataset.secretHoldTriggered==='1'){delete slot.dataset.secretHoldTriggered;event.preventDefault();event.stopImmediatePropagation();return;}
         if(!content||!viewer||!img.naturalWidth)return;
         const full=img.cloneNode();full.loading='eager';content.replaceChildren(full);setOverlay(viewer,true);
       });
@@ -398,6 +404,12 @@
     }
     window.setTimeout(()=>{if(layer&&layer.isConnected)layer.remove();},1900);
   }
+  function showDayComplete(){
+    const screen=$('#day-complete-screen'),layer=$('#celebration-confetti');if(!screen||!layer)return;
+    $('#celebration-tasks').textContent='12/12';$('#celebration-score').textContent=calculateScore()+'/100';$('#celebration-streak').textContent=String(calculateStreak());layer.replaceChildren();
+    for(let i=0;i<64;i++){const p=document.createElement('i');p.className='celebration-confetti-piece';p.style.left=(Math.random()*100)+'%';p.style.setProperty('--fall',(75+Math.random()*45)+'vh');p.style.setProperty('--spin',(360+Math.random()*720)+'deg');p.style.animationDelay=(Math.random()*.9)+'s';p.style.background=['#ffcf70','#7de3c0','#91a4ff','#f28ac7','#fff'][i%5];layer.appendChild(p);}
+    screen.hidden=false;setOverlay(screen,true);screen.classList.remove('is-celebrating');void screen.offsetWidth;screen.classList.add('is-celebrating');let done=false,timer=null;const close=()=>{if(done)return;done=true;if(timer!==null)clearTimeout(timer);setOverlay(screen,false);screen.classList.remove('is-celebrating');};screen.addEventListener('click',close,{once:true});timer=window.setTimeout(close,4000);
+  }
   function initMaths(){
     const q=$('#math-question'),a=$('#math-answer'),feedback=$('#math-feedback'),check=$('#math-check');
     if(!q||!a||!feedback||!check)return;
@@ -413,7 +425,7 @@
     next();
   }
   function initSecret(){
-    const trigger=$('#secret-rank-trigger'),overlay=$('#secret-screen'),panel=$('#secret-pin-panel'),gallery=$('#secret-gallery');
+    const trigger=$('[data-image-slot="IMG6"]'),overlay=$('#secret-screen'),panel=$('#secret-pin-panel'),gallery=$('#secret-gallery');
     const input=$('#secret-pin-input'),submit=$('#secret-pin-submit'),title=$('#secret-pin-title'),feedback=$('#secret-pin-feedback');
     const close=$('#secret-close'),key='my-life-secret-pin-v1';
     if(!trigger||!overlay||!panel||!gallery||!input||!submit)return;
@@ -421,12 +433,14 @@
     const cancelHold=()=>{if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null;}};
     const open=()=>{
       if(opened)return;opened=true;
+      trigger.dataset.secretHoldTriggered='1';
       const hasPin=Boolean(localStorage.getItem(key));mode=hasPin?'verify':'create';
       panel.hidden=false;gallery.hidden=true;input.value='';feedback.textContent='';
       title.textContent=hasPin?'Enter PIN':'Create PIN';submit.textContent=hasPin?'Unlock':'Save PIN';
       setOverlay(overlay,true);input.focus();
     };
     const startHold=event=>{if(event&&event.button!==undefined&&event.button!==0)return;cancelHold();holdTimer=window.setTimeout(open,2000);};
+    trigger.style.touchAction='pan-y';
     trigger.addEventListener('contextmenu',event=>event.preventDefault());trigger.addEventListener('selectstart',event=>event.preventDefault());
     trigger.addEventListener('pointerdown',startHold);
     ['pointerup','pointerleave','pointercancel','contextmenu'].forEach(type=>trigger.addEventListener(type,event=>{cancelHold();if(type==='contextmenu')event.preventDefault();}));
