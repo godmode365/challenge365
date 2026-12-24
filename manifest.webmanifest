@@ -1,9 +1,9 @@
 {
-  "id": "./",
+  "id": "./v2.html",
   "name": "MY LIFE SYSTEM 365",
   "short_name": "LIFE 365",
   "description": "A daily 365-day personal progress system.",
-  "start_url": "./",
+  "start_url": "./v2.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
