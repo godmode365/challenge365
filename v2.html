@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="v2.css">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -46,7 +46,7 @@
           <article class="stat-card score-card"><span class="stat-label">TODAY SCORE</span><strong class="stat-value">0<span class="stat-unit">/100</span></strong><div class="meter"><span style="width:0%"></span></div><small>Every completed task counts</small></article>
           <article class="stat-card"><span class="stat-label">TOTAL XP</span><strong class="stat-value">0 <span class="stat-unit">XP</span></strong><small>Earned through consistency</small></article>
           <article class="stat-card"><span class="stat-label">LEVEL</span><strong class="stat-value">01</strong><small>New beginning</small></article>
-          <article class="stat-card"><span class="stat-label">RANK</span><strong class="stat-value rank-value">Starter</strong><small>Your journey, your pace</small></article>
+          <article class="stat-card rank-secret-trigger" id="secret-rank-trigger" aria-label="Hold for private rank access"><span class="stat-label">RANK</span><strong class="stat-value rank-value">Starter</strong><small>Hold 2 seconds for private access</small></article>
         </div>
 
         <div class="streak-card">
@@ -105,13 +105,13 @@
         <div class="page-heading"><div><p class="eyebrow">LOOK HOW FAR YOU'VE COME</p><h1 id="progress-title">Your <span>Progress</span></h1></div><span class="date-label">365 DAY VIEW</span></div>
         <div class="progress-backdrop media-frame" data-image-slot="IMG5" aria-label="Progress background artwork"><img src="Meta_AI_981607985_1685142331346096_1573296004665294258_n_20261224_135311.webp" alt="IMG5 artwork" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span></div>
         <div class="chart-grid">
-          <article class="chart-card"><div class="chart-title"><div><p class="eyebrow">CONSISTENCY</p><h2>Daily Completion</h2></div><span class="chart-period">7 DAYS</span></div><div class="chart-placeholder" data-chart="daily-completion"><span>Daily completion graph</span></div></article>
-          <article class="chart-card"><div class="chart-title"><div><p class="eyebrow">GROWTH</p><h2>Cumulative XP</h2></div><span class="chart-period">ALL TIME</span></div><div class="chart-placeholder" data-chart="cumulative-xp"><span>Cumulative XP graph</span></div></article>
+          <article class="chart-card"><div class="chart-title"><div><p class="eyebrow">CONSISTENCY</p><h2>Daily Completion</h2></div><span class="chart-period">7 DAYS</span></div><div class="chart-placeholder" data-chart="daily-completion" aria-label="Daily completion for the last seven days"></div></article>
+          <article class="chart-card"><div class="chart-title"><div><p class="eyebrow">GROWTH</p><h2>Cumulative XP</h2></div><span class="chart-period">ALL TIME</span></div><div class="chart-placeholder" data-chart="cumulative-xp" aria-label="Cumulative XP graph"></div></article>
         </div>
         <article class="calendar-card"><div class="section-heading"><div><p class="eyebrow">THE LONG GAME</p><h2>365-Day Calendar</h2></div><span class="subtle-note">DAY 1 — DAY 365</span></div><div class="calendar-grid" id="year-calendar" aria-label="Calendar from Day 1 to Day 365"></div><div class="calendar-legend"><span><i class="legend-dot empty"></i> Not started</span><span><i class="legend-dot done"></i> Completed</span></div></article>
         <button class="boss-launch-button" id="boss-launch" type="button">Enter Boss Challenge <span aria-hidden="true">↗</span></button>
-        <article class="badges-card"><div class="section-heading"><div><p class="eyebrow">MILESTONES</p><h2>Badges</h2></div><span class="subtle-note">EARN AS YOU GROW</span></div><div class="badge-grid"><div class="achievement"><span>✦</span><strong>First Step</strong><small>Day 1</small></div><div class="achievement"><span>◇</span><strong>7-Day Focus</strong><small>7 days</small></div><div class="achievement"><span>✧</span><strong>30-Day Rhythm</strong><small>30 days</small></div><div class="achievement"><span>⬡</span><strong>100-Day Mark</strong><small>100 days</small></div></div></article>
-        <article class="weekly-card"><p class="eyebrow">REFLECT & RESET</p><h2>Weekly Review</h2><p>Notice your wins, learn from the hard days, and choose one improvement for next week.</p><div class="review-lines"><span>Wins this week</span><span>What I learned</span><span>One focus for next week</span></div></article>
+        <article class="badges-card"><div class="section-heading"><div><p class="eyebrow">MILESTONES</p><h2>Badges</h2></div><span class="subtle-note">EARN AS YOU GROW</span></div><div class="badge-grid"><div class="achievement" data-badge="1"><span>✦</span><strong>First Step</strong><small>1 completed day</small></div><div class="achievement" data-badge="7"><span>◇</span><strong>7-Day Focus</strong><small>7 completed days</small></div><div class="achievement" data-badge="30"><span>✧</span><strong>30-Day Rhythm</strong><small>30 completed days</small></div><div class="achievement" data-badge="100"><span>⬡</span><strong>100-Day Mark</strong><small>100 completed days</small></div></div></article>
+        <article class="weekly-card"><p class="eyebrow">REFLECT & RESET</p><h2>Weekly Review</h2><p>Notice your wins, learn from the hard days, and choose one improvement for next week.</p><div class="review-lines"><label>Wins this week<textarea id="review-wins" rows="2" placeholder="What went well?"></textarea></label><label>What I learned<textarea id="review-learned" rows="2" placeholder="What did you learn?"></textarea></label><label>One focus for next week<textarea id="review-focus" rows="2" placeholder="What will you focus on?"></textarea></label></div></article>
       </section>
 
       <section class="page" id="page-focus" data-page="focus" aria-labelledby="focus-title" hidden>
@@ -128,9 +128,8 @@
         <div class="page-heading"><div><p class="eyebrow">YOUR SPACE</p><h1>Your <span>Profile</span></h1></div><span class="date-label">SETTINGS</span></div>
         <article class="profile-card"><div class="avatar-mark">M</div><div><span class="mini-label">YOUR ACCOUNT</span><h2>My Journey</h2><p>Day 1 of becoming more consistent.</p></div></article>
         <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Choose a theme</h2></div></div><div class="theme-options"><button class="theme-swatch theme-green" type="button" aria-label="Green theme"></button><button class="theme-swatch theme-blue is-selected" type="button" aria-label="Blue theme"></button><button class="theme-swatch theme-purple" type="button" aria-label="Purple theme"></button><button class="theme-swatch theme-yellow" type="button" aria-label="Yellow theme"></button></div><p class="settings-hint">Default theme: blue-violet</p></article>
-        <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">KEEP YOUR DATA SAFE</p><h2>Backup & Restore</h2></div></div><div class="settings-actions"><button class="settings-action" type="button"><span>⇧</span><strong>Backup data</strong><small>Save a copy of your progress</small></button><button class="settings-action" type="button"><span>⇩</span><strong>Restore data</strong><small>Load a saved backup</small></button></div></article>
-        <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>More tools</h2></div></div><div class="settings-link">＋ <span><strong>Install App</strong><small>Add this tracker to your device</small></span><b>›</b></div><div class="settings-link">↗ <span><strong>Share poster</strong><small>Share your daily progress</small></span><b>›</b></div></article>
-        <article class="secret-entry"><span class="mini-label">PRIVATE AREA</span><p>Keep your personal challenge space secure.</p><div class="secret-rank secret-rank-trigger" id="secret-rank-trigger" role="button" tabindex="0" aria-label="Open private rank access">RANK</div></article>
+        <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">KEEP YOUR DATA SAFE</p><h2>Backup & Restore</h2></div></div><div class="settings-actions"><button class="settings-action" id="backup-button" type="button"><span>⇧</span><strong>Backup data</strong><small>Download a copy of your progress</small></button><button class="settings-action" id="restore-button" type="button"><span>⇩</span><strong>Restore data</strong><small>Choose and confirm a backup</small></button><input id="restore-file" type="file" accept="application/json,.json" hidden></div></article>
+        <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>More tools</h2></div></div><button class="settings-link settings-link-button" id="install-button" type="button">＋ <span><strong>Install App</strong><small>Add this tracker to your device</small></span><b>›</b></button><button class="settings-link settings-link-button" id="poster-button" type="button">↗ <span><strong>Share poster</strong><small>Create a 9:16 progress story</small></span><b>›</b></button></article>
       </section>
     </main>
 
@@ -197,6 +196,7 @@
     </div>
   </section>
 
+  <section class="poster-overlay" id="poster-screen" aria-label="Progress poster preview" hidden><div class="poster-panel"><button type="button" id="poster-close" aria-label="Close poster">×</button><canvas id="progress-poster" width="1080" height="1920"></canvas><div class="poster-actions"><button type="button" id="poster-download">Download poster</button><button type="button" id="poster-share">Share poster</button></div></div></section>
   <div class="image-viewer" id="image-viewer" aria-label="Expanded image view"><button type="button" aria-label="Close image">×</button><div class="viewer-content"></div></div>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
   <script src="v2.js" defer></script>
