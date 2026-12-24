@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11152b">
+<title>MY LIFE SYSTEM 365</title>
+<style>
+:root{--bg:#090d1d;--panel:#151b35;--panel2:#1d2545;--line:#303b65;--text:#f4f6ff;--muted:#aab4d1;--accent:#8275ff;--gold:#f5c96a;--good:#4dd7a0;--bad:#ff7188}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(circle at 10% 0%,#20244c 0,#090d1d 42%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding:16px 14px 100px}
+button,input,textarea,select{font:inherit}
+button{border:0;border-radius:13px;padding:12px 15px;background:var(--accent);color:#fff;font-weight:800;cursor:pointer}
+button:active{transform:scale(.98)}
+button.secondary{background:#293253;border:1px solid var(--line)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+button.danger{background:#783349}
+input,textarea,select{width:100%;padding:12px 13px;margin:6px 0;background:#0c1228;color:var(--text);border:1px solid var(--line);border-radius:12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+label{display:block;color:var(--muted);font-size:13px;margin-top:8px}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(28px,7vw,42px);line-height:1.12;margin-bottom:8px}h2{font-size:21px;margin-bottom:10px}h3{font-size:16px;margin-bottom:8px}
+.small,.muted{color:var(--muted);font-size:13px}.eyebrow{color:#b7adff;font-weight:900;letter-spacing:.12em;font-size:11px}
+.card{background:linear-gradient(145deg,#1a2140ed,#11172feF);border:1px solid var(--line);border-radius:20px;padding:16px;margin:13px 0;box-shadow:0 12px 30px #0003}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stat{background:#0e1530;border:1px solid var(--line);border-radius:15px;padding:12px;text-align:center}.stat strong{display:block;font-size:24px;color:var(--gold)}
+.pill{display:inline-block;border:1px solid #7066c9;color:#d5d0ff;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:900}
+.progress{height:10px;background:#303956;border-radius:99px;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,#776bff,#50d6b0);width:0}
+.hidden{display:none!important}.page{display:none}.page.active{display:block}
+nav{position:fixed;z-index:20;bottom:9px;left:9px;right:9px;display:flex;gap:3px;padding:8px;background:#10162bed;border:1px solid var(--line);border-radius:17px;backdrop-filter:blur(14px);overflow-x:auto}
+nav button{flex:1;min-width:52px;padding:8px 4px;background:transparent;color:var(--muted);font-size:11px}
+nav button.active{background:#302c60;color:#fff}
+.task{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #ffffff12}
+.task:last-child{border:0}.task input{width:23px;height:23px;accent-color:var(--good);margin:0;flex:0 0 23px}
+.task.done .taskname{text-decoration:line-through;color:#8491ad}.taskname{font-weight:750;flex:1}
+.task small{display:block;color:var(--muted);font-size:11px}.task .edit{padding:7px 9px;background:#293253;font-size:12px}
+.ring{width:142px;height:142px;border-radius:50%;margin:14px auto;display:grid;place-items:center;background:conic-gradient(var(--accent) var(--p),#303956 0);position:relative}
+.ring:before{content:"";position:absolute;inset:10px;background:#151b35;border-radius:50%}.ring div{position:relative;text-align:center}.ring strong{font-size:34px;display:block}
+.heat{display:grid;grid-template-columns:repeat(13,1fr);gap:4px}.heat span{aspect-ratio:1;border-radius:4px;background:#303956}.heat span.done{background:#48c99b}.heat span.today{outline:2px solid var(--gold)}
+.water{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.water button{padding:8px 0;background:#162d49;border:1px solid #3179b0}.water button.full{background:#287db2}
+.timer{font-size:58px;font-weight:900;text-align:center;letter-spacing:.04em;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid #ffffff16}th{color:#c8c2ff}
+.modal{position:fixed;inset:0;background:#020515d9;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}.modal.open{display:flex}.modalbox{width:min(440px,100%);max-height:90vh;overflow:auto;background:#171e3a;border:1px solid #555b91;border-radius:20px;padding:18px}
+.toast{position:fixed;z-index:70;top:12px;left:50%;transform:translate(-50%,-150%);background:#e8fff6;color:#10271e;border-radius:99px;padding:10px 16px;font-weight:800;transition:.25s}.toast.show{transform:translate(-50%,0)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+#poster{width:100%;height:auto;border-radius:12px;background:#080d1e}
+.note{background:#0d1430;border:1px solid var(--line);border-radius:13px;padding:12px;margin:8px 0}
+.private-wall{font-size:19px;font-weight:850;text-align:center;padding:22px 10px;color:#e5dcff}
+@media(min-width:760px){body{max-width:760px;margin:auto;padding-top:28px}.heat{grid-template-columns:repeat(20,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="toast" class="toast" role="status"></div>
+<section id="auth" class="page active">
+<div class="card" style="margin-top:9vh">
+<div class="eyebrow">365 DAYS · ONE SYSTEM</div><h1>MY LIFE <span style="color:#9b90ff">SYSTEM</span></h1>
+<p class="muted">Build steady habits. Track progress. Keep moving forward.</p>
+<div id="authFields">
+<label>Account name</label><input id="accountName" maxlength="24" autocomplete="username" placeholder="Your name">
+<label>Six digit password</label><input id="accountPassword" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="6 digits">
+<label style="display:flex;align-items:center;gap:8px"><input id="remember" type="checkbox" checked style="width:auto;margin:0"> Remember me on this device</label>
+<div class="actions" style="margin-top:12px"><button onclick="login()">Log in</button><button class="secondary" onclick="createAccount()">Create account</button></div>
+<p id="authMessage" class="small" aria-live="polite"></p><div id="accountChoices"></div>
+</div>
+</div>
+</section>
+<main id="app" class="hidden">
+<header class="card">
+<div class="row"><div><div class="eyebrow">MY LIFE SYSTEM 365</div><h1 id="greeting">Welcome</h1></div><span class="pill" id="dayLabel">DAY 1 / 365</span></div>
+<p class="muted" id="phaseLabel">Your next step starts today.</p>
+<div class="ring" id="scoreRing" style="--p:0deg"><div><strong id="scoreText">0%</strong><small>DAILY SCORE</small></div></div>
+<div class="progress"><span id="scoreBar"></span></div>
+<div class="grid" style="margin-top:12px">
+<div class="stat"><span class="muted">Streak</span><strong id="streakValue">0</strong></div>
+<div class="stat"><span class="muted">Total XP</span><strong id="xpValue">0</strong></div>
+<div class="stat"><span class="muted">Level</span><strong id="levelValue">1</strong></div>
+<div class="stat"><span class="muted">Rank</span><strong id="rankValue" style="font-size:17px">Beginner</strong></div>
+</div>
+<p class="small" id="nextTask"></p>
+</header>
+<section id="homePage" class="page active">
+<div class="card"><h2>Today Focus</h2><p id="focusLine" class="muted">Choose the most important task for today.</p><input id="topThree" maxlength="120" placeholder="Your top priority today" oninput="saveData()"><div class="row"><button onclick="showPage('tasks')">Open today's tasks</button><button class="secondary" onclick="showPage('timer')">Focus timer</button></div></div>
+<div class="card"><h2>Water tracker</h2><p class="small">Tap a glass when you drink water.</p><div id="waterGrid" class="water"></div><p id="waterCount" class="small"></p></div>
+<div class="card"><h2>Daily reflection</h2><label>How was today?</label><select id="mood" onchange="saveData()"><option value="">Choose mood</option><option value="1">1 · Difficult</option><option value="2">2 · Low</option><option value="3">3 · Okay</option><option value="4">4 · Good</option><option value="5">5 · Great</option></select><label>Daily challenge</label><input id="challenge" maxlength="120" placeholder="One small challenge"><button onclick="completeChallenge()">Mark challenge complete · +15 XP</button></div>
+<div class="card"><h2>365-day plan</h2><div id="monthPlan"></div><p class="small">Checkpoints: Day 1, 90, 180 and 365.</p><label>Checkpoint reflection</label><textarea id="checkpoint" rows="2" maxlength="500" placeholder="What changed? What will you improve?"></textarea><button class="secondary" onclick="saveCheckpoint()">Save reflection</button></div>
+</section>
+<section id="tasksPage" class="page">
+<div class="card"><div class="row"><h2>Today's System</h2><button class="secondary" onclick="resetToday()">Reset today</button></div><p class="small">Each completed item adds XP. Your daily score is based on completed items.</p><div id="taskList"></div></div>
+<div class="card"><h2>Revision planner</h2><label>Topic to revise</label><input id="revisionTopic" placeholder="Subject or topic"><button onclick="addRevision()">Add revision dates</button><div id="revisionList"></div></div>
+</section>
+<section id="timerPage" class="page">
+<div class="card"><h2>Focus Timer</h2><div class="actions"><button onclick="setTimer(50)">50 min study</button><button class="secondary" onclick="setTimer(25)">25 min focus</button><button class="secondary" onclick="setTimer(10)">10 min break</button></div><div class="timer" id="timerText">50:00</div><div class="actions"><button onclick="startTimer()">Start</button><button class="secondary" onclick="pauseTimer()">Pause</button><button class="ghost" onclick="resetTimer()">Reset</button></div><p class="small" id="timerStatus">Ready when you are.</p></div>
+<div class="card"><h2>Study log</h2><label>Minutes studied</label><input id="studyMinutes" type="number" min="0" max="1440" placeholder="Minutes"><label>Subject or skill</label><input id="studySubject" maxlength="50" placeholder="What did you work on?"><button onclick="saveStudyLog()">Save study session</button><div id="studyHistory"></div></div>
+</section>
+<section id="graphPage" class="page">
+<div class="card"><h2>Performance graph</h2><canvas id="graph" width="700" height="250" style="width:100%;height:auto"></canvas><p class="small">Daily completion score for the latest 14 days.</p></div>
+<div class="card"><h2>365-day calendar</h2><div id="heatmap" class="heat"></div><p class="small">Green = day with 60% or more completed. Gold outline = today.</p></div>
+<div class="card"><h2>Achievements</h2><div id="badges"></div></div>
+<div class="card"><h2>Weekly review</h2><div id="weeklyReview"></div><label>What worked this week?</label><textarea id="weeklyNote" rows="3" maxlength="500"></textarea><button onclick="saveWeeklyReview()">Save weekly review</button></div>
+</section>
+<section id="progressPage" class="page">
+<div class="card"><h2>Progress and data</h2><div class="grid"><div class="stat"><span class="muted">Days used</span><strong id="daysUsed">0</strong></div><div class="stat"><span class="muted">Completed days</span><strong id="goodDays">0</strong></div></div><h3 style="margin-top:16px">Theme</h3><div class="actions"><button onclick="setTheme('#8275ff')">Blue violet</button><button onclick="setTheme('#38bdf8')">Blue</button><button onclick="setTheme('#4dd7a0')">Green</button><button onclick="setTheme('#f5b95e')">Gold</button></div><h3 style="margin-top:18px">Backup and restore</h3><div class="actions"><button onclick="backupData()">Download backup</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">Restore backup</button></div><input id="restoreFile" type="file" accept=".json,application/json" hidden onchange="restoreData(event)"><p class="small">A backup contains your account progress and app records. It does not contain your login password or device session.</p></div>
+<div class="card"><h2>Diary</h2><label>Today's entry</label><textarea id="diaryText" rows="5" maxlength="3000" placeholder="Write your thoughts..."></textarea><button onclick="saveDiary()">Save diary entry</button><div id="diaryHistory"></div></div>
+<div class="card"><h2>Money log</h2><div class="row"><select id="moneyType"><option value="expense">Expense</option><option value="income">Income</option></select><input id="moneyAmount" type="number" min="0" step="0.01" placeholder="Amount"></div><input id="moneyCategory" maxlength="40" placeholder="Category"><input id="moneyNote" maxlength="100" placeholder="Short note"><button onclick="addMoney()">Add record</button><div id="moneySummary"></div></div>
+<div class="card"><h2>Activity log</h2><input id="activityName" maxlength="60" placeholder="Activity"><div class="row"><input id="activityMinutes" type="number" min="0" max="600" placeholder="Minutes"><input id="activityNote" maxlength="100" placeholder="Notes"></div><button onclick="addActivity()">Save activity</button><div id="activityHistory"></div></div>
+<div class="card"><h2>Account</h2><p class="small" id="accountLabel"></p><button class="danger" onclick="logout()">Log out</button></div>
+</section>
+<section id="sharePage" class="page">
+<div class="card"><h2>Share your progress</h2><label>Social handle (optional)</label><input id="socialHandle" maxlength="30" placeholder="@yourname" oninput="saveData()"><canvas id="poster" width="900" height="1500"></canvas><div class="actions"><button onclick="makePoster()">Refresh poster</button><button class="secondary" onclick="downloadPoster()">Download</button><button class="ghost" onclick="sharePoster()">Share</button></div></div>
+</section>
+<section id="musicPage" class="page">
+<div class="card"><h2>Music</h2><p class="small">Choose a track and press play. Audio never starts automatically.</p><audio id="musicPlayer" controls preload="none" style="width:100%"></audio><div class="actions"><button onclick="playTrack('AUD-20261223-WA0001.mp3')">Track 1</button><button class="secondary" onclick="playTrack('AUD-20261223-WA0002.mp3')">Track 2</button></div></div>
+<div class="card"><h2>Boss videos</h2><p class="small">Play a video when you choose.</p><video id="bossVideo" controls playsinline preload="none" style="width:100%;border-radius:12px"></video><div class="grid"><button onclick="playBoss(1)">Boss 1</button><button onclick="playBoss(2)">Boss 2</button><button onclick="playBoss(3)">Boss 3</button><button onclick="playBoss(4)">Boss 4</button></div></div>
+</section>
+<section id="gamePage" class="page"><div class="card"><h2>Maths game</h2><p id="mathQuestion" style="font-size:25px;font-weight:900"></p><input id="mathAnswer" type="number" placeholder="Your answer"><button onclick="checkMath()">Check answer</button><button class="secondary" onclick="newMath()">New question</button><p id="mathFeedback" class="small"></p></div></section>
+<section id="privatePage" class="page">
+<div class="card"><div class="row"><h2>Private</h2><button class="secondary" onclick="showPage('home')">Home</button></div>
+<div class="note"><h3>Motivation Wall</h3><div id="wallLine" class="private-wall">Small steps create lasting change.</div><button onclick="nextWall()">Next line</button><input id="wallInput" maxlength="120" placeholder="Add your own line"><button class="secondary" onclick="addWallLine()">Add line</button><div id="wallCustom"></div></div>
+<div class="note"><h3>Goal Vault</h3><textarea id="goalText" rows="3" maxlength="180" placeholder="Write your main goal"></textarea><label>Target date (optional)</label><input id="goalDate" type="date"><button onclick="saveGoal()">Save goal</button><p id="goalCountdown" class="small"></p></div>
+<div class="note"><h3>Private Notes</h3><input id="noteSearch" placeholder="Search notes" oninput="renderNotes()"><input id="noteTitle" maxlength="80" placeholder="Note title"><textarea id="noteBody" rows="4" maxlength="2000" placeholder="Write a note"></textarea><p id="noteCount" class="small">0 / 2000</p><button onclick="savePrivateNote()">Save note</button><div id="notesList"></div></div>
+<button class="secondary" onclick="changePin()">Change private PIN</button>
+</div>
+</section>
+</main>
+<nav id="nav" class="hidden">
+<button data-page="home" class="active" onclick="showPage('home')">Home</button><button data-page="tasks" onclick="showPage('tasks')">Tasks</button><button data-page="timer" onclick="showPage('timer')">Timer</button><button data-page="graph" onclick="showPage('graph')">Graph</button><button data-page="progress" onclick="showPage('progress')">More</button><button data-page="share" onclick="showPage('share')">Share</button>
+</nav>
+<div id="pinModal" class="modal"><div class="modalbox"><h2 id="pinTitle">Private access</h2><input id="pinCurrent" type="password" inputmode="numeric" maxlength="4" placeholder="Current four digit PIN"><input id="pinNew" type="password" inputmode="numeric" maxlength="4" placeholder="Create four digit PIN"><input id="pinConfirm" type="password" inputmode="numeric" maxlength="4" placeholder="Confirm PIN"><p id="pinMessage" class="small"></p><div class="actions"><button class="secondary" onclick="closePin()">Cancel</button><button onclick="submitPin()">Continue</button></div></div></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const DB="mls365_accounts_v2",SESSION="mls365_device_account_v2";
+const TASKS=[
+["wake","Wake at your planned time","habit"],["phone1","No phone for the first hour","habit"],["sun","Water and sunlight","habit"],["top3","Complete your top priority","habit"],["workout","Move your body safely","bonus"],["food","Balanced meals","habit"],["junk","Make a mindful food choice","habit"],["water","Drink water through the day","habit"],["study1","Study block 1 · 50 minutes","bonus"],["study2","Revision and active recall","bonus"],["skill","Skill practice · 30 minutes","bonus"],["read","Read five pages","habit"],["english","English practice · 10 minutes","habit"],["journal","Write a short journal entry","habit"],["plan","Plan tomorrow and prepare your bag","habit"],["sleep","Prepare for sleep on time","habit"]
+];
+const MONTHS=[["Sleep and wake","Build a steady sleep and morning routine."],["Body basics","Build simple, safe movement and recovery habits."],["Study system","Create focused and repeatable study blocks."],["Revision","Use active recall and spaced revision."],["English","Practice speaking, reading and writing."],["One skill","Choose one useful skill and practise it."],["Body level up","Keep consistent movement and recovery."],["Deep study","Improve concentration and reduce distractions."],["Money and life","Learn budgeting and practical life skills."],["Project","Build and finish a small personal project."],["Exam attack","Revise, practise and review weak areas."],["Reflect","Review progress and plan the next year."]];
+const DEFAULT_WALL=["Small steps create lasting change.","Consistency is stronger than a perfect start.","Focus on the next useful action.","Progress grows when you keep showing up.","Learn, practise, review, repeat."];
+let accounts={},account="",data=null,currentPage="home",timerSeconds=3000,timerStart=0,timerInterval=null,mathAnswer=0,wallIndex=0,noteEditId=null,pinMode="create";
+const dateKey=(d=new Date())=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const clone=x=>JSON.parse(JSON.stringify(x));
+function freshData(){return{start:dateKey(),days:{},theme:"#8275ff",revisions:[],study:[],diary:{},money:[],activities:[],weekly:{},checkpoints:{},private:{goal:"",goalDate:"",notes:[],customWall:[],pinSalt:"",pinHash:""},topThree:"",challenge:"",challengeDone:{},socialHandle:"",freeze:2};}
+function day(){if(!data.days[dateKey()])data.days[dateKey()]={ticks:{},water:0,mood:"",challenge:"",challengeDone:false};return data.days[dateKey()];}
+function dayNumber(){const a=new Date(data.start+"T00:00:00"),b=new Date(dateKey()+"T00:00:00");return Math.max(1,Math.min(365,Math.floor((b-a)/86400000)+1));}
+function completedCount(d){return d?TASKS.filter(t=>d.ticks&&d.ticks[t[0]]).length:0;}
+function score(d){return Math.round(completedCount(d)/TASKS.length*100);}
+function dayXP(d){if(!d)return 0;let n=0;TASKS.forEach(t=>{if(d.ticks&&d.ticks[t[0]])n+=t[2]==="bonus"?20:10;});if(d.challengeDone)n+=15;if(score(d)===100)n+=50;return n;}
+function totalXP(){return Object.values(data.days).reduce((s,d)=>s+dayXP(d),0);}
+function streak(){let n=0,dt=new Date();for(let i=0;i<365;i++){const k=dateKey(dt),d=data.days[k];if(d&&score(d)>=60){n++;dt.setDate(dt.getDate()-1);}else if(i===0){dt.setDate(dt.getDate()-1);const prev=data.days[dateKey(dt)];if(prev&&score(prev)>=60){n++;dt.setDate(dt.getDate()-1);}else break;}else break;}return n;}
+function rankFor(level){return level>=40?"Immortal":level>=25?"Master":level>=15?"Elite":level>=8?"Consistent":level>=3?"Disciplined":"Beginner";}
+function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2100);}
+function saveAccounts(){localStorage.setItem(DB,JSON.stringify(accounts));}
+function saveData(){if(!data||!account)return;data.topThree=$("topThree")?.value??data.topThree;data.socialHandle=$("socialHandle")?.value??data.socialHandle;data.challenge=day().challenge;data.days[dateKey()].mood=$("mood")?.value??day().mood;try{accounts[account].data=data;saveAccounts();}catch(e){toast("Storage is full. Export a backup and clear unused browser data.");}}
+function validName(s){return /^[a-zA-Z0-9 _.-]{2,24}$/.test(s);}
+function derivePin(pin,salt){return crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]).then(k=>crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:120000,hash:"SHA-256"},k,256)).then(b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join(""));}
+async function createAccount(){const name=$("accountName").value.trim(),pass=$("accountPassword").value;if(!validName(name)||!/^[0-9]{6}$/.test(pass)){$("authMessage").textContent="Use a 2–24 character account name and a six digit password.";return;}if(accounts[name]){$("authMessage").textContent="That account name already exists.";return;}const salt=crypto.getRandomValues(new Uint8Array(16)),hash=await derivePin(pass,salt);accounts[name]={salt:Array.from(salt),hash,data:freshData()};saveAccounts();await openAccount(name);toast("Account created.");}
+async function login(){const name=$("accountName").value.trim(),pass=$("accountPassword").value,a=accounts[name];if(!a||!/^[0-9]{6}$/.test(pass)){$("authMessage").textContent="Account name or password is incorrect.";return;}const hash=await derivePin(pass,new Uint8Array(a.salt));if(hash!==a.hash){$("authMessage").textContent="Account name or password is incorrect.";return;}await openAccount(name);}
+async function openAccount(name){account=name;data=accounts[name].data||freshData();accounts[name].data=data;if($("remember").checked)localStorage.setItem(SESSION,name);else localStorage.removeItem(SESSION);$("accountPassword").value="";$("auth").classList.remove("active");$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("nav").classList.remove("hidden");applyTheme();renderAll();showPage("home");}
+function logout(){saveData();account="";data=null;localStorage.removeItem(SESSION);$("app").classList.add("hidden");$("nav").classList.add("hidden");$("auth").classList.remove("hidden");$("auth").classList.add("active");$("accountPassword").value="";$("authMessage").textContent="You are logged out.";stopTimer();}
+function init(){try{accounts=JSON.parse(localStorage.getItem(DB)||"{}");}catch(e){accounts={};}const remembered=localStorage.getItem(SESSION);if(remembered&&accounts[remembered]){account=remembered;data=accounts[account].data||freshData();$("auth").classList.remove("active");$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("nav").classList.remove("hidden");applyTheme();renderAll();}else{localStorage.removeItem(SESSION);}if(!crypto.subtle)$("authMessage").textContent="Secure account setup needs a modern browser with Web Crypto support.";}
+function showPage(name){currentPage=name;document.querySelectorAll("main .page").forEach(p=>p.classList.remove("active"));const target=$(name+"Page");if(target)target.classList.add("active");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="graph")drawGraph();if(name==="share")makePoster();if(name==="private")renderPrivate();}
+function renderAll(){const d=day(),n=dayNumber(),xp=totalXP(),level=Math.floor(xp/200)+1,pct=score(d);$("greeting").textContent="Welcome, "+account;$("dayLabel").textContent="DAY "+n+" / 365";$("phaseLabel").textContent="Month "+Math.ceil(n/30)+" · "+MONTHS[Math.min(11,Math.floor((n-1)/30))][0];$("scoreText").textContent=pct+"%";$("scoreRing").style.setProperty("--p",pct*3.6+"deg");$("scoreBar").style.width=pct+"%";$("streakValue").textContent=streak();$("xpValue").textContent=xp;$("levelValue").textContent=level;$("rankValue").textContent=rankFor(level);$("nextTask").textContent="Next: "+(TASKS.find(t=>!d.ticks[t[0]])?.[1]||"All daily tasks completed.");$("topThree").value=data.topThree||"";$("mood").value=d.mood||"";$("challenge").value=d.challenge||"";$("socialHandle").value=data.socialHandle||"";$("accountLabel").textContent="Signed in as "+account+" on this device.";renderTasks();renderWater();renderPlan();renderHeat();renderBadges();renderWeekly();renderRevision();renderStudy();renderDiary();renderMoney();renderActivities();$("daysUsed").textContent=n;$("goodDays").textContent=Object.values(data.days).filter(x=>score(x)>=60).length;$("diaryText").value=data.diary[dateKey()]||"";applyTheme();}
+function renderTasks(){const d=day();$("taskList").innerHTML=TASKS.map(t=>'<div class="task '+(d.ticks[t[0]]?"done":"")+'"><input type="checkbox" '+(d.ticks[t[0]]?"checked":"")+' onchange="toggleTask(\''+t[0]+'\',this.checked)"><div class="taskname">'+escapeHTML(t[1])+'<small>+'+(t[2]==="bonus"?20:10)+' XP</small></div><button class="edit" onclick="editTask(\''+t[0]+'\')">Edit</button></div>').join("");}
+function toggleTask(id,on){day().ticks[id]=on;saveData();renderAll();if(on)toast("Progress saved.");}
+function editTask(id){const t=TASKS.find(x=>x[0]===id),name=prompt("Edit task name",t[1]);if(name&&name.trim()){t[1]=name.trim().slice(0,70);data.taskNames=data.taskNames||{};data.taskNames[id]=t[1];saveData();renderTasks();}}
+function resetToday(){if(!confirm("Reset today's task ticks and water count?"))return;day().ticks={};day().water=0;day().challengeDone=false;saveData();renderAll();toast("Today's checklist reset.");}
+function renderWater(){$("waterGrid").innerHTML=Array.from({length:8},(_,i)=>'<button class="'+(i<day().water?"full":"")+'" onclick="setWater('+(i+1)+')">'+(i<day().water?"✓":"＋")+'</button>').join("");$("waterCount").textContent=day().water+" of 8 glasses";}
+function setWater(n){day().water=n;saveData();renderWater();}
+function completeChallenge(){if(!day().challenge.trim()){toast("Add a challenge first.");return;}day().challengeDone=true;saveData();renderAll();toast("Challenge completed · +15 XP");}
+function renderPlan(){const m=Math.min(11,Math.floor((dayNumber()-1)/30));$("monthPlan").innerHTML='<strong>Month '+(m+1)+': '+MONTHS[m][0]+'</strong><p class="small">'+MONTHS[m][1]+'</p><p class="small">Daily work: practise the focus, track your habits and review your week. Month test: write what improved and what needs attention.</p>';}
+function renderHeat(){const start=new Date(data.start+"T00:00:00");let html="";for(let i=0;i<365;i++){const d=new Date(start);d.setDate(d.getDate()+i);const k=dateKey(d),v=score(data.days[k]);html+='<span title="'+k+' · '+v+'%" class="'+(v>=60?"done ":"")+(k===dateKey()?"today":"")+'"></span>';}$("heatmap").innerHTML=html;}
+function renderBadges(){const xp=totalXP(),good=Object.values(data.days).filter(d=>score(d)>=60).length,items=[["First steps",dayNumber()>=1],["Seven day effort",good>=7],["First 500 XP",xp>=500],["Thirty good days",good>=30],["Level 10",Math.floor(xp/200)+1>=10]];$("badges").innerHTML=items.map(x=>'<span class="pill" style="margin:4px;opacity:'+(x[1]?1:.4)+'">'+(x[1]?"★ ":"☆ ")+x[0]+'</span>').join("");}
+function renderWeekly(){const vals=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);vals.push(score(data.days[dateKey(d)]));}$("weeklyReview").textContent="Last 7 days average: "+Math.round(vals.reduce((a,b)=>a+b,0)/7)+"%";}
+function addRevision(){const topic=$("revisionTopic").value.trim();if(!topic)return;const base=new Date();[1,3,7,14].forEach(n=>{const d=new Date(base);d.setDate(d.getDate()+n);data.revisions.push({topic,date:dateKey(d),done:false});});$("revisionTopic").value="";saveData();renderRevision();}
+function renderRevision(){$("revisionList").innerHTML=data.revisions.slice().sort((a,b)=>a.date.localeCompare(b.date)).map((r,i)=>'<div class="task"><input type="checkbox" '+(r.done?"checked":"")+' onchange="data.revisions['+data.revisions.indexOf(r)+'].done=this.checked;saveData();renderRevision()"><span class="taskname">'+escapeHTML(r.topic)+'<small>'+r.date+'</small></span></div>').join("")||'<p class="small">No revision dates yet.</p>';}
+function setTimer(m){timerSeconds=m*60;updateTimer();$("timerStatus").textContent="Timer set for "+m+" minutes.";}
+function updateTimer(){const m=Math.floor(timerSeconds/60),s=timerSeconds%60;$("timerText").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
+function startTimer(){if(timerInterval)return;timerStart=Date.now();timerInterval=setInterval(()=>{timerSeconds=Math.max(0,timerSeconds-1);updateTimer();if(timerSeconds===0){stopTimer();$("timerStatus").textContent="Session complete. Take a short break.";toast("Focus session complete.");}},1000);$("timerStatus").textContent="Timer running.";}
+function pauseTimer(){stopTimer();$("timerStatus").textContent="Timer paused.";}
+function stopTimer(){if(timerInterval)clearInterval(timerInterval);timerInterval=null;}
+function resetTimer(){stopTimer();timerSeconds=3000;updateTimer();$("timerStatus").textContent="Timer reset.";}
+function saveStudyLog(){const mins=Math.min(1440,Math.max(0,Number($("studyMinutes").value)||0)),subject=$("studySubject").value.trim();if(!mins||!subject){toast("Enter minutes and a subject.");return;}data.study.push({date:dateKey(),mins,subject});saveData();$("studyMinutes").value="";$("studySubject").value="";renderStudy();}
+function renderStudy(){$("studyHistory").innerHTML=data.study.slice(-8).reverse().map(x=>'<div class="note">'+escapeHTML(x.subject)+' · '+x.mins+' min <small>'+x.date+'</small></div>').join("")||'<p class="small">No study sessions saved.</p>';}
+function drawGraph(){const c=$("graph"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#0d1430";ctx.fillRect(0,0,c.width,c.height);const vals=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);vals.push(score(data.days[dateKey(d)]));}const gap=12,w=(c.width-40-gap*13)/14;vals.forEach((v,i)=>{const h=v*1.75,x=20+i*(w+gap),y=215-h;ctx.fillStyle=i===13?"#f5c96a":"#8275ff";ctx.fillRect(x,y,w,h);ctx.fillStyle="#cbd2e8";ctx.font="12px Arial";ctx.fillText(v+"%",x,Math.max(14,y-6));});}
+function saveWeeklyReview(){data.weekly[dateKey()]=$("weeklyNote").value;saveData();toast("Weekly review saved.");}
+function saveCheckpoint(){data.checkpoints[dayNumber()]=$("checkpoint").value;saveData();toast("Checkpoint reflection saved.");}
+function saveDiary(){data.diary[dateKey()]=$("diaryText").value;saveData();renderDiary();toast("Diary entry saved.");}
+function renderDiary(){$("diaryHistory").innerHTML=Object.keys(data.diary).sort().reverse().slice(0,5).map(k=>'<div class="note"><strong>'+k+'</strong><p class="small">'+escapeHTML(data.diary[k])+'</p></div>').join("");}
+function addMoney(){const amount=Number($("moneyAmount").value),category=$("moneyCategory").value.trim();if(!(amount>0)||!category){toast("Enter an amount and category.");return;}data.money.push({type:$("moneyType").value,amount,category,note:$("moneyNote").value.trim(),date:dateKey()});saveData();$("moneyAmount").value="";$("moneyCategory").value="";$("moneyNote").value="";renderMoney();}
+function renderMoney(){const income=data.money.filter(x=>x.type==="income").reduce((a,b)=>a+b.amount,0),expense=data.money.filter(x=>x.type==="expense").reduce((a,b)=>a+b.amount,0);$("moneySummary").innerHTML='<p>Income: <strong>'+income.toFixed(2)+'</strong> · Expenses: <strong>'+expense.toFixed(2)+'</strong> · Balance: <strong>'+(income-expense).toFixed(2)+'</strong></p>'+data.money.slice(-8).reverse().map(x=>'<div class="note">'+x.type.toUpperCase()+' · '+x.amount.toFixed(2)+' · '+escapeHTML(x.category)+' <small>'+x.date+'</small></div>').join("");}
+function addActivity(){const name=$("activityName").value.trim(),mins=Number($("activityMinutes").value)||0;if(!name){toast("Enter an activity.");return;}data.activities.push({name,mins,note:$("activityNote").value.trim(),date:dateKey()});saveData();$("activityName").value="";$("activityMinutes").value="";$("activityNote").value="";renderActivities();}
+function renderActivities(){$("activityHistory").innerHTML=data.activities.slice(-10).reverse().map(x=>'<div class="note">'+escapeHTML(x.name)+' · '+x.mins+' min <small>'+escapeHTML(x.note)+' · '+x.date+'</small></div>').join("");}
+function setTheme(c){data.theme=c;saveData();applyTheme();}
+function applyTheme(){if(!data)return;document.documentElement.style.setProperty("--accent",data.theme||"#8275ff");}
+function backupData(){saveData();const payload={app:"MY LIFE SYSTEM 365",version:2,account,data:clone(data),exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="my-life-system-365-backup.json";a.click();URL.revokeObjectURL(url);toast("Backup downloaded.");}
+function restoreData(e){const f=e.target.files?.[0];if(!f)return;if(f.size>5*1024*1024){toast("File is too large.");return;}const reader=new FileReader();reader.onload=()=>{try{const p=JSON.parse(reader.result);if(p.app!=="MY LIFE SYSTEM 365"||![1,2].includes(p.version)||!p.data||typeof p.data!=="object"||!p.data.days)throw Error();if(!confirm("Replace the current account data with this backup?"))return;data={...freshData(),...p.data};saveData();renderAll();toast("Backup restored.");}catch(err){toast("That backup file is not valid.");}e.target.value="";};reader.readAsText(f);}
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function makePoster(){const c=$("poster"),x=c.getContext("2d"),p=score(day()),xp=totalXP();x.fillStyle="#0a1024";x.fillRect(0,0,900,1500);x.fillStyle="#a69cff";x.font="bold 34px Arial";x.textAlign="center";x.fillText("MY LIFE SYSTEM 365",450,110);x.fillStyle="#fff";x.font="bold 86px Arial";x.fillText("DAY "+dayNumber(),450,300);x.fillStyle="#f5c96a";x.font="bold 130px Arial";x.fillText(p+"%",450,500);x.fillStyle="#dce3ff";x.font="28px Arial";x.fillText("DAILY PROGRESS",450,555);x.fillStyle="#283353";x.fillRect(110,620,680,22);x.fillStyle="#8275ff";x.fillRect(110,620,680*p/100,22);x.fillStyle="#fff";x.font="bold 32px Arial";x.fillText("LEVEL "+(Math.floor(xp/200)+1)+"  ·  "+xp+" XP",450,760);x.font="26px Arial";x.fillText("STREAK "+streak()+" DAYS",450,830);x.font="24px Arial";x.fillText(data.socialHandle||account,450,930);x.fillStyle="#aeb8d8";x.font="22px Arial";x.fillText("ONE DAY AT A TIME",450,1370);}
+function downloadPoster(){makePoster();$("poster").toBlob(b=>{if(!b)return;const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="my-life-system-progress.png";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});}
+async function sharePoster(){makePoster();$("poster").toBlob(async b=>{if(!b)return;const f=new File([b],"my-life-system-progress.png",{type:"image/png"});if(navigator.share&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:"My Life System 365"});}catch(e){}}else downloadPoster();});}
+function playTrack(file){const a=$("musicPlayer");a.src=file;a.play().catch(()=>toast("Tap play on the audio player."));}
+function playBoss(n){const v=$("bossVideo");v.src="Meta_AI_boss-"+n+"_20261223_1634"+["20","27","40","46"][n-1]+".mp4";v.play().catch(()=>toast("Tap play on the video player."));}
+function newMath(){const a=1+Math.floor(Math.random()*30),b=1+Math.floor(Math.random()*20),op=Math.random()>.5?"+":"×";mathAnswer=op==="+"?a+b:a*b;$("mathQuestion").textContent=a+" "+op+" "+b+" = ?";$("mathAnswer").value="";$("mathFeedback").textContent="";}
+function checkMath(){if(Number($("mathAnswer").value)===mathAnswer){$("mathFeedback").textContent="Correct. Keep practising.";toast("Correct answer.");newMath();}else $("mathFeedback").textContent="Try again. Take your time.";}
+function openPrivate(){pinMode=data.private.pinHash?"verify":"create";$("pinTitle").textContent=pinMode==="create"?"Create private PIN":"Enter private PIN";$("pinCurrent").classList.toggle("hidden",pinMode!=="change");$("pinNew").classList.toggle("hidden",pinMode==="verify");$("pinConfirm").classList.toggle("hidden",pinMode==="verify");$("pinMessage").textContent="";$("pinModal").classList.add("open");}
+function closePin(){$("pinModal").classList.remove("open");["pinCurrent","pinNew","pinConfirm"].forEach(id=>$(id).value="");}
+async function submitPin(){const p=data.private;if(pinMode==="verify"){const salt=Uint8Array.from(atob(p.pinSalt),c=>c.charCodeAt(0)),h=await derivePin($("pinNew").value,salt);if($("pinNew").value.length!==4||h!==p.pinHash){$("pinMessage").textContent="PIN not accepted.";return;}closePin();showPage("private");return;}const pin=$("pinNew").value,confirmPin=$("pinConfirm").value;if(!/^[0-9]{4}$/.test(pin)||pin!==confirmPin){$("pinMessage").textContent="Enter and confirm the same four digit PIN.";return;}const salt=crypto.getRandomValues(new Uint8Array(16));p.pinSalt=btoa(String.fromCharCode(...salt));p.pinHash=await derivePin(pin,salt);saveData();closePin();showPage("private");}
+function changePin(){pinMode="change";$("pinTitle").textContent="Change private PIN";$("pinCurrent").classList.remove("hidden");$("pinNew").classList.remove("hidden");$("pinConfirm").classList.remove("hidden");$("pinModal").classList.add("open");$("pinMessage").textContent="";$("pinCurrent").value="";}
+async function verifyCurrentPin(){const p=data.private;if(!p.pinHash)return true;const salt=Uint8Array.from(atob(p.pinSalt),c=>c.charCodeAt(0));return await derivePin($("pinCurrent").value,salt)===p.pinHash;}
+let rankPressTimer=null;document.addEventListener("touchstart",e=>{if(e.target.id==="rankValue")rankPressTimer=setTimeout(openPrivate,2000);},{passive:true});document.addEventListener("touchend",()=>clearTimeout(rankPressTimer));$("rankValue").addEventListener("contextmenu",e=>{e.preventDefault();openPrivate();});
+function renderPrivate(){const p=data.private;$("goalText").value=p.goal||"";$("goalDate").value=p.goalDate||"";$("goalCountdown").textContent=p.goalDate?"Target date: "+p.goalDate+" · "+Math.ceil((new Date(p.goalDate)-new Date(dateKey()))/86400000)+" days remaining":"";nextWall();renderNotes();$("noteBody").addEventListener("input",()=>$("noteCount").textContent=$("noteBody").value.length+" / 2000",{once:true});$("wallCustom").innerHTML=(p.customWall||[]).map((s,i)=>'<div class="note">'+escapeHTML(s)+' <button class="danger" onclick="deleteWallLine('+i+')">Delete</button></div>').join("");}
+function nextWall(){const all=DEFAULT_WALL.concat(data.private.customWall||[]);wallIndex=(wallIndex+1)%all.length;$("wallLine").textContent=all[wallIndex];}
+function addWallLine(){const s=$("wallInput").value.trim();if(!s)return;data.private.customWall.push(s);$("wallInput").value="";saveData();renderPrivate();}
+function deleteWallLine(i){data.private.customWall.splice(i,1);saveData();renderPrivate();}
+function saveGoal(){data.private.goal=$("goalText").value.trim();data.private.goalDate=$("goalDate").value;saveData();renderPrivate();toast("Goal saved.");}
+function savePrivateNote(){const title=$("noteTitle").value.trim(),body=$("noteBody").value.trim();if(!body){toast("Write a note first.");return;}if(noteEditId){const n=data.private.notes.find(x=>x.id===noteEditId);if(n){n.title=title;n.body=body;n.updated=new Date().toISOString();}}else data.private.notes.push({id:Date.now().toString(),title,body,created:new Date().toISOString()});noteEditId=null;$("noteTitle").value="";$("noteBody").value="";saveData();renderNotes();}
+function renderNotes(){const q=$("noteSearch").value.toLowerCase();$("notesList").innerHTML=data.private.notes.slice().sort((a,b)=>b.created.localeCompare(a.created)).filter(n=>(n.title+" "+n.body).toLowerCase().includes(q)).map(n=>'<div class="note"><strong>'+escapeHTML(n.title||"Untitled")+'</strong><p class="small">'+escapeHTML(n.body)+'</p><small>'+new Date(n.created).toLocaleString()+'</small><div class="actions"><button class="secondary" onclick="editNote(\''+n.id+'\')">Edit</button><button class="danger" onclick="deleteNote(\''+n.id+'\')">Delete</button></div></div>').join("");}
+function editNote(id){const n=data.private.notes.find(x=>x.id===id);if(!n)return;noteEditId=id;$("noteTitle").value=n.title;$("noteBody").value=n.body;$("noteCount").textContent=n.body.length+" / 2000";}
+function deleteNote(id){if(!confirm("Delete this note?"))return;data.private.notes=data.private.notes.filter(n=>n.id!==id);saveData();renderNotes();}
+function saveInstagram(){saveData();}
+document.addEventListener("DOMContentLoaded",()=>{newMath();init();});
+$("rankValue").addEventListener("click",()=>{});
+</script>
+</body>
+</html>
