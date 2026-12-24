@@ -61,11 +61,11 @@
     const allowed = ['home','tasks','progress','focus','profile'];
     if (!allowed.includes(pageName)) pageName = 'home';
     activePage = pageName;
-    $$$('[data-page]').forEach(page => {
+    $$$$('[data-page]').forEach(page => {
       const active = page.dataset.page === pageName;
       page.classList.toggle('is-active',active); page.hidden = !active;
     });
-    $$$('[data-nav]').forEach(link => {
+    $$$$('[data-nav]').forEach(link => {
       const active = link.dataset.nav === pageName;
       link.classList.toggle('is-active',active);
       if (active) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
@@ -103,8 +103,8 @@
     const now = new Date(todayKey()+'T00:00:00');
     const elapsed = Math.max(0,Math.floor((now-start)/86400000));
     const dayNumber = Math.min(365,elapsed+1);
-    $$$('.day-chip strong').forEach(node => node.textContent = String(dayNumber).padStart(2,'0'));
-    $$$('.date-label').forEach(node => {
+    $$$$('.day-chip strong').forEach(node => node.textContent = String(dayNumber).padStart(2,'0'));
+    $$$$('.date-label').forEach(node => {
       if (node.textContent.includes('DAY')) node.textContent = 'DAY '+String(dayNumber).padStart(2,'0')+' / 365';
     });
   }
@@ -192,7 +192,7 @@
     if (!card) return;
     const count = $('.water-head > strong',card);
     if (count) count.innerHTML = day.water+' <small>/ 8 glasses</small>';
-    $$$('.water-glasses span',card).forEach((glass,index) => {
+    $$$$('.water-glasses span',card).forEach((glass,index) => {
       const filled = index < day.water;
       glass.classList.toggle('is-filled',filled);
       glass.setAttribute('role','button'); glass.setAttribute('tabindex','0'); glass.setAttribute('aria-pressed',String(filled));
