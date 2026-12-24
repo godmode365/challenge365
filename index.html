@@ -218,7 +218,7 @@ function score(d){if(!d)return 0;var n=0;T.forEach(function(t){if(d.t[t[0]])n++}
 function rankName(x){return x>=2000?"Legend":x>=1200?"Elite":x>=700?"Warrior":x>=300?"Rising Star":"Starter"}
 var popupTimer=null;
 var praise={wake:"Early warrior bro! You beat the sun today.",phone:"Focus king bro! The phone cannot control you.",work:"Strong bro! Your body is becoming a weapon.",food:"Good bro! Clean food is your power.",water:"Good bro! Water is your power.",study1:"Sharp mind bro! Knowledge is your sword.",study2:"Sharp mind bro! Knowledge is your sword.",read:"Keep learning bro! Every page makes you wiser.",journal:"Peace power bro. Your mind is getting strong.",cleanroom:"Clean room, clean mind bro!",meditate:"Peace power bro. Your mind is getting strong.",sleep:"Rest well warrior. Tomorrow is another war."};
-function praiseTask(id){var d=day();if(!d.popupSeen)d.popupSeen=[];if(d.popupSeen.indexOf(id)!==-1)return;d.popupSeen.push(id);save();var box=$("taskPopup"),line=$("taskDialogue");if(!box||!line)return;line.textContent=praise[id]||"Great work bro! Keep moving forward.";box.style.display="flex";clearTimeout(popupTimer);popupTimer=setTimeout(function(){box.style.display="none"},2000);try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(line.textContent);u.lang="en-US";u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function praiseTask(id){var d=day();if(!d.popupSeen)d.popupSeen=[];if(d.popupSeen.indexOf(id)!==-1)return;d.popupSeen.push(id);save();var box=$("taskPopup"),line=$("taskDialogue");if(!box||!line)return;line.textContent=praise[id]||"Great work bro! Keep moving forward.";box.style.display="flex";clearTimeout(popupTimer);popupTimer=setTimeout(function(){box.style.display="none"},2000);try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance((window.life365TaskLabel?window.life365TaskLabel(id):id)+". "+line.textContent);u.lang="en-US";u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 function xp(){var x=0;Object.values(S.days).forEach(function(d){T.forEach(function(t){if(d.t[t[0]])x+=t[3]});if(score(d)==100)x+=50});return x}
 function dn(){return Math.min(365,Math.max(1,Math.floor((new Date(today)-new Date(S.start))/86400000)+1))}
 function streak(){var s=0,d=new Date();if(score(S.days[K(d)])<60)d.setDate(d.getDate()-1);while(s<365&&score(S.days[K(d)])>=60){s++;d.setDate(d.getDate()-1)}return s}
@@ -428,7 +428,7 @@ window.addEventListener("beforeunload",function(){save()});
 /* PIN-gated private activity log: no visible navigation item or hint is added. */
 var privatePinMode="setup";
 window.closePrivatePin=function(){$("privatePinDialog").classList.remove("active");};
-function openPrivatePin(mode){privatePinMode=mode;$("privatePinHeading").textContent=mode==="setup"?"Create private PIN":mode==="change"?"Change private PIN":"Enter private PIN";$("privatePinCurrent").style.display=mode==="change"?"block":"none";$("privatePinNew").style.display=mode==="open"?"none":"block";$("privatePinConfirm").style.display=mode==="open"?"none":"block";$("privatePinCurrent").value="";$("privatePinNew").value="";$("privatePinConfirm").value="";$("privatePinMessage").textContent="";$("privatePinDialog").classList.add("active");}
+function openPrivatePin(mode){privatePinMode=mode;$("privatePinHeading").textContent=mode==="setup"?"Create private PIN":mode==="change"?"Change private PIN":"Enter private PIN";$("privatePinCurrent").style.display=mode==="setup"?"none":"block";$("privatePinNew").style.display=mode==="open"?"none":"block";$("privatePinConfirm").style.display=mode==="open"?"none":"block";$("privatePinCurrent").value="";$("privatePinNew").value="";$("privatePinConfirm").value="";$("privatePinMessage").textContent="";$("privatePinDialog").classList.add("active");}
 async function pinHash(pin,salt){return makePasswordVerifier(pin,salt);}
 function showPrivateActivity(){Object.keys(pages).forEach(function(k){pages[k].style.display="none";});$("privateActivityPage").style.display="block";$("mainNav").style.display="none";window.currentPage="privateActivity";renderPrivateActivity();}
 function renderPrivateActivity(){var labels=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],items=["Gentle mobility","Comfortable walk or rest","Gentle mobility","Comfortable walk or rest","Optional light movement","Recovery and stretching","Rest"],todayIndex=(new Date().getDay()+6)%7,key=K(new Date()),saved=S.privateActivityByDate&&S.privateActivityByDate[key]||{},root=$("privateActivityRows");root.textContent="";labels.forEach(function(label,i){var row=document.createElement("label");row.className="private-activity-row"+(i===todayIndex?" today":"");var name=document.createElement("span");name.textContent=label+" · "+items[i];var cb=document.createElement("input");cb.type="checkbox";cb.checked=!!saved[i];cb.disabled=i!==todayIndex;cb.addEventListener("change",function(){if(!S.privateActivityByDate)S.privateActivityByDate={};if(!S.privateActivityByDate[key])S.privateActivityByDate[key]={};S.privateActivityByDate[key][i]=cb.checked;save();renderPrivateActivity();});row.appendChild(name);row.appendChild(cb);root.appendChild(row);});}
@@ -630,6 +630,7 @@ function showPage(name){
  if(name==="graph")drawGraph(window.graphMode||1);
  if(name==="music")refreshSong();
   if(name==="share"){$("instagramIdInput").value=S.instagramId||"";renderSharePoster();}
+ if(mainNav)mainNav.style.display="flex";
  window.scrollTo(0,0);
 }
 window.showPage=showPage;
@@ -729,7 +730,7 @@ window.praiseTask=function(id){
  line.textContent=id==="water"?"Great bro!":words[Math.floor(Math.random()*words.length)];
  box.style.display="flex";clearTimeout(popupTimer);
  popupTimer=setTimeout(function(){box.style.display="none";},2000);
- try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(line.textContent);u.lang="en-US";u.rate=.95;speechSynthesis.speak(u);}catch(e){}
+ try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance((window.life365TaskLabel?window.life365TaskLabel(id):id)+". "+line.textContent);u.lang="en-US";u.rate=.95;speechSynthesis.speak(u);}catch(e){}
 };
 
 window.openHomePoster=function(){var v=$("homePosterViewer");if(v)v.classList.add("active");};window.closeHomePoster=function(){var v=$("homePosterViewer");if(v)v.classList.remove("active");};
