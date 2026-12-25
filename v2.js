@@ -883,9 +883,9 @@
     dayPill.addEventListener('pointerup',cancelHold);
     dayPill.addEventListener('pointercancel',cancelHold);
     dayPill.addEventListener('lostpointercapture',cancelHold);
-    dayPill.addEventListener('pointermove',event=>{if(holdPointer!==null&&Math.abs(event.clientX-(holdStartX||event.clientX))>12)cancelHold();});
-    let holdStartX=0;
-    dayPill.addEventListener('pointerdown',event=>{holdStartX=event.clientX;});
+    let holdStartX=0,holdStartY=0;
+    dayPill.addEventListener('pointerdown',event=>{holdStartX=event.clientX;holdStartY=event.clientY;});
+    dayPill.addEventListener('pointermove',event=>{if(holdPointer!==null&&(Math.abs(event.clientX-holdStartX)>12||Math.abs(event.clientY-holdStartY)>12))cancelHold();});
     window.addEventListener('scroll',cancelHold,{passive:true});
     dayPill.addEventListener('contextmenu',event=>event.preventDefault());
     dayPill.addEventListener('selectstart',event=>event.preventDefault());
