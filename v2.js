@@ -15,35 +15,6 @@
   let activePage = 'home';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  let deferredInstallPrompt = null;
-  let installButton = null;
-  let installStatus = null;
-  let installClickBound = false;
-  const isStandaloneApp = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  function refreshInstallButton() {
-    if (!installButton) return;
-    const installed = isStandaloneApp();
-    installButton.hidden = installed;
-    installButton.style.display = installed ? 'none' : '';
-    if (installStatus && !installed) {
-      installStatus.textContent = deferredInstallPrompt
-        ? 'Ready to install on this device.'
-        : 'Install prompt not ready. Use Chrome ⋮ → Install app.';
-    }
-  }
-  window.addEventListener('beforeinstallprompt', event => {
-    event.preventDefault();
-    deferredInstallPrompt = event;
-    refreshInstallButton();
-  });
-  window.addEventListener('appinstalled', () => {
-    deferredInstallPrompt = null;
-    if (installButton) { installButton.hidden = true; installButton.style.display = 'none'; }
-    refreshInstallButton();
-  });
-  const standaloneQuery = window.matchMedia('(display-mode: standalone)');
-  if (standaloneQuery.addEventListener) standaloneQuery.addEventListener('change', refreshInstallButton);
-  else if (standaloneQuery.addListener) standaloneQuery.addListener(refreshInstallButton);
   const todayKey = () => {
     const d = new Date();
     return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -611,23 +582,31 @@
       instagramInput.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();saveInstagramId();instagramInput.blur();}});
     }
     const loading=$('#poster-loading'),countEl=$('#poster-loading-count'),bar=$('#poster-loading-bar'),energy=$('#poster-loading-energy');
-    let loadingFrame=0;
-    const hideLoading=()=>{if(loadingFrame)cancelAnimationFrame(loadingFrame);loadingFrame=0;if(loading){loading.hidden=true;loading.style.display='none';}};
-    const showLoading=()=>{
-      if(!loading||!countEl||!bar||!energy){makePoster();return;}
-      hideLoading();loading.hidden=false;loading.style.display='flex';countEl.textContent='0';bar.style.width='0%';energy.textContent='TICK TICK TICK';
-      const start=performance.now(),duration=3000;
-      const tick=now=>{
-        try{
-          const progress=Math.min(1,(now-start)/duration),value=Math.min(100,Math.floor(progress*100));
-          countEl.textContent=String(value);bar.style.width=value+'%';
-          if(progress<1){loadingFrame=requestAnimationFrame(tick);return;}
-          energy.textContent='FULL ENERGY';
-          setTimeout(()=>{hideLoading();try{makePoster();}catch(_){hideLoading();showToast('Poster could not be created.');}},180);
-        }catch(_){hideLoading();showToast('Poster could not be created.');}
-      };
-      loadingFrame=requestAnimationFrame(tick);
+    const panel=loading?.querySelector('.poster-loading-panel');
+    let caption=$('#poster-loading-caption');
+    if(panel&&!caption){caption=document.createElement('p');caption.id='poster-loading-caption';caption.style.cssText='margin:12px 0 0;color:#c4cbe0;font:600 12px Manrope,sans-serif;letter-spacing:.16em;text-align:center';panel.appendChild(caption);}
+    let loadingFrame=0,finishAnimation=null;
+    const hideLoading=()=>{if(loadingFrame)cancelAnimationFrame(loadingFrame);loadingFrame=0;if(loading){loading.hidden=true;loading.style.display='none';}if(finishAnimation){const finish=finishAnimation;finishAnimation=null;finish(false);}};
+    const runFocusEnergy=(label)=>{
+      if(!loading||!countEl||!bar||!energy)return Promise.resolve(false);
+      hideLoading();loading.hidden=false;loading.style.display='flex';countEl.textContent='0';bar.style.width='0%';energy.textContent='TICK TICK TICK';if(caption)caption.textContent=label;
+      return new Promise(resolve=>{
+        finishAnimation=resolve;
+        const start=performance.now(),duration=3000;
+        const tick=now=>{
+          try{
+            const progress=Math.min(1,(now-start)/duration),value=Math.min(100,Math.floor(progress*100));
+            countEl.textContent=String(value);bar.style.width=value+'%';
+            if(progress<1){loadingFrame=requestAnimationFrame(tick);return;}
+            energy.textContent='FULL ENERGY';
+            setTimeout(()=>{if(finishAnimation===resolve){finishAnimation=null;hideLoading();resolve(true);}},180);
+          }catch(_){hideLoading();}
+        };
+        loadingFrame=requestAnimationFrame(tick);
+      });
     };
+    if(loading){loading.__runFocusEnergy=runFocusEnergy;loading.__hideFocusEnergy=hideLoading;}
+    const showLoading=()=>{runFocusEnergy('CREATING POSTER').then(done=>{if(done){try{makePoster();}catch(_){showToast('Poster could not be created.');}}});};
     $('#poster-button')?.addEventListener('click',showLoading);
     $('#poster-close')?.addEventListener('click',()=>{$('#poster-screen').hidden=true;});
     const getPosterBlob=async canvas=>{
@@ -705,47 +684,35 @@
     });
   }
   function renderProgress(){renderCalendar();renderGraphs();renderBadges();}
-  function initInstall() {
-    installButton = $('#install-button');
-    installStatus = installButton ? $('small', installButton) : null;
-    if (installButton && !installClickBound) {
-      installClickBound = true;
-      installButton.addEventListener('click', async () => {
-        if (isStandaloneApp()) { refreshInstallButton(); return; }
-        const promptEvent = deferredInstallPrompt;
-        if (!promptEvent) {
-          if (installStatus) installStatus.textContent = 'Not ready yet. Open Chrome ⋮ → Install app.';
-          return;
-        }
-        deferredInstallPrompt = null;
-        try {
-          promptEvent.prompt();
-          const choice = await promptEvent.userChoice;
-          if (choice && choice.outcome === 'accepted') {
-            installButton.hidden = true;
-            installButton.style.display = 'none';
-          } else {
-            refreshInstallButton();
-          }
-        } catch (_) {
-          refreshInstallButton();
-          if (installStatus) installStatus.textContent = 'Install unavailable. Try Chrome ⋮ → Install app.';
-        }
-      });
-    }
-    refreshInstallButton();
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      navigator.serviceWorker.register('./sw.js').catch(() => showToast('Offline install setup could not start.'));
-    }
+  function initInstall(){
+    let promptEvent=null;const b=$('#install-button'),loading=$('#poster-loading');
+    const hideButton=()=>{if(b){b.hidden=true;b.style.display='none';b.style.pointerEvents='none';}};
+    const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+    if(standalone())hideButton();
+    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;if(b&&!standalone()){b.hidden=false;b.style.display='';}});
+    window.addEventListener('appinstalled',hideButton);
+    if(b)b.addEventListener('click',()=>{
+      if(standalone()){hideButton();return;}
+      const run=loading?.__runFocusEnergy,hide=loading?.__hideFocusEnergy;
+      if(promptEvent){
+        const event=promptEvent;promptEvent=null;
+        let choice;
+        try{event.prompt();choice=event.userChoice;}catch(_){if(run)run('INSTALLING APP').then(()=>showToast('Chrome menu > Install app'));else showToast('Chrome menu > Install app');return;}
+        const animation=run?run('INSTALLING APP'):Promise.resolve(false);
+        Promise.resolve(choice).then(result=>{if(result&&result.outcome==='accepted'){animation.then(()=>{if(loading)loading.hidden=true;});}else if(hide)hide();}).catch(()=>{if(hide)hide();});
+      }else if(run){run('INSTALLING APP').then(()=>showToast('Chrome menu > Install app'));}
+      else showToast('Chrome menu > Install app');
+    });
+    if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>showToast('Offline install setup could not start.'));
   }
 
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
     document.documentElement.dataset.v2Initialized = 'true';
-    safeInit('install',initInstall);
     $$('.screen-overlay,.auth-overlay,.secret-overlay,#image-viewer').forEach(overlay=>setOverlay(overlay,false));
     safeInit('intro',initIntro);
     safeInit('poster',initPoster);
+    safeInit('install',initInstall);
     safeInit('navigation',initNavigation);
     safeInit('tasks',initTasks);
     safeInit('calendar',initCalendar);
