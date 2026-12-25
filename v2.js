@@ -306,15 +306,24 @@
         state = existing;
       }
       state.remember = remember; saveAppState(); initWeeklyReview();
-      if (overlay) overlay.remove();
+      if (overlay) setOverlay(overlay,false);
       updateDashboard(); showPage('home'); showToast('Welcome, '+name+'.');
     };
     if (form) form.addEventListener('submit',event => { event.preventDefault(); submit(); });
     const button = $('.auth-submit');
     if (button) button.addEventListener('click',submit);
+    document.addEventListener('app:logout',()=>{
+      if(state){state.remember=false;saveAppState();}
+      state=null;mode='login';
+      tabs.forEach((tab,index)=>tab.classList.toggle('is-active',index===0));
+      const button=$('.auth-submit');if(button)button.textContent='Continue';
+      const name=$('#account-name'),password=$('#account-pin'),rememberBox=$('#remember-me');
+      if(name)name.value='';if(password)password.value='';if(rememberBox)rememberBox.checked=false;
+      setOverlay(overlay,true);showToast('Logged out. Your data will stay safe.');
+    });
     const saved = loadAppState();
     if (saved && saved.remember) {
-      state = saved; if (overlay) overlay.remove();
+      state = saved; if (overlay) setOverlay(overlay,false);
       initWeeklyReview(); updateDashboard(); showPage('home');
     } else if (overlay) setOverlay(overlay,true);
   }
@@ -930,6 +939,14 @@
     $('#vault-profile-button')?.addEventListener('click',openVault);
     document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!viewer.hidden)closeViewer();else if(!screen.hidden)closeVault();}});
   }
+  function initLogout(){
+    const button=$('#logout-button');
+    if(!button)return;
+    button.addEventListener('click',()=>{
+      if(!window.confirm('Logout? Your data will stay safe.'))return;
+      document.dispatchEvent(new Event('app:logout'));
+    });
+  }
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
     document.documentElement.dataset.v2Initialized = 'true';
@@ -941,6 +958,8 @@
     safeInit('tasks',initTasks);
     safeInit('calendar',initCalendar);
     safeInit('auth',initAuth);
+    safeInit('backup-restore',initBackupRestore);
+    safeInit('logout',initLogout);
     safeInit('images',initImages);
     safeInit('timer',initTimer);
     safeInit('themes',initThemes);
