@@ -696,6 +696,7 @@
         const theme=localStorage.getItem('my-life-system-theme');
         if(['green','blue','purple','yellow'].includes(theme||'')){
           document.body.dataset.theme=theme;
+          const themeColors={green:'#65d6a0',blue:'#8292ff',purple:'#bd91ff',yellow:'#e7c45f'};const themeMeta=$('meta[name="theme-color"]');if(themeMeta)themeMeta.setAttribute('content',themeColors[theme]);
           $$('.theme-swatch').forEach(button=>button.classList.toggle('is-selected',button.classList.contains('theme-'+theme)));
         }
         const instagram=$('#instagram-id-input');
