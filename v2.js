@@ -306,15 +306,24 @@
         state = existing;
       }
       state.remember = remember; saveAppState(); initWeeklyReview();
-      if (overlay) overlay.remove();
+      if (overlay) setOverlay(overlay,false);
       updateDashboard(); showPage('home'); showToast('Welcome, '+name+'.');
     };
     if (form) form.addEventListener('submit',event => { event.preventDefault(); submit(); });
     const button = $('.auth-submit');
     if (button) button.addEventListener('click',submit);
+    document.addEventListener('app:logout',()=>{
+      if(state){state.remember=false;saveAppState();}
+      state=null;mode='login';
+      tabs.forEach((tab,index)=>tab.classList.toggle('is-active',index===0));
+      const button=$('.auth-submit');if(button)button.textContent='Continue';
+      const name=$('#account-name'),password=$('#account-pin'),rememberBox=$('#remember-me');
+      if(name)name.value='';if(password)password.value='';if(rememberBox)rememberBox.checked=false;
+      setOverlay(overlay,true);showToast('Logged out. Your data will stay safe.');
+    });
     const saved = loadAppState();
     if (saved && saved.remember) {
-      state = saved; if (overlay) overlay.remove();
+      state = saved; if (overlay) setOverlay(overlay,false);
       initWeeklyReview(); updateDashboard(); showPage('home');
     } else if (overlay) setOverlay(overlay,true);
   }
@@ -676,11 +685,12 @@
       const payload={format:'my-life-system-backup',version:2,exportedAt:new Date().toISOString(),state,localStorage:savedSettings};
       const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
       const url=URL.createObjectURL(blob),a=document.createElement('a');
-      a.href=url;a.download='my-life-system-backup.json';a.click();
+      a.href=url;a.download='my-life-system-backup.json';a.style.display='none';
+      document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
       showToast('Backup downloaded.');
     });
-    $('#restore-button')?.addEventListener('click',()=>input?.click());
+    $('#restore-button')?.addEventListener('click',()=>{if(input){input.value='';input.click();}});
     input?.addEventListener('change',async()=>{
       const file=input.files?.[0];if(!file)return;
       try{
@@ -742,6 +752,209 @@
     }
   }
 
+  function initVault(){
+    const screen=$('#transformation-vault'),viewer=$('#vault-viewer'),gallery=$('#vault-gallery');
+    const input=$('#vault-photo-input'),add=$('#vault-add-photo'),back=$('#vault-back');
+    const viewerBack=$('#vault-viewer-back'),viewerHold=$('#vault-viewer-hold');
+    const viewerImage=$('#vault-viewer-image'),viewerMeta=$('#vault-viewer-meta');
+    const deleteButton=$('#vault-delete-photo'),compare=$('#vault-compare');
+    const compareGrid=$('#vault-compare-grid'),compareLabel=$('#vault-compare-label');
+    const dayPill=$('.day-chip'),bottomNav=$('.bottom-nav');
+    if(!screen||!viewer||!gallery||!input||!add||!dayPill)return;
+    const DB_NAME='my-life-transformation-vault-v1',STORE='photos';
+    let dbPromise=null,records=[],urls=[],activeRecord=null,returnPage='home';
+    let holdTimer=null,holdFrame=0,holdStart=0,holdPointer=null,holdComplete=false;
+    let revealTimer=null,revealPointer=null;
+    const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+    const dayNumber=()=>{const n=Number($('.day-chip strong')?.textContent);return Number.isFinite(n)&&n>0?n:1;};
+    const openDB=()=>{
+      if(dbPromise)return dbPromise;
+      dbPromise=new Promise((resolve,reject)=>{
+        if(!('indexedDB'in window)){reject(new Error('IndexedDB unavailable'));return;}
+        const request=indexedDB.open(DB_NAME,1);
+        request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'date'});};
+        request.onsuccess=()=>resolve(request.result);
+        request.onerror=()=>reject(request.error||new Error('Could not open photo storage'));
+        request.onblocked=()=>reject(new Error('Photo storage is busy. Close other app tabs and retry.'));
+      });
+      return dbPromise;
+    };
+    const transact=(mode,action)=>openDB().then(db=>new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE,mode),store=tx.objectStore(STORE);let request;
+      try{request=action(store);}catch(error){reject(error);return;}
+      tx.oncomplete=()=>resolve(request?request.result:undefined);
+      tx.onerror=()=>reject(tx.error||new Error('Photo storage failed'));
+      tx.onabort=()=>reject(tx.error||new Error('Photo storage was cancelled'));
+      if(request){request.onerror=()=>reject(request.error||new Error('Photo storage request failed'));}
+    }));
+    const readAll=()=>transact('readonly',store=>store.getAll()).then(items=>(items||[]).sort((a,b)=>a.date.localeCompare(b.date)));
+    const revokeUrls=()=>{urls.forEach(url=>URL.revokeObjectURL(url));urls=[];};
+    const makeUrl=blob=>{const url=URL.createObjectURL(blob);urls.push(url);return url;};
+    const dateLabel=value=>{const parts=String(value||'').split('-');return parts.length===3?parts[2]+'/'+parts[1]+'/'+parts[0]:value;};
+    const makeCard=(record,extraClass='')=>{
+      const card=document.createElement('article');card.className='vault-photo-card '+extraClass;
+      card.dataset.vaultDate=record.date;card.tabIndex=0;card.setAttribute('role','button');
+      const image=document.createElement('img');image.src=makeUrl(record.blob);image.alt='Blurred workout photo from Day '+record.day;image.draggable=false;
+      const label=document.createElement('div');label.className='vault-photo-label';
+      const strong=document.createElement('strong');strong.textContent='DAY '+String(record.day).padStart(2,'0');
+      const small=document.createElement('small');small.textContent=dateLabel(record.date);
+      label.append(strong,small);card.append(image,label);return card;
+    };
+    const render=()=>{
+      revokeUrls();gallery.replaceChildren();
+      if(!records.length){const empty=document.createElement('p');empty.className='vault-empty';empty.textContent='No photos yet. Add your first workout photo.';gallery.append(empty);}
+      else records.slice().reverse().forEach(record=>gallery.append(makeCard(record)));
+      if(add)add.textContent=records.some(record=>record.date===today())?'▣  Replace Today Photo':'▣  Add Today Photo';
+      if(compare&&compareGrid){
+        const show=records.length>=2;compare.hidden=!show;compareGrid.replaceChildren();
+        if(show){const first=records[0],latest=records[records.length-1];compareGrid.append(makeCard(first,'vault-compare-photo'),makeCard(latest,'vault-compare-photo'));if(compareLabel)compareLabel.textContent='FIRST vs LATEST';}
+      }
+    };
+    const setReveal=(node,on)=>{if(node)node.classList.toggle('is-revealed',!!on);};
+    const openViewer=record=>{
+      activeRecord=record;viewerImage.src=makeUrl(record.blob);viewerMeta.textContent='DAY '+String(record.day).padStart(2,'0')+' · '+dateLabel(record.date);
+      viewer.hidden=false;setReveal(viewerHold,false);deleteButton.disabled=false;
+    };
+    const closeViewer=()=>{viewer.hidden=true;activeRecord=null;setReveal(viewerHold,false);if(viewerImage) viewerImage.removeAttribute('src');};
+    const openVault=async()=>{
+      if(!state){showToast('Please sign in to open your Vault.');return;}
+      returnPage=activePage||'home';
+      try{
+        await openDB();records=await readAll();
+        $('#vault-current-day').textContent=String(dayNumber()).padStart(2,'0');
+        render();screen.hidden=false;screen.classList.add('is-open');
+        if(bottomNav)bottomNav.style.display='none';
+        document.body.classList.add('vault-open');
+      }catch(error){showToast(error&&error.message?error.message:'Could not open private photo storage.');}
+    };
+    const closeVault=()=>{
+      closeViewer();screen.hidden=true;screen.classList.remove('is-open');
+      document.body.classList.remove('vault-open');
+      if(bottomNav)bottomNav.style.display='';
+      revokeUrls();records=[];showPage(returnPage);
+    };
+    const compressPhoto=async file=>{
+      if(!file||!file.type||!file.type.startsWith('image/'))throw new Error('Choose an image file.');
+      let bitmap=null,source=null,width=0,height=0;
+      if('createImageBitmap'in window){
+        try{bitmap=await createImageBitmap(file);source=bitmap;width=bitmap.width;height=bitmap.height;}catch(_){}
+      }
+      if(!source){
+        source=await new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Could not read this photo.'));};img.src=url;});
+        width=source.naturalWidth;height=source.naturalHeight;
+      }
+      if(!width||!height)throw new Error('This photo could not be processed.');
+      const scale=Math.min(1,1080/Math.max(width,height)),canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+      const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Photo compression is unavailable.');
+      ctx.drawImage(source,0,0,canvas.width,canvas.height);if(bitmap)bitmap.close();
+      const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Could not compress this photo.')),'image/jpeg',0.82));
+      return blob;
+    };
+    const revealBind=(node,imageNode)=>{
+      if(!node||node.dataset.vaultRevealBound==='1')return;node.dataset.vaultRevealBound='1';
+      const start=event=>{
+        if(event.button!==undefined&&event.button!==0)return;
+        revealPointer=event.pointerId;clearTimeout(revealTimer);
+        revealTimer=setTimeout(()=>{if(revealPointer===event.pointerId)setReveal(node,true);},420);
+      };
+      const end=event=>{
+        if(revealPointer!==null&&event.pointerId!==undefined&&event.pointerId!==revealPointer)return;
+        clearTimeout(revealTimer);revealTimer=null;revealPointer=null;setReveal(node,false);
+      };
+      node.addEventListener('pointerdown',start);node.addEventListener('pointerup',end);
+      node.addEventListener('pointercancel',end);node.addEventListener('pointerleave',end);
+      node.addEventListener('contextmenu',event=>event.preventDefault());
+      if(imageNode)imageNode.draggable=false;
+    };
+    const holdStartEvent=event=>{
+      if(event.button!==undefined&&event.button!==0)return;
+      if(!event.isPrimary)return;
+      holdPointer=event.pointerId;holdComplete=false;holdStart=performance.now();holdStartX=event.clientX;
+      dayPill.classList.add('vault-hold-active');dayPill.style.setProperty('--vault-hold-progress','0%');
+      const tick=now=>{
+        if(holdPointer!==event.pointerId)return;
+        const progress=Math.min(1,(now-holdStart)/900);
+        dayPill.style.setProperty('--vault-hold-progress',(progress*100)+'%');
+        if(progress>=1){holdComplete=true;cancelHold();try{navigator.vibrate?.(30);}catch(_){}openVault();}
+        else holdFrame=requestAnimationFrame(tick);
+      };
+      holdFrame=requestAnimationFrame(tick);
+    };
+    const cancelHold=()=>{
+      if(holdTimer!==null)clearTimeout(holdTimer);holdTimer=null;
+      if(holdFrame)cancelAnimationFrame(holdFrame);holdFrame=0;
+      holdPointer=null;dayPill.classList.remove('vault-hold-active');
+      dayPill.style.setProperty('--vault-hold-progress','0%');
+    };
+    dayPill.addEventListener('pointerdown',holdStartEvent);
+    dayPill.addEventListener('pointerup',cancelHold);
+    dayPill.addEventListener('pointercancel',cancelHold);
+    dayPill.addEventListener('lostpointercapture',cancelHold);
+    let holdStartX=0,holdStartY=0;
+    dayPill.addEventListener('pointerdown',event=>{holdStartX=event.clientX;holdStartY=event.clientY;});
+    dayPill.addEventListener('pointermove',event=>{if(holdPointer!==null&&(Math.abs(event.clientX-holdStartX)>12||Math.abs(event.clientY-holdStartY)>12))cancelHold();});
+    window.addEventListener('scroll',cancelHold,{passive:true});
+    dayPill.addEventListener('contextmenu',event=>event.preventDefault());
+    dayPill.addEventListener('selectstart',event=>event.preventDefault());
+    add.addEventListener('click',async()=>{
+      const existing=records.find(record=>record.date===today());
+      if(existing&&!window.confirm('Replace today\'s photo? The previous photo will be replaced.'))return;
+      input.value='';input.click();
+    });
+    input.addEventListener('change',async()=>{
+      const file=input.files&&input.files[0];if(!file)return;
+      try{
+        const blob=await compressPhoto(file),date=today();
+        const record={date,day:dayNumber(),blob,mime:'image/jpeg',updatedAt:Date.now()};
+        await transact('readwrite',store=>store.put(record));
+        records=await readAll();render();showToast('Today photo saved privately on this device.');
+      }catch(error){showToast(error&&error.message?error.message:'Could not save this photo.');}
+      finally{input.value='';}
+    });
+    const onCardClick=event=>{
+      const card=event.target.closest('[data-vault-date]');if(!card)return;
+      if(card.dataset.holdTriggered==='1'){card.dataset.holdTriggered='0';return;}
+      const record=records.find(item=>item.date===card.dataset.vaultDate);if(record)openViewer(record);
+    };
+    const bindCardHolds=root=>{
+      root.querySelectorAll('[data-vault-date]').forEach(card=>{
+        if(card.dataset.vaultHoldBound==='1')return;card.dataset.vaultHoldBound='1';
+        let timer=null,held=false;
+        card.addEventListener('pointerdown',event=>{
+          if(event.button!==undefined&&event.button!==0)return;held=false;
+          timer=setTimeout(()=>{held=true;card.dataset.holdTriggered='1';setReveal(card,true);},420);
+        });
+        const end=()=>{if(timer)clearTimeout(timer);timer=null;if(held)setReveal(card,false);};
+        card.addEventListener('pointerup',end);card.addEventListener('pointercancel',end);card.addEventListener('pointerleave',end);
+        card.addEventListener('contextmenu',event=>event.preventDefault());
+      });
+    };
+    gallery.addEventListener('click',onCardClick);
+    if(compareGrid)compareGrid.addEventListener('click',onCardClick);
+    const observer=new MutationObserver(()=>{bindCardHolds(gallery);if(compareGrid)bindCardHolds(compareGrid);});
+    observer.observe(gallery,{childList:true});if(compareGrid)observer.observe(compareGrid,{childList:true});
+    revealBind(viewerHold,viewerImage);
+    viewerBack.addEventListener('click',closeViewer);
+    deleteButton.addEventListener('click',async()=>{
+      if(!activeRecord)return;
+      if(!window.confirm('Delete this workout photo permanently?'))return;
+      const date=activeRecord.date;
+      try{await transact('readwrite',store=>store.delete(date));closeViewer();records=await readAll();render();showToast('Photo deleted.');}
+      catch(error){showToast(error&&error.message?error.message:'Could not delete this photo.');}
+    });
+    back.addEventListener('click',closeVault);
+    $('#vault-profile-button')?.addEventListener('click',openVault);
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!viewer.hidden)closeViewer();else if(!screen.hidden)closeVault();}});
+  }
+  function initLogout(){
+    const button=$('#logout-button');
+    if(!button)return;
+    button.addEventListener('click',()=>{
+      if(!window.confirm('Logout? Your data will stay safe.'))return;
+      document.dispatchEvent(new Event('app:logout'));
+    });
+  }
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
     document.documentElement.dataset.v2Initialized = 'true';
@@ -753,6 +966,8 @@
     safeInit('tasks',initTasks);
     safeInit('calendar',initCalendar);
     safeInit('auth',initAuth);
+    safeInit('backup-restore',initBackupRestore);
+    safeInit('logout',initLogout);
     safeInit('images',initImages);
     safeInit('timer',initTimer);
     safeInit('themes',initThemes);
@@ -761,6 +976,7 @@
     safeInit('music',initMusic);
     safeInit('secret',initSecret);
     safeInit('boss',initBoss);
+    safeInit('vault',initVault);
     if (state) { initWeeklyReview(); updateDashboard(); showPage('home'); renderProgress(); }
     const initial = location.hash.replace('#','');
     if (state && initial) showPage(initial);

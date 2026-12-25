@@ -94,3 +94,48 @@ body img:not(#boss-screen img),#image-viewer img{-webkit-touch-callout:none;-web
 /* PART 3F poster loading animation */
 .poster-loading-overlay{position:fixed;inset:0;z-index:145;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at center,#18213b 0%,#080d1a 72%);color:#fff}.poster-loading-overlay[hidden]{display:none!important;pointer-events:none!important}.poster-loading-panel{width:min(100%,420px);text-align:center}.poster-loading-title{margin:0 0 24px;color:var(--accent);font:800 clamp(22px,6vw,30px)/1.2 Manrope,sans-serif;letter-spacing:.12em;text-shadow:0 0 18px var(--accent)}.poster-loading-number{display:block;font:800 clamp(88px,25vw,132px)/.95 Manrope,sans-serif;letter-spacing:-.06em}.poster-loading-total{display:block;margin:8px 0 26px;color:#c4cbe0;font:600 22px Manrope,sans-serif}.poster-loading-track{height:16px;width:100%;overflow:hidden;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.1);box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}.poster-loading-bar{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--accent),#fff);box-shadow:0 0 18px var(--accent);transition:width .06s linear}.poster-loading-energy{margin:22px 0 0;color:#ffd34f;font:800 17px Manrope,sans-serif;letter-spacing:.2em;text-shadow:0 0 12px rgba(255,211,79,.35)}
 @media(prefers-reduced-motion:reduce){.poster-loading-bar{transition:none}}
+
+
+/* PART 6 — TRANSFORMATION VAULT */
+.day-chip{position:relative;isolation:isolate;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.day-chip.vault-hold-active::after{content:"";position:absolute;inset:-4px;border-radius:999px;padding:2px;background:conic-gradient(var(--accent) var(--vault-hold-progress,0%),transparent 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;filter:drop-shadow(0 0 5px var(--accent));pointer-events:none}
+.vault-screen{position:fixed;z-index:155;inset:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--text);padding:0 0 max(22px,env(safe-area-inset-bottom))}
+.vault-screen[hidden],.vault-viewer[hidden]{display:none!important;pointer-events:none!important}
+.vault-topbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;padding:10px max(18px,calc((100vw - 700px)/2));border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px)}
+.vault-topbar>button,.vault-viewer>button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;color:var(--text);background:var(--surface);font-size:25px;line-height:1}
+.vault-topbar>strong{flex:1;color:var(--accent);font:800 11px Manrope,sans-serif;letter-spacing:.18em;text-align:center}
+.vault-day-chip{display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid var(--line);border-radius:30px;color:var(--muted);font-size:9px;letter-spacing:.08em}
+.vault-day-chip b{color:var(--text)}
+.vault-content{width:min(100%,720px);margin:0 auto;padding:26px 20px 90px}
+.vault-content>h1{font-size:clamp(29px,7vw,42px);letter-spacing:-.06em}
+.vault-private-note{margin:13px 0 20px;padding:13px 15px;border:1px solid var(--line);border-radius:13px;color:var(--muted);background:var(--surface);font-size:11px;line-height:1.7}
+.vault-add-button{width:100%;min-height:52px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:13px;color:var(--text);background:linear-gradient(110deg,var(--soft),var(--surface));font:700 12px Manrope,sans-serif;box-shadow:0 8px 25px color-mix(in srgb,var(--accent) 10%,transparent)}
+.vault-add-button:active{transform:scale(.99)}
+.vault-storage-note{margin:10px 0 24px;color:var(--muted);font-size:9px;text-align:center}
+.vault-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.vault-empty{grid-column:1/-1;margin:0;padding:36px 14px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:12px;text-align:center}
+.vault-photo-card{position:relative;min-width:0;overflow:hidden;aspect-ratio:4/5;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.vault-photo-card>img{display:block;width:100%;height:100%;object-fit:cover;filter:blur(17px);transform:scale(1.08);transition:filter .16s ease,transform .16s ease;pointer-events:none}
+.vault-photo-card.is-revealed>img{filter:blur(0);transform:scale(1)}
+.vault-photo-label{position:absolute;right:0;bottom:0;left:0;display:flex;flex-direction:column;gap:3px;padding:25px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff;pointer-events:none}
+.vault-photo-label strong{font:800 11px Manrope,sans-serif;letter-spacing:.1em}
+.vault-photo-label small{font-size:9px;opacity:.85}
+.vault-compare{margin-top:27px;padding:17px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.vault-compare[hidden]{display:none!important}
+.vault-compare-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.vault-compare-heading h2{margin:0;font-size:16px}
+.vault-compare-heading span{color:var(--muted);font-size:8px;letter-spacing:.12em}
+.vault-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.vault-compare-photo{aspect-ratio:3/4}
+.vault-hint{position:fixed;right:0;bottom:0;left:0;margin:0;padding:13px 16px max(13px,env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--muted);background:color-mix(in srgb,var(--bg) 94%,transparent);font-size:9px;text-align:center;pointer-events:none}
+.vault-viewer{position:fixed;z-index:165;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:max(22px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom));background:rgba(4,6,12,.98);color:#fff}
+.vault-viewer>button:first-child{position:absolute;top:max(15px,env(safe-area-inset-top));left:15px}
+.vault-viewer-image-wrap{display:grid;place-items:center;width:100%;height:min(72vh,760px);overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.vault-viewer-image-wrap img{display:block;max-width:100%;max-height:100%;object-fit:contain;filter:blur(19px);transition:filter .16s ease;pointer-events:none}
+.vault-viewer-image-wrap.is-revealed img{filter:blur(0)}
+.vault-viewer-meta{color:rgba(255,255,255,.76);font:700 10px Manrope,sans-serif;letter-spacing:.12em}
+#vault-delete-photo{width:min(100%,320px);min-height:43px;border:1px solid rgba(255,115,115,.38);border-radius:11px;color:#ffb0b0;background:rgba(255,80,80,.08);font-size:11px}
+#vault-delete-photo:disabled{opacity:.5}
+body.vault-open{overflow:hidden}
+@media(max-width:390px){.vault-content{padding-right:15px;padding-left:15px}.vault-gallery{gap:8px}.vault-photo-card{border-radius:11px}.vault-compare{padding:12px}}
+@media(prefers-reduced-motion:reduce){.vault-photo-card>img,.vault-viewer-image-wrap img{transition:none}}
