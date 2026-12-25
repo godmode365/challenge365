@@ -1,4 +1,4 @@
-const CACHE_NAME="my-life-system-365-v14-install-fix";
+const CACHE_NAME="my-life-system-365-v15-dollar-fix";
 const APP_SHELL=[
   "./index.html",
   "./v2.html",
@@ -36,10 +36,46 @@ self.addEventListener("fetch",event=>{
   if(request.method!=="GET")return;
   const url=new URL(request.url);
   if(url.origin!==self.location.origin)return;
+
   if(request.mode==="navigate"){
-    event.respondWith(caches.match("./index.html").then(cached=>cached||fetch(request)));
+    event.respondWith((async()=>{
+      try{
+        const response=await fetch(request);
+        if(response.ok){
+          const copy=response.clone();
+          const cache=await caches.open(CACHE_NAME);
+          await cache.put(request,copy);
+        }
+        return response;
+      }catch(error){
+        return (await caches.match(request))||
+          (await caches.match("./index.html"))||
+          (await caches.match("./v2.html"))||
+          Response.error();
+      }
+    })());
     return;
   }
+
+  if(url.pathname.endsWith("/v2.js")||url.pathname==="/v2.js"){
+    event.respondWith((async()=>{
+      try{
+        const response=await fetch(request);
+        if(response.ok){
+          const copy=response.clone();
+          const cache=await caches.open(CACHE_NAME);
+          await cache.put(new URL("./v2.js",self.location.href).href,copy);
+        }
+        return response;
+      }catch(error){
+        return (await caches.match(new URL("./v2.js",self.location.href).href))||
+          (await caches.match("./v2.js"))||
+          Response.error();
+      }
+    })());
+    return;
+  }
+
   if(APP_SHELL.some(path=>new URL(path,self.location.href).href===url.href)){
     event.respondWith(caches.match(request).then(cached=>cached||fetch(request).then(response=>{
       if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));}
