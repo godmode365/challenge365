@@ -140,7 +140,8 @@
     const now = new Date(todayKey()+'T00:00:00');
     const elapsed = Math.max(0,Math.floor((now-start)/86400000));
     const dayNumber = Math.min(365,elapsed+1);
-    $$('.day-chip strong').forEach(node => node.textContent = String(dayNumber).padStart(2,'0'));
+    $('.day-chip strong').forEach(node => node.textContent = String(dayNumber).padStart(2,'0'));
+    const profileDay=$('#profile-day-text'); if(profileDay) profileDay.textContent='Day '+dayNumber+' of becoming more consistent.';
     $$('.date-label').forEach(node => {
       if (node.textContent.includes('DAY')) node.textContent = 'DAY '+String(dayNumber).padStart(2,'0')+' / 365';
     });
@@ -418,7 +419,7 @@
     });
   }
   function initTimer(){const display=$('.timer-display'),toggle=$('#timer-toggle'),reset=$('#timer-reset');if(!display||!toggle||!reset)return;let remaining=1500,running=false,interval=null;const render=()=>{display.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');toggle.textContent=running?'Pause':'Start focus';};const stop=()=>{running=false;if(interval!==null)clearInterval(interval);interval=null;render();};toggle.addEventListener('click',()=>{if(running){stop();return;}if(remaining<=0)remaining=1500;running=true;render();interval=setInterval(()=>{remaining=Math.max(0,remaining-1);render();if(remaining===0){stop();showToast('Focus session complete.');}},1000);});reset.addEventListener('click',()=>{stop();remaining=1500;render();});$$('.timer-presets [data-minutes]').forEach(btn=>btn.addEventListener('click',()=>{stop();remaining=Number(btn.dataset.minutes)*60;$$('.timer-presets button').forEach(b=>b.classList.toggle('selected',b===btn));render();}));render();}
-  function initThemes(){const key='my-life-system-theme',valid=['green','blue','purple','yellow'];let selected='blue';try{const saved=localStorage.getItem(key);if(valid.includes(saved))selected=saved;}catch(_){}const apply=name=>{selected=name;document.body.dataset.theme=name;$$('.theme-swatch').forEach(btn=>btn.classList.toggle('is-selected',btn.classList.contains('theme-'+name)));try{localStorage.setItem(key,name);}catch(_){}};$$('.theme-swatch').forEach(btn=>btn.addEventListener('click',()=>{const name=valid.find(n=>btn.classList.contains('theme-'+n));if(name)apply(name);}));apply(selected);}
+  function initThemes(){const key='my-life-system-theme',valid=['green','blue','purple','yellow'],colors={green:'#65d6a0',blue:'#8292ff',purple:'#bd91ff',yellow:'#e7c45f'};let selected='blue';try{const saved=localStorage.getItem(key);if(valid.includes(saved))selected=saved;}catch(_){}const apply=name=>{selected=name;document.body.dataset.theme=name;const meta=$('meta[name="theme-color"]');if(meta)meta.setAttribute('content',colors[name]);$('.theme-swatch').forEach(btn=>btn.classList.toggle('is-selected',btn.classList.contains('theme-'+name)));try{localStorage.setItem(key,name);}catch(_){}};$('.theme-swatch').forEach(btn=>btn.addEventListener('click',()=>{const name=valid.find(n=>btn.classList.contains('theme-'+n));if(name)apply(name);}));apply(selected);}
   function launchConfetti(){
     let layer=$('.confetti-layer');
     if(!layer){layer=document.createElement('div');layer.className='confetti-layer';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer);}
@@ -508,7 +509,8 @@
     mute?.addEventListener('click',()=>{video.muted=!video.muted;mute.textContent=video.muted?'♪':'♫';mute.setAttribute('aria-label',video.muted?'Unmute boss videos':'Mute boss videos');});
     close?.addEventListener('click',()=>{try{video.pause();}catch(_){}setOverlay(overlay,false);});
   }
-  function initMusic(){const audio=$('#focus-audio'),track=$('#music-track'),toggle=$('#music-toggle');if(!audio||!track||!toggle)return;const setTrack=()=>{audio.pause();audio.src=track.value;toggle.textContent='Play music';};track.addEventListener('change',setTrack);toggle.addEventListener('click',async()=>{if(!audio.src||!audio.src.endsWith(track.value))setTrack();if(!audio.paused){audio.pause();toggle.textContent='Play music';}else{try{await audio.play();toggle.textContent='Pause music';}catch(_){showToast('Music could not play on this device.');}}});audio.addEventListener('ended',()=>{toggle.textContent='Play music';});setTrack();}
+  function initShareApp(){const button=$('#share-app-button');if(!button)return;button.addEventListener('click',async()=>{const data={title:'MY LIFE SYSTEM 365',text:'365 days. Build yourself.',url:'https://godmode365.github.io/challenge365/'};if(navigator.share){try{await navigator.share(data);return;}catch(error){if(error&&error.name==='AbortError')return;}}try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(data.url);}else{const field=document.createElement('textarea');field.value=data.url;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();document.execCommand('copy');field.remove();}showToast('Link copied bro');}catch(_){showToast('Could not copy link.');}});}
+  function initMusic(){const audio=$('#focus-audio'),track=$('#music-track'),toggle=$('#music-toggle');if(!audio||!track||!toggle)return;const stop=()=>{audio.pause();toggle.textContent='Play music';};track.addEventListener('change',()=>{stop();audio.removeAttribute('src');audio.load();});toggle.addEventListener('click',async()=>{if(!audio.paused){stop();return;}if(!audio.src||!audio.src.endsWith(track.value)){audio.src=track.value;audio.load();}try{await audio.play();toggle.textContent='Pause music';}catch(_){showToast('Music could not play on this device.');}});audio.addEventListener('ended',stop);}
 
   const DAY_MS=86400000,dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),dateFromKey=k=>new Date(k+'T00:00:00');
   function completedDays(){return Object.entries(state.days||{}).filter(([,d])=>Array.isArray(d.tasks)&&d.tasks.length===12&&d.tasks.every(Boolean)).map(([k])=>k).sort();}
@@ -754,6 +756,7 @@
     safeInit('timer',initTimer);
     safeInit('themes',initThemes);
     safeInit('maths',initMaths);
+    safeInit('share-app',initShareApp);
     safeInit('music',initMusic);
     safeInit('secret',initSecret);
     safeInit('boss',initBoss);
