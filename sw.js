@@ -1,4 +1,4 @@
-const CACHE_NAME="my-life-system-365-v15-dollar-fix";
+const CACHE_NAME="v17-share-audio";
 const APP_SHELL=[
   "./index.html",
   "./v2.html",
@@ -6,8 +6,6 @@ const APP_SHELL=[
   "./v2.js",
   "./manifest.webmanifest",
   "./icon.svg",
-  "./AUD-20261223-WA0001.mp3",
-  "./AUD-20261223-WA0002.mp3",
   "./Meta_AI_934716284_2454458411967767_6900474793277959294_n_20261224_135319.webp",
   "./Meta_AI_935258549_2192002538080318_2399514534915998293_n_20261224_135334.webp",
   "./Meta_AI_935258575_1497387255055124_2375738759956113521_n_20261221_164727.webp",
