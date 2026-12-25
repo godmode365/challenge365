@@ -862,7 +862,7 @@
     const holdStartEvent=event=>{
       if(event.button!==undefined&&event.button!==0)return;
       if(!event.isPrimary)return;
-      holdPointer=event.pointerId;holdComplete=false;holdStart=performance.now();
+      holdPointer=event.pointerId;holdComplete=false;holdStart=performance.now();holdStartX=event.clientX;
       dayPill.classList.add('vault-hold-active');dayPill.style.setProperty('--vault-hold-progress','0%');
       const tick=now=>{
         if(holdPointer!==event.pointerId)return;
@@ -871,7 +871,7 @@
         if(progress>=1){holdComplete=true;cancelHold();try{navigator.vibrate?.(30);}catch(_){}openVault();}
         else holdFrame=requestAnimationFrame(tick);
       };
-      holdTimer=window.setTimeout(()=>{if(holdPointer===event.pointerId&&!holdComplete){holdStart=performance.now()-880;holdFrame=requestAnimationFrame(tick);}},0);
+      holdFrame=requestAnimationFrame(tick);
     };
     const cancelHold=()=>{
       if(holdTimer!==null)clearTimeout(holdTimer);holdTimer=null;
