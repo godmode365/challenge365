@@ -891,7 +891,7 @@
     dayPill.addEventListener('selectstart',event=>event.preventDefault());
     add.addEventListener('click',async()=>{
       const existing=records.find(record=>record.date===today());
-      if(existing&&!window.confirm('Replace today\\'s photo? The previous photo will be replaced.'))return;
+      if(existing&&!window.confirm('Replace today\'s photo? The previous photo will be replaced.'))return;
       input.value='';input.click();
     });
     input.addEventListener('change',async()=>{
