@@ -685,11 +685,12 @@
       const payload={format:'my-life-system-backup',version:2,exportedAt:new Date().toISOString(),state,localStorage:savedSettings};
       const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
       const url=URL.createObjectURL(blob),a=document.createElement('a');
-      a.href=url;a.download='my-life-system-backup.json';a.click();
+      a.href=url;a.download='my-life-system-backup.json';a.style.display='none';
+      document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
       showToast('Backup downloaded.');
     });
-    $('#restore-button')?.addEventListener('click',()=>input?.click());
+    $('#restore-button')?.addEventListener('click',()=>{if(input){input.value='';input.click();}});
     input?.addEventListener('change',async()=>{
       const file=input.files?.[0];if(!file)return;
       try{
@@ -852,8 +853,15 @@
     };
     const revealBind=(node,imageNode)=>{
       if(!node||node.dataset.vaultRevealBound==='1')return;node.dataset.vaultRevealBound='1';
-      const start=event=>{if(event.button!==undefined&&event.button!==0)return;revealPointer=event.pointerId;setReveal(node,true);};
-      const end=event=>{if(revealPointer!==null&&event.pointerId!==undefined&&event.pointerId!==revealPointer)return;revealPointer=null;setReveal(node,false);};
+      const start=event=>{
+        if(event.button!==undefined&&event.button!==0)return;
+        revealPointer=event.pointerId;clearTimeout(revealTimer);
+        revealTimer=setTimeout(()=>{if(revealPointer===event.pointerId)setReveal(node,true);},420);
+      };
+      const end=event=>{
+        if(revealPointer!==null&&event.pointerId!==undefined&&event.pointerId!==revealPointer)return;
+        clearTimeout(revealTimer);revealTimer=null;revealPointer=null;setReveal(node,false);
+      };
       node.addEventListener('pointerdown',start);node.addEventListener('pointerup',end);
       node.addEventListener('pointercancel',end);node.addEventListener('pointerleave',end);
       node.addEventListener('contextmenu',event=>event.preventDefault());
