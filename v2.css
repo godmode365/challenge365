@@ -301,6 +301,10 @@ button,a,[role="button"],input,select,textarea{touch-action:manipulation}
 }
 
 /* Progress cards are opaque; artwork is reserved for its designed hero slots. */
-#page-progress .chart-card,#page-progress .calendar-card{background:#191e32!important;background-image:none!important;isolation:isolate;overflow:hidden}
-#page-progress .chart-card::before,#page-progress .calendar-card::before{content:none!important;display:none!important;background-image:none!important}
-#page-progress .chart-card>* ,#page-progress .calendar-card>*{position:relative;z-index:1}
+#page-progress .chart-card{position:relative;background-color:#191e32!important;background-image:linear-gradient(rgba(17,20,36,.84),rgba(17,20,36,.88)),url("Meta_AI_934716284_2454458411967767_6900474793277959294_n_20261224_135319.webp")!important;background-size:cover!important;background-position:center 38%!important;isolation:isolate;overflow:hidden}
+#page-progress .chart-card::before{content:none!important;display:none!important}
+#page-progress .chart-card>*{position:relative;z-index:1}
+#page-progress .chart-placeholder{background:linear-gradient(180deg,rgba(12,16,30,.28),rgba(12,16,30,.48))!important}
+#page-progress .calendar-card{background:#191e32!important;background-image:none!important;isolation:isolate;overflow:hidden}
+#page-progress .calendar-card::before{content:none!important;display:none!important;background-image:none!important}
+#page-progress .calendar-card>*{position:relative;z-index:1}
