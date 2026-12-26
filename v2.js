@@ -1,11 +1,15 @@
 (() => {
   'use strict';
+  const debugMode = new URLSearchParams(window.location.search).get('debug') === '1';
   window.onerror = function(message,source,line,column,error){
-    try {
-      let panel=document.getElementById('v2-diagnostic');
-      if(!panel){panel=document.createElement('div');panel.id='v2-diagnostic';panel.setAttribute('role','alert');panel.style.cssText='position:fixed;left:6px;right:6px;bottom:76px;z-index:99999;padding:6px 8px;background:rgba(80,12,20,.92);color:#fff;font:11px/1.35 monospace;overflow-wrap:anywhere;pointer-events:none;';document.body.appendChild(panel);}
-      panel.textContent='JS ERROR: '+String(error&&error.name||'Error')+' — '+String(message)+' ('+line+':'+column+')';
-    } catch(_) {}
+    console.error('[MY LIFE SYSTEM] JavaScript error:',message,{source,line,column,error});
+    if(debugMode){
+      try {
+        let panel=document.getElementById('v2-diagnostic');
+        if(!panel){panel=document.createElement('div');panel.id='v2-diagnostic';panel.setAttribute('role','alert');panel.style.cssText='position:fixed;left:6px;right:6px;bottom:76px;z-index:99999;padding:6px 8px;background:rgba(80,12,20,.92);color:#fff;font:11px/1.35 monospace;overflow-wrap:anywhere;pointer-events:none;';document.body.appendChild(panel);}
+        panel.textContent='JS ERROR: '+String(error&&error.name||'Error')+' — '+String(message)+' ('+line+':'+column+')';
+      } catch(_) {}
+    }
     return false;
   };
   const STORAGE_KEY = 'my-life-system-v2';
@@ -50,11 +54,68 @@
   };
   const makeDay = () => ({tasks:Array(12).fill(false),earnedTasks:Array(12).fill(false),water:0,earnedWater:0});
   const freshState = (name,password) => ({account:{name,password},remember:true,createdAt:todayKey(),totalXP:0,streak:0,lastPerfectDay:'',days:{[todayKey()]:makeDay()}});
+  function legacyArray(value,limit=12){
+    if(Array.isArray(value))return value.slice(0,limit);
+    if(typeof value==='number'&&Number.isFinite(value))return Array.from({length:Math.max(0,Math.min(limit,Math.floor(value)))},(_,index)=>index);
+    if(value&&typeof value==='object')return Object.values(value).slice(0,limit);
+    return [];
+  }
+  function legacyTaskArray(value){
+    if(typeof value==='number'&&Number.isFinite(value)){
+      const completed=Math.max(0,Math.min(12,Math.floor(value)));
+      return Array.from({length:12},(_,index)=>index<completed);
+    }
+    const values=legacyArray(value,12);
+    return Array.from({length:12},(_,index)=>Boolean(values[index]));
+  }
+  function legacyWaterCount(value){
+    if(value&&typeof value==='object'){
+      if(!Array.isArray(value)&&Number.isFinite(Number(value.count)))value=value.count;
+      else value=Object.values(value).filter(Boolean).length;
+    }
+    return Math.max(0,Math.min(8,Number(value)||0));
+  }
+  function migrateSavedState(saved){
+    if(!saved||typeof saved!=='object'||Array.isArray(saved))return null;
+    const account=saved.account&&typeof saved.account==='object'&&!Array.isArray(saved.account)?saved.account:{};
+    const possibleName=account.name??saved.name??saved.accountName??saved.userName??saved.profileName;
+    const cleanName=typeof possibleName==='string'?possibleName.trim().replace(/\s+/g,' '):'';
+    if(!cleanName)return null;
+    account.name=cleanName;
+    if(account.password!==undefined&&account.password!==null)account.password=String(account.password);
+    saved.account=account;
+    if(!saved.days||typeof saved.days!=='object'||Array.isArray(saved.days))saved.days={};
+    Object.keys(saved.days).forEach(date=>{
+      const day=saved.days[date];
+      if(!day||typeof day!=='object'||Array.isArray(day)){saved.days[date]=makeDay();return;}
+      day.tasks=legacyTaskArray(day.tasks);
+      day.earnedTasks=legacyTaskArray(day.earnedTasks);
+      day.water=legacyWaterCount(day.water);
+      day.earnedWater=legacyWaterCount(day.earnedWater);
+      if(Object.prototype.hasOwnProperty.call(day,'glasses'))day.glasses=legacyArray(day.glasses,8);
+      if(Object.prototype.hasOwnProperty.call(day,'tabs'))day.tabs=legacyArray(day.tabs,32);
+      if(day.theme!==undefined&&!['green','blue','purple','yellow'].includes(day.theme))day.theme='';
+      if(day.instagram!==undefined)day.instagram=normalizeInstagramId(day.instagram);
+    });
+    if(Object.prototype.hasOwnProperty.call(saved,'tabs'))saved.tabs=legacyArray(saved.tabs,32);
+    if(Object.prototype.hasOwnProperty.call(saved,'tasks'))saved.tasks=legacyTaskArray(saved.tasks);
+    if(Object.prototype.hasOwnProperty.call(saved,'water'))saved.water=legacyWaterCount(saved.water);
+    if(Object.prototype.hasOwnProperty.call(saved,'glasses'))saved.glasses=legacyArray(saved.glasses,8);
+    if(saved.theme!==undefined&&!['green','blue','purple','yellow'].includes(saved.theme))saved.theme='';
+    if(saved.instagram!==undefined)saved.instagram=normalizeInstagramId(saved.instagram);
+    saved.totalXP=Math.max(0,Number(saved.totalXP)||0);
+    saved.streak=Math.max(0,Number(saved.streak)||0);
+    if(typeof saved.createdAt!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(saved.createdAt))saved.createdAt=todayKey();
+    return saved;
+  }
   function loadAppState() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      return saved && saved.account && saved.days ? saved : null;
-    } catch (_) { return null; }
+      const raw=localStorage.getItem(STORAGE_KEY)||'null';
+      const parsed=JSON.parse(raw);
+      const saved=migrateSavedState(parsed);
+      if(saved&&JSON.stringify(saved)!==raw)localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));
+      return saved;
+    } catch(error) { console.error('[MY LIFE SYSTEM] Saved data migration failed:',error);return null; }
   }
   function saveAppState() {
     if (!state) return;
@@ -165,7 +226,7 @@
   function updateDashboard() {
     if (!state) return;
     const score = calculateScore(), xp = calculateXP(), level = calculateLevel();
-    const accountName=String(state.account?.name||'').trim()||'My Journey';
+    const accountName=String(state.account?.name||state.name||state.accountName||state.userName||'').trim()||'My Journey';
     const initial=Array.from(accountName)[0]?.toLocaleUpperCase()||'M';
     const profileName=$('.profile-card h2');if(profileName)profileName.textContent=accountName;
     document.querySelectorAll('.avatar-mark,.brand-mark').forEach(mark=>mark.textContent=initial);
@@ -274,7 +335,7 @@
   }
   function addWaterGlass(glass) {
     if (typeof isDayClosed === 'function' && isDayClosed()) { showToast('Today is already closed.'); return; }
-    const glasses = $('.water-glasses span'), index = glasses.indexOf(glass);
+    const glasses = $$('.water-glasses span'), index = glasses.indexOf(glass);
     if (index < 0) return;
     const day = getDay();
     if(day.waterTaskActive){showToast('Untick Water 8 Glass to edit the manual tracker.');return;}
@@ -1205,7 +1266,7 @@
       const accountName=state.account?.name||'';
       saveAppState();try{localStorage.setItem('my-life-session-lock-v1',todayKey());}catch(_){}
       state=null;const overlay=$('#auth-screen');overlay?.classList.add('is-locked');setOverlay(overlay,true);if(overlay)overlay.style.zIndex='2000';
-      const tabs=$('.auth-tabs button');tabs.forEach((tab,index)=>tab.classList.toggle('is-active',index===0));
+      const tabs=$$('.auth-tabs button');tabs.forEach((tab,index)=>tab.classList.toggle('is-active',index===0));
       const form=$('.auth-form');if(form)form.reset();
       const name=$('#account-name'),password=$('#account-pin'),remember=$('#remember-me');
       if(name)name.value=accountName;if(password)password.value='';if(remember)remember.checked=true;
