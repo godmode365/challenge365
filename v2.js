@@ -437,8 +437,8 @@
     let seen='';try{seen=localStorage.getItem(key)||'';}catch(_){}
     const forceIntro=new URLSearchParams(location.search).get('intro')==='1';
     if(seen===today&&!forceIntro){overlay.remove();return;}
-    const source=$('source',video);if(source){const deferred=source.dataset.src||source.getAttribute('src');if(deferred&&!source.getAttribute('src'))source.setAttribute('src',deferred);}
-    video.preload='none';video.load();
+    const source=$('source',video);
+    video.preload='none';
     setOverlay(overlay,true);overlay.style.zIndex='3000';
     const auth=$('#auth-screen');if(auth)auth.style.zIndex='2000';
     video.removeAttribute('autoplay');video.removeAttribute('muted');video.muted=true;
@@ -469,8 +469,15 @@
     playButton.addEventListener('click',async()=>{
       if(started)return;
       started=true;hidePlay();
-      try{video.muted=false;video.volume=1;const result=video.play();if(result&&typeof result.then==='function')await result;markSeen();}
-      catch(_){failed();}
+      try{
+        if(source&&!source.getAttribute('src')){
+          const deferred=source.dataset.src;
+          if(deferred)source.setAttribute('src',deferred);
+        }
+        video.preload='none';video.load();
+        video.muted=false;video.volume=1;
+        const result=video.play();if(result&&typeof result.then==='function')await result;markSeen();
+      }catch(_){failed();}
     });
   }
   function initTimer(){const display=$('.timer-display'),toggle=$('#timer-toggle'),reset=$('#timer-reset');if(!display||!toggle||!reset)return;let remaining=1500,running=false,interval=null;const render=()=>{display.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');toggle.textContent=running?'Pause':'Start focus';};const stop=()=>{running=false;if(interval!==null)clearInterval(interval);interval=null;render();};toggle.addEventListener('click',()=>{if(running){stop();return;}if(remaining<=0)remaining=1500;running=true;render();interval=setInterval(()=>{remaining=Math.max(0,remaining-1);render();if(remaining===0){stop();showToast('Focus session complete.');}},1000);});reset.addEventListener('click',()=>{stop();remaining=1500;render();});$$('.timer-presets [data-minutes]').forEach(btn=>btn.addEventListener('click',()=>{stop();remaining=Number(btn.dataset.minutes)*60;$$('.timer-presets button').forEach(b=>b.classList.toggle('selected',b===btn));render();}));render();}
