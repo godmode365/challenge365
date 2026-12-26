@@ -272,3 +272,13 @@ body.vault-open{overflow:hidden}
 .performance-skip{position:absolute;z-index:4;top:max(12px,env(safe-area-inset-top));right:12px;border:0;border-radius:18px;padding:8px 12px;background:#0009;color:#fff}
 .performance-video-intro .performance-intro-caption{position:absolute;left:16px;bottom:12px}
 @media(prefers-reduced-motion:reduce){.mls-celebration-image,.mls-celebration-tick,.mls-celebration-confetti i{animation:none!important}}
+
+/* MOBILE ZOOM + WIDTH SAFETY FIX */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{touch-action:pan-y}
+.app-shell,.page-stage,.page,.page-heading,.settings-card,.profile-card,.task-list,.task-row,.water-card,.next-task-card,.chart-grid,.calendar-card,.weekly-card,.focus-tools-grid,.tool-card{min-width:0;max-width:100%}
+img,video,canvas,svg{max-width:100%}
+input,select,textarea{font-size:16px!important;max-width:100%}
+button,a,[role="button"],input,select,textarea{touch-action:manipulation}
+#app-shell{overflow-x:clip}
+@media(max-width:480px){.app-shell{width:100%;padding-left:14px;padding-right:14px}.page-stage{width:100%;min-width:0}.page>*{min-width:0;max-width:100%}.stats-grid,.focus-tools-grid,.settings-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.task-row{width:100%;min-width:0}}
