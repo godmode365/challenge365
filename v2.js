@@ -1,11 +1,7 @@
 (() => {
   'use strict';
   window.onerror = function(message,source,line,column,error){
-    try {
-      let panel=document.getElementById('v2-diagnostic');
-      if(!panel){panel=document.createElement('div');panel.id='v2-diagnostic';panel.setAttribute('role','alert');panel.style.cssText='position:fixed;left:6px;right:6px;bottom:76px;z-index:99999;padding:6px 8px;background:rgba(80,12,20,.92);color:#fff;font:11px/1.35 monospace;overflow-wrap:anywhere;pointer-events:none;';document.body.appendChild(panel);}
-      panel.textContent='JS ERROR: '+String(error&&error.name||'Error')+' — '+String(message)+' ('+line+':'+column+')';
-    } catch(_) {}
+    console.error('[MY LIFE SYSTEM] JavaScript error:',message,'at',source+':'+line+':'+column,error||'');
     return false;
   };
   const STORAGE_KEY = 'my-life-system-v2';
@@ -50,10 +46,33 @@
   };
   const makeDay = () => ({tasks:Array(12).fill(false),earnedTasks:Array(12).fill(false),water:0,earnedWater:0,completed:false,completedPercentage:null,closed:false});
   const freshState = (name,password) => ({account:{name,password},remember:true,createdAt:todayKey(),totalXP:0,streak:0,lastPerfectDay:'',days:{[todayKey()]:makeDay()}});
+  function normalizeArray(value) {
+    if (Array.isArray(value)) return value;
+    if (value == null) return [];
+    if (typeof value === 'string') return value ? [value] : [];
+    try { return Array.from(value); } catch (_) { return [value]; }
+  }
+  function normalizeAppState(saved) {
+    if (!saved || !saved.account || !saved.days || typeof saved.days !== 'object' || Array.isArray(saved.days)) return null;
+    Object.keys(saved.days).forEach(key => {
+      const day = saved.days[key];
+      if (!day || typeof day !== 'object' || Array.isArray(day)) { saved.days[key] = makeDay(); return; }
+      day.tasks = normalizeArray(day.tasks).slice(0,12).map(value => value === true || value === 1 || value === 'true');
+      day.earnedTasks = normalizeArray(day.earnedTasks).slice(0,12).map(value => value === true || value === 1 || value === 'true');
+      while (day.tasks.length < 12) day.tasks.push(false);
+      while (day.earnedTasks.length < 12) day.earnedTasks.push(false);
+      day.water = Math.max(0,Math.min(8,Number(day.water)||0));
+      day.earnedWater = Math.max(0,Math.min(8,Number(day.earnedWater)||0));
+    });
+    ['tabs','glasses','tasks','water'].forEach(key => {
+      if (Object.prototype.hasOwnProperty.call(saved,key)) saved[key] = normalizeArray(saved[key]);
+    });
+    return saved;
+  }
   function loadAppState() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      return saved && saved.account && saved.days ? saved : null;
+      return normalizeAppState(saved);
     } catch (_) { return null; }
   }
   function saveAppState() {

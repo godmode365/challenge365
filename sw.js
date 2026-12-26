@@ -1,4 +1,4 @@
-const CACHE_NAME="v20-secret-vault-complete-day";
+const CACHE_NAME="v21-secret-fix";
 const APP_SHELL=[
   "./index.html",
   "./v2.html",
@@ -25,7 +25,7 @@ self.addEventListener("install",event=>{
 });
 self.addEventListener("activate",event=>{
   event.waitUntil(caches.keys().then(keys=>Promise.all(
-    keys.filter(key=>key!==CACHE_NAME&&(key.startsWith("my-life-system-365-")||/^v\d+-transformation-vault$/.test(key))).map(key=>caches.delete(key))
+    keys.filter(key=>key!==CACHE_NAME&&(key.startsWith("my-life-system-365-")||/^v\d+-/.test(key))).map(key=>caches.delete(key))
   )).then(()=>self.clients.claim()));
 });
 self.addEventListener("fetch",event=>{
