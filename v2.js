@@ -168,7 +168,7 @@
     const accountName=String(state.account?.name||'').trim()||'My Journey';
     const initial=Array.from(accountName)[0]?.toLocaleUpperCase()||'M';
     const profileName=$('.profile-card h2');if(profileName)profileName.textContent=accountName;
-    $('.avatar-mark,.brand-mark').forEach(mark=>mark.textContent=initial);
+    document.querySelectorAll('.avatar-mark,.brand-mark').forEach(mark=>mark.textContent=initial);
     const scoreCard = $('.score-card');
     if (scoreCard) {
       const value = $('.stat-value',scoreCard), meter = $('.meter span',scoreCard);
@@ -328,6 +328,7 @@
       if (mode === 'create') {
         if (existing) { showToast('An account already exists on this device.'); return; }
         state = freshState(name,password);
+        try{if((localStorage.getItem(INSTAGRAM_ID_KEY)||'').trim().toLowerCase()==='@itz_vicky_empire')localStorage.removeItem(INSTAGRAM_ID_KEY);}catch(_){} 
       } else {
         const loginName = overlay?.classList.contains('is-locked') ? existing?.account?.name : name;
         if (!existing || normaliseAccountName(existing.account.name) !== normaliseAccountName(loginName) || String(existing.account.password??'').trim() !== password) { showToast('Name or 6-digit password is incorrect. Check your details.'); return; }
@@ -644,9 +645,7 @@
   function getInstagramId(){
     let saved='';
     try{saved=localStorage.getItem(INSTAGRAM_ID_KEY)||'';}catch(_){}
-    const normalized=normalizeInstagramId(saved);
-    try{localStorage.setItem(INSTAGRAM_ID_KEY,normalized);}catch(_){}
-    return normalized;
+    return normalizeInstagramId(saved);
   }
   function initPoster(){
     const instagramInput=$('#instagram-id-input');
