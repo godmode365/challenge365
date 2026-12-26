@@ -267,3 +267,14 @@ button,a,[role="button"],input,select,textarea{touch-action:manipulation}
 #vault-delete-photo svg{width:18px;height:18px;flex:0 0 18px}
 .vault-photo-actions button svg{display:block;width:18px;height:18px;margin:auto}
 .vault-photo-actions button[data-vault-action="view"]{display:grid;place-items:center}
+
+/* Phone-test refinements: always-visible day control and PIN-only lock view */
+.day-complete-button{min-height:36px;padding:8px 14px;border-color:color-mix(in srgb,var(--accent) 24%,var(--line));background:color-mix(in srgb,var(--surface) 92%,var(--accent));color:var(--muted);font-size:10px;letter-spacing:.02em}
+.day-complete-button:disabled{opacity:.55;cursor:not-allowed}
+#auth-screen.is-locked .auth-tabs,
+#auth-screen.is-locked label[for="account-name"],
+#auth-screen.is-locked #account-name,
+#auth-screen.is-locked .remember-option{display:none!important}
+#auth-screen.is-locked .auth-subtitle{margin-bottom:16px}
+#auth-screen.is-locked #account-pin{letter-spacing:.28em;text-align:center}
+#lock-button{display:flex!important;visibility:visible!important}
