@@ -417,6 +417,13 @@
       setOverlay(overlay,true);showToast('Logged out. Your data will stay safe.');
     });
     const saved = loadAppState();
+    if(saved?.account?.name){
+      const savedName=String(saved.account.name).trim();
+      const savedInitial=Array.from(savedName)[0]?.toLocaleUpperCase()||'M';
+      document.querySelectorAll('.brand-mark,.avatar-mark').forEach(mark=>mark.textContent=savedInitial);
+      const profileName=$('#profile-account-name')||$('.profile-card h2');
+      if(profileName)profileName.textContent=savedName;
+    }
     let lockedToday=false,lockedOnPreviousDay=false;try{const lockDate=localStorage.getItem('my-life-session-lock-v1')||'';lockedToday=lockDate===todayKey();lockedOnPreviousDay=Boolean(lockDate)&&lockDate!==todayKey();}catch(_){}
     if (saved && saved.remember && !lockedToday && !lockedOnPreviousDay) {
       state = saved; if (overlay) setOverlay(overlay,false);
