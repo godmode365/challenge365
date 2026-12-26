@@ -84,6 +84,10 @@
     account.name=cleanName;
     if(account.password!==undefined&&account.password!==null)account.password=String(account.password);
     saved.account=account;
+    const nameInitial=Array.from(cleanName)[0]?.toLocaleUpperCase()||'M';
+    document.querySelectorAll('.brand-mark,.avatar-mark').forEach(mark=>mark.textContent=nameInitial);
+    const profileName=$('#profile-account-name')||$('.profile-card h2');
+    if(profileName)profileName.textContent=cleanName;
     if(!saved.days||typeof saved.days!=='object'||Array.isArray(saved.days))saved.days={};
     Object.keys(saved.days).forEach(date=>{
       const day=saved.days[date];
