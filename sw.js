@@ -1,4 +1,4 @@
-const CACHE_NAME="v21-phone-fix-final";
+const CACHE_NAME="v22-error-fix-final";
 const APP_SHELL=[
   "./",
   "./index.html",
@@ -11,6 +11,8 @@ const APP_SHELL=[
 const LEGACY_CACHES=[
   "v20-mobile-zoom-final",
   "v21-phone-test-fixes",
+  "v21-phone-fix-final",
+  "my-life-system-365-v21-phone-fix-final",
   "my-life-system-365-v20-mobile-zoom-final",
   "my-life-system-365-v21-phone-test-fixes",
   "my-life-system-365-v20",
