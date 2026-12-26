@@ -324,8 +324,8 @@
       setOverlay(overlay,true);showToast('Logged out. Your data will stay safe.');
     });
     const saved = loadAppState();
-    let lockedToday=false;try{lockedToday=localStorage.getItem('my-life-session-lock-v1')===todayKey();}catch(_){}
-    if (saved && saved.remember && !lockedToday) {
+    let lockedToday=false,lockedOnPreviousDay=false;try{const lockDate=localStorage.getItem('my-life-session-lock-v1')||'';lockedToday=lockDate===todayKey();lockedOnPreviousDay=Boolean(lockDate)&&lockDate!==todayKey();}catch(_){}
+    if (saved && saved.remember && !lockedToday && !lockedOnPreviousDay) {
       state = saved; if (overlay) setOverlay(overlay,false);
       initWeeklyReview(); updateDashboard(); showPage('home');
     } else if (overlay) setOverlay(overlay,true);
@@ -959,7 +959,7 @@
     back.addEventListener('click',closeVault);
     const privacyBlur=()=>{if(viewer&&!viewer.hidden)closeViewer();screen.querySelectorAll('.is-revealed').forEach(node=>node.classList.remove('is-revealed'));if(viewerHold)viewerHold.classList.remove('is-revealed');};
     document.addEventListener('visibilitychange',()=>{if(document.hidden)privacyBlur();});
-    window.addEventListener('pagehide',privacyBlur);window.addEventListener('blur',privacyBlur);
+    window.addEventListener('pagehide',privacyBlur);window.addEventListener('blur',privacyBlur);window.addEventListener('pageshow',privacyBlur);
     document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!viewer.hidden)closeViewer();else if(!screen.hidden)closeVault();}});
   }
   function initLogout(){
@@ -1009,7 +1009,7 @@
   }
   function renderCompleteDayControl(){
     const button=$('#complete-day-button');if(!button)return;
-    const visible=new Date().getHours()>=18&&!isDayClosed();
+    const visible=activePage==='tasks'&&new Date().getHours()>=18&&!isDayClosed();
     button.hidden=!visible;button.style.display=visible?'inline-flex':'none';
     if(isDayClosed())$('#daily-task-list')?.classList.add('day-is-closed');
   }
