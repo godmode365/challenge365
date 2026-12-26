@@ -1,4 +1,4 @@
-const CACHE_NAME="v20-mobile-zoom-final";
+const CACHE_NAME="v21-phone-test-fixes";
 const APP_SHELL=[
   "./index.html",
   "./v2.html",
