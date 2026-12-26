@@ -1,15 +1,7 @@
 (() => {
   'use strict';
-  const debugMode = new URLSearchParams(window.location.search).get('debug') === '1';
   window.onerror = function(message,source,line,column,error){
     console.error('[MY LIFE SYSTEM] JavaScript error:',message,{source,line,column,error});
-    if(debugMode){
-      try {
-        let panel=document.getElementById('v2-diagnostic');
-        if(!panel){panel=document.createElement('div');panel.id='v2-diagnostic';panel.setAttribute('role','alert');panel.style.cssText='position:fixed;left:6px;right:6px;bottom:76px;z-index:99999;padding:6px 8px;background:rgba(80,12,20,.92);color:#fff;font:11px/1.35 monospace;overflow-wrap:anywhere;pointer-events:none;';document.body.appendChild(panel);}
-        panel.textContent='JS ERROR: '+String(error&&error.name||'Error')+' — '+String(message)+' ('+line+':'+column+')';
-      } catch(_) {}
-    }
     return false;
   };
   const STORAGE_KEY = 'my-life-system-v2';
@@ -339,7 +331,7 @@
   }
   function addWaterGlass(glass) {
     if (typeof isDayClosed === 'function' && isDayClosed()) { showToast('Today is already closed.'); return; }
-    const glasses = $$('.water-glasses span'), index = glasses.indexOf(glass);
+    const index = Array.from(document.querySelectorAll('.water-glasses span')).findIndex(node=>node===glass);
     if (index < 0) return;
     const day = getDay();
     if(day.waterTaskActive){showToast('Untick Water 8 Glass to edit the manual tracker.');return;}
@@ -652,7 +644,8 @@
   function renderGraphs(){
     if(!state)return;const daily=$('[data-chart="daily-completion"]'),xp=$('[data-chart="cumulative-xp"]');if(!daily||!xp)return;
     const start=dateFromKey(state.createdAt||todayKey()),now=dateFromKey(todayKey()),count=Math.max(1,Math.min(365,Math.floor((now-start)/DAY_MS)+1));
-    const last7=Array.from({length:7},(_,i)=>{const d=new Date(now.getTime()-(6-i)*DAY_MS),entry=state.days[dateKey(d)];return {label:['S','M','T','W','T','F','S'][d.getDay()],value:entry&&Array.isArray(entry.tasks)?Math.round(entry.tasks.filter(Boolean).length/12*100):0};});
+    const dayLog=readDayLog();
+    const last7=Array.from({length:7},(_,i)=>{const d=new Date(now.getTime()-(6-i)*DAY_MS),key=dateKey(d),entry=state.days[key],tasks=Array.isArray(entry?.tasks)?entry.tasks.slice(0,12):[],livePercent=Math.round(tasks.filter(Boolean).length/12*100),savedPercent=dayLog[key]?.closed?Number(dayLog[key].percentage):NaN,value=key===todayKey()?livePercent:Number.isFinite(savedPercent)?Math.max(0,Math.min(100,savedPercent)):livePercent;return {label:['S','M','T','W','T','F','S'][d.getDay()],value};});
     const svg=(arr,max)=>{const w=320,h=142,p=24,iw=w-p-8,ih=h-p-12,pts=arr.map((v,i)=>({x:p+(arr.length===1?iw/2:i*iw/(arr.length-1)),y:12+ih-(Math.max(0,Math.min(max,v.value))/max)*ih})),path=pts.map((v,i)=>(i?'L':'M')+v.x.toFixed(1)+' '+v.y.toFixed(1)).join(' '),grid=[0,.5,1].map(t=>'<line x1="'+p+'" y1="'+(12+ih*(1-t))+'" x2="'+(w-8)+'" y2="'+(12+ih*(1-t))+'" stroke="rgba(160,170,210,.16)" stroke-dasharray="3 4"/>').join(''),dots=pts.map((v,i)=>'<circle cx="'+v.x+'" cy="'+v.y+'" r="3" fill="var(--accent)"><title>'+arr[i].label+': '+Math.round(arr[i].value)+'</title></circle>').join(''),labels=pts.map((v,i)=>'<text class="graph-label" x="'+v.x+'" y="'+(h-5)+'" text-anchor="middle">'+arr[i].label+'</text>').join('');return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Progress graph">'+grid+'<path d="'+path+'" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'+dots+labels+'</svg>';};
     daily.innerHTML=svg(last7,100);
     const xpHist=state.xpHistory||{},pts=[];let earned=0;
