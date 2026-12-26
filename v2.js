@@ -328,7 +328,8 @@
       if (mode === 'create') {
         if (existing) { showToast('An account already exists on this device.'); return; }
         state = freshState(name,password);
-        try{if((localStorage.getItem(INSTAGRAM_ID_KEY)||'').trim().toLowerCase()==='@itz_vicky_empire')localStorage.removeItem(INSTAGRAM_ID_KEY);}catch(_){} 
+        try{if((localStorage.getItem(INSTAGRAM_ID_KEY)||'').trim().toLowerCase()==='@itz_vicky_empire')localStorage.removeItem(INSTAGRAM_ID_KEY);}catch(_){}
+        const instagramInput=$('#instagram-id-input');if(instagramInput&&!localStorage.getItem(INSTAGRAM_ID_KEY))instagramInput.value='';
       } else {
         const loginName = overlay?.classList.contains('is-locked') ? existing?.account?.name : name;
         if (!existing || normaliseAccountName(existing.account.name) !== normaliseAccountName(loginName) || String(existing.account.password??'').trim() !== password) { showToast('Name or 6-digit password is incorrect. Check your details.'); return; }
@@ -1083,10 +1084,15 @@
     $('#complete-day-button')?.addEventListener('click',closeCurrentDay);
     renderCompleteDayControl();
     if(dayCloseInterval)clearInterval(dayCloseInterval);
+    let observedDate=todayKey();
     dayCloseInterval=setInterval(()=>{
       if(!state)return;
-      const now=new Date();
-      if(now.getHours()===0&&now.getMinutes()<1)closeDayRecord(dateShift(todayKey(),-1),true);
+      const currentDate=todayKey();
+      if(currentDate!==observedDate){
+        if(state.days?.[observedDate])closeDayRecord(observedDate,true);
+        observedDate=currentDate;
+        checkDayClose();
+      }
       renderCompleteDayControl();
     },30000);
   }
