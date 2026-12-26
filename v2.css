@@ -139,3 +139,163 @@ body img:not(#boss-screen img),#image-viewer img{-webkit-touch-callout:none;-web
 body.vault-open{overflow:hidden}
 @media(max-width:390px){.vault-content{padding-right:15px;padding-left:15px}.vault-gallery{gap:8px}.vault-photo-card{border-radius:11px}.vault-compare{padding:12px}}
 @media(prefers-reduced-motion:reduce){.vault-photo-card>img,.vault-viewer-image-wrap img{transition:none}}
+
+/* PART 6B + 7 — Vault Shadow + celebration mode presentation */
+:root{--vault-shadow:#f32638;--mode-beast:#ffb52e;--mode-ghost:#54e8f5;--mode-god:#fff0b7;--mode-inferno:#ff4b28;--mode-dragon:#36e99a}
+.vault-screen{position:fixed;inset:0;z-index:1200;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 88% 10%,rgba(115,0,14,.25),transparent 42%),radial-gradient(ellipse at 8% 92%,rgba(90,0,10,.2),transparent 42%),#050304;color:#f8f4f4}
+.vault-topbar{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;max-width:760px;margin:0 auto 46px}
+.vault-topbar>button,.vault-viewer>button:first-child{width:46px;height:46px;border:1px solid rgba(255,65,82,.28);border-radius:50%;background:rgba(20,10,12,.88);color:#fff;font-size:30px;line-height:1}
+.vault-topbar>strong{justify-self:center;color:#ff4b58;font-size:12px;letter-spacing:.28em;font-weight:700}
+.vault-day-chip{display:flex;align-items:center;gap:8px;padding:11px 14px;border:1px solid rgba(255,65,82,.2);border-radius:28px;background:#10090b;color:#c9bfc1;font-size:12px;letter-spacing:.1em}
+.vault-day-chip b{color:#fff;font-size:15px}
+.vault-day-chip .status-dot{width:8px;height:8px;border-radius:50%;background:#ff263d;box-shadow:0 0 12px #ff263d}
+.vault-content{max-width:760px;margin:0 auto;padding:0 0 30px}
+.vault-content>h1{margin:0 0 22px;font-size:clamp(30px,7vw,48px);line-height:1.08;letter-spacing:-.045em}
+.vault-content>h1 span{color:#ff3448}
+.vault-private-note{margin:0 0 28px;padding-left:42px;color:#a9a0a4;font-size:15px;line-height:1.7;position:relative}
+.vault-private-note:before{content:"♙";position:absolute;left:4px;top:2px;color:#ff3448;font-size:23px}
+.vault-add-button{display:block;width:100%;min-height:66px;padding:15px 18px;border:1px solid #ff4656;border-radius:7px;background:linear-gradient(105deg,#a90013,#f20d22 55%,#a90013);color:#140306;font-size:18px;font-weight:800;box-shadow:0 0 22px rgba(255,0,30,.3),inset 0 1px rgba(255,255,255,.22)}
+.vault-add-button:active{transform:scale(.99)}
+.vault-storage-note{margin:10px 2px 22px;color:#71666a;font-size:11px}
+.vault-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.vault-photo-card{position:relative;min-width:0;overflow:hidden;border:1px solid rgba(255,65,82,.2);border-radius:18px;background:#110a0c;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.vault-photo-card>img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;filter:blur(10px);transform:scale(1.06);transition:filter .18s ease}
+.vault-photo-card.is-revealed>img{filter:blur(0)}
+.vault-photo-label{position:absolute;left:12px;bottom:10px;color:#fff;font-size:14px;font-weight:700;text-shadow:0 2px 7px #000}
+.vault-photo-actions{position:absolute;right:8px;top:8px;display:flex;gap:7px}
+.vault-photo-actions button{width:38px;height:38px;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:rgba(8,5,6,.78);color:#fff;font-size:18px;backdrop-filter:blur(8px)}
+.vault-photo-actions button:last-child{color:#ff8790}
+.vault-empty{grid-column:1/-1;padding:28px 14px;border:1px dashed rgba(255,65,82,.2);border-radius:14px;color:#95898d;text-align:center}
+.vault-compare{margin-top:28px;padding:18px 14px 20px;border:1px solid rgba(255,65,82,.2);border-radius:20px;background:rgba(12,8,9,.88)}
+.vault-compare-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.vault-compare-heading h2{margin:0;font-size:20px}
+.vault-compare-heading span{color:#9b9295;font-size:13px}
+.vault-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vault-compare-grid>div{position:relative;overflow:hidden;border-radius:15px;border:1px solid rgba(255,65,82,.15)}
+.vault-compare-grid img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;filter:blur(10px)}
+.vault-hint{position:sticky;bottom:0;margin:12px auto 0;padding:12px 4px;max-width:760px;background:linear-gradient(transparent,#050304 35%);color:#766b70;text-align:center;font-size:12px}
+.vault-viewer{position:fixed;inset:0;z-index:1300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));background:#030203}
+.vault-viewer[hidden],.vault-screen[hidden]{display:none!important}
+.vault-viewer-image-wrap{width:min(100%,620px);max-height:72vh;overflow:hidden;border-radius:16px}
+.vault-viewer-image-wrap img{display:block;width:100%;max-height:72vh;object-fit:contain;filter:blur(12px);transition:filter .15s}
+.vault-viewer-image-wrap.is-revealed img{filter:blur(0)}
+.vault-viewer-meta{color:#eee;font-weight:700}
+#vault-delete-photo{min-width:140px;padding:12px 24px;border:1px solid #9e2634;border-radius:9px;background:#26090e;color:#ff9aa4;font-weight:700}
+@media(max-width:420px){.vault-screen{padding-left:14px;padding-right:14px}.vault-topbar{margin-bottom:36px}.vault-photo-actions button{width:34px;height:34px}.vault-gallery{gap:10px}}
+
+
+/* PART 7 — short queued celebrations, day close and performance intro */
+#mls-celebration-screen{position:fixed;inset:0;z-index:15000;overflow:hidden;background:#030508;color:#fff}
+#mls-celebration-screen[hidden]{display:none!important}
+.mls-celebration-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82;animation:mls-celebration-zoom 1s ease-out both}
+.mls-celebration-stage-two{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;opacity:0;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.74))}
+#mls-celebration-screen.stage-one .mls-celebration-stage-two{display:none}
+#mls-celebration-screen.stage-two .mls-celebration-stage-two{opacity:1;animation:mls-celebration-fade .18s ease both}
+.mls-celebration-tick{font-size:clamp(58px,18vw,100px);font-weight:900;line-height:1;text-shadow:0 0 24px currentColor;animation:mls-celebration-pop .45s ease both}
+.mls-celebration-number{font-size:clamp(64px,20vw,116px);line-height:.95;font-weight:950;text-shadow:0 4px 20px #000}
+.mls-celebration-label{font-size:clamp(17px,5vw,26px);font-weight:900;letter-spacing:.15em}
+.mls-celebration-stats{font-size:11px;letter-spacing:.08em;color:#fff}
+.mls-celebration-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.mls-celebration-confetti i{position:absolute;top:-12px;width:7px;height:12px;background:var(--accent);animation:mls-celebration-fall .9s linear both}
+@keyframes mls-celebration-zoom{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes mls-celebration-fade{from{opacity:0}to{opacity:1}}
+@keyframes mls-celebration-pop{0%{transform:scale(.55);opacity:0}75%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes mls-celebration-fall{to{transform:translateY(110vh) rotate(540deg);opacity:0}}
+.performance-intro-overlay{position:fixed;inset:0;z-index:14500;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding:22px 18px max(30px,env(safe-area-inset-bottom));background:#030508;color:#fff}
+.performance-intro-image,.performance-video-intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.performance-intro-caption{position:relative;z-index:2;margin:0 0 18px;padding:10px 18px;border-radius:30px;background:rgba(0,0,0,.7);font-size:20px;font-weight:900}
+.performance-continue,.performance-play{position:relative;z-index:3;min-width:140px;min-height:46px;border:1px solid var(--accent);border-radius:12px;background:var(--accent);color:#101010;font-weight:900}
+.performance-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;font-size:34px}
+.performance-skip{position:absolute;z-index:4;top:max(14px,env(safe-area-inset-top));right:14px;border:0;background:rgba(0,0,0,.55);color:#fff;padding:8px 12px;border-radius:20px}
+.performance-video-intro .performance-intro-caption{position:absolute;bottom:18px;left:18px}
+.performance-video-intro .performance-play{bottom:12%;top:auto}
+.day-complete-button{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px auto 6px;padding:10px 15px;border:1px solid var(--line);border-radius:30px;background:var(--surface);color:var(--muted);font-size:11px;font-weight:700}
+.day-complete-button[hidden]{display:none!important}
+#daily-task-list.day-is-closed{opacity:.68}
+#daily-task-list.day-is-closed .task-row{pointer-events:none}
+.vault-photo-actions{position:absolute;top:8px;right:8px;display:flex;gap:7px;z-index:2}
+.vault-photo-actions button{width:34px;height:34px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(8,5,6,.82);color:#fff;font-size:16px;backdrop-filter:blur(8px)}
+.vault-photo-actions button:last-child{color:#ff9aa4}
+.vault-compare-grid{position:relative}
+.vault-compare-grid:after{content:"VS";position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:52px;height:52px;border:3px solid #5a080f;border-radius:50%;background:#ed152b;color:#170307;font-weight:950;box-shadow:0 0 18px rgba(255,0,30,.55)}
+@media(prefers-reduced-motion:reduce){.mls-celebration-image,.mls-celebration-tick,.mls-celebration-confetti i{animation:none!important}}
+
+/* Part 7: celebration, performance intro and day-close controls */
+#mls-celebration-screen{position:fixed;inset:0;z-index:15000;background:#050608;color:#fff;overflow:hidden}
+#mls-celebration-screen[hidden]{display:none!important}
+.mls-celebration-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:mls-celebrate-zoom 1s ease-out both}
+.mls-celebration-stage-two{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:linear-gradient(180deg,transparent,rgba(0,0,0,.8));opacity:0}
+#mls-celebration-screen.stage-one .mls-celebration-stage-two{display:none}
+#mls-celebration-screen.stage-two .mls-celebration-stage-two{opacity:1;animation:mls-celebrate-fade .18s ease both}
+.mls-celebration-tick{font-size:84px;font-weight:950;animation:mls-celebrate-pop .45s ease both}
+.mls-celebration-number{font-size:clamp(64px,20vw,116px);line-height:.95;font-weight:950}
+.mls-celebration-label{font-size:clamp(16px,5vw,25px);font-weight:900;letter-spacing:.14em}
+.mls-celebration-stats{font-size:11px;letter-spacing:.08em}
+.mls-celebration-confetti{position:absolute;inset:0;pointer-events:none}
+.mls-celebration-confetti i{position:absolute;top:-14px;width:6px;height:12px;background:var(--accent);animation:mls-celebrate-fall .9s linear both}
+@keyframes mls-celebrate-zoom{to{transform:scale(1.08)}}
+@keyframes mls-celebrate-fade{from{opacity:0}to{opacity:1}}
+@keyframes mls-celebrate-pop{0%{transform:scale(.5);opacity:0}75%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes mls-celebrate-fall{to{transform:translateY(110vh) rotate(540deg);opacity:0}}
+.day-complete-button{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px auto 6px;padding:10px 16px;border:1px solid var(--line);border-radius:28px;background:var(--surface);color:var(--muted);font-size:11px;font-weight:700}
+.day-complete-button[hidden]{display:none!important}
+#daily-task-list.day-is-closed .task-row{pointer-events:none;opacity:.65}
+.performance-intro-overlay{position:fixed;inset:0;z-index:14500;display:flex;align-items:flex-end;justify-content:center;padding:24px 18px max(30px,env(safe-area-inset-bottom));overflow:hidden;background:#050608;color:#fff}
+.performance-intro-image,.performance-video-intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.performance-intro-caption{position:relative;z-index:2;margin:0 0 16px;padding:10px 18px;border-radius:24px;background:rgba(0,0,0,.72);font-size:20px;font-weight:900}
+.performance-continue{position:relative;z-index:3;min-width:130px;min-height:44px;border:0;border-radius:12px;background:var(--accent);color:#101322;font-weight:900}
+.performance-play{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:78px;height:78px;border:1px solid #ffffff66;border-radius:50%;background:#ffffff22;color:#fff;font-size:32px}
+.performance-skip{position:absolute;z-index:4;top:max(12px,env(safe-area-inset-top));right:12px;border:0;border-radius:18px;padding:8px 12px;background:#0009;color:#fff}
+.performance-video-intro .performance-intro-caption{position:absolute;left:16px;bottom:12px}
+@media(prefers-reduced-motion:reduce){.mls-celebration-image,.mls-celebration-tick,.mls-celebration-confetti i{animation:none!important}}
+
+/* MOBILE ZOOM + WIDTH SAFETY FIX */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{touch-action:pan-y}
+.app-shell,.page-stage,.page,.page-heading,.settings-card,.profile-card,.task-list,.task-row,.water-card,.next-task-card,.chart-grid,.calendar-card,.weekly-card,.focus-tools-grid,.tool-card{min-width:0;max-width:100%}
+img,video,canvas,svg{max-width:100%}
+input,select,textarea{font-size:16px!important;max-width:100%}
+button,a,[role="button"],input,select,textarea{touch-action:manipulation}
+#app-shell{overflow-x:clip}
+@media(max-width:480px){.app-shell{width:100%;padding-left:14px;padding-right:14px}.page-stage{width:100%;min-width:0}.page>*{min-width:0;max-width:100%}.stats-grid,.focus-tools-grid,.settings-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.task-row{width:100%;min-width:0}}
+
+/* Private Vault visual refinements — lightweight inline SVG */
+.vault-content{position:relative;isolation:isolate}
+.vault-shadow-figure{position:absolute;z-index:-1;top:-34px;right:-8px;width:min(54vw,270px);height:auto;opacity:.72;pointer-events:none;filter:drop-shadow(0 0 16px rgba(255,20,43,.28))}
+.vault-content>h1{position:relative;text-shadow:0 2px 22px rgba(255,20,43,.12)}
+#vault-delete-photo{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#vault-delete-photo svg{width:18px;height:18px;flex:0 0 18px}
+.vault-photo-actions button svg{display:block;width:18px;height:18px;margin:auto}
+.vault-photo-actions button[data-vault-action="view"]{display:grid;place-items:center}
+
+/* Phone-test refinements: always-visible day control and PIN-only lock view */
+.day-complete-button{min-height:36px;padding:8px 14px;border-color:color-mix(in srgb,var(--accent) 24%,var(--line));background:color-mix(in srgb,var(--surface) 92%,var(--accent));color:var(--muted);font-size:10px;letter-spacing:.02em}
+.day-complete-button:disabled{opacity:.55;cursor:not-allowed}
+#auth-screen.is-locked .auth-tabs,
+#auth-screen.is-locked label[for="account-name"],
+#auth-screen.is-locked #account-name,
+#auth-screen.is-locked .remember-option{display:none!important}
+#auth-screen.is-locked .auth-subtitle{margin-bottom:16px}
+#auth-screen.is-locked #account-pin{letter-spacing:.28em;text-align:center}
+#lock-button{display:flex!important;visibility:visible!important}
+
+/* Final phone layout fixes */
+.music-player{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.music-player select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;grid-column:1/-1;padding-right:34px;white-space:normal;text-overflow:ellipsis}
+.music-player button{min-width:0;max-width:100%;white-space:nowrap}
+.math-practice,.math-practice .tool-controls,.math-practice .tool-controls input{min-width:0;max-width:100%;box-sizing:border-box}
+.math-practice .tool-controls input{flex:1 1 90px;width:100%}
+.day-complete-button{margin-bottom:calc(24px + env(safe-area-inset-bottom));position:relative;z-index:1}
+.day-close-confirm-overlay{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:22px;background:rgba(5,8,18,.72);backdrop-filter:blur(8px)}
+.day-close-confirm-panel{width:min(100%,360px);padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 18px 55px rgba(0,0,0,.35)}
+.day-close-confirm-panel h2{font-size:16px;line-height:1.5}
+.day-close-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.day-close-confirm-actions button{min-height:40px;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);font-family:inherit;font-size:12px;font-weight:600}
+.day-close-confirm-actions .day-close-accept{border-color:transparent;background:var(--accent);color:#111426}
+
+@media(max-width:480px){
+  .focus-tools-grid{grid-template-columns:minmax(0,1fr)}
+  .focus-tools-grid .tool-card{width:100%;min-width:0}
+  .music-player select{grid-column:1/-1}
+  .math-practice .tool-controls{display:flex;flex-wrap:wrap}
+}

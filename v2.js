@@ -1,11 +1,15 @@
 (() => {
   'use strict';
+  const debugMode = new URLSearchParams(window.location.search).get('debug') === '1';
   window.onerror = function(message,source,line,column,error){
-    try {
-      let panel=document.getElementById('v2-diagnostic');
-      if(!panel){panel=document.createElement('div');panel.id='v2-diagnostic';panel.setAttribute('role','alert');panel.style.cssText='position:fixed;left:6px;right:6px;bottom:76px;z-index:99999;padding:6px 8px;background:rgba(80,12,20,.92);color:#fff;font:11px/1.35 monospace;overflow-wrap:anywhere;pointer-events:none;';document.body.appendChild(panel);}
-      panel.textContent='JS ERROR: '+String(error&&error.name||'Error')+' — '+String(message)+' ('+line+':'+column+')';
-    } catch(_) {}
+    console.error('[MY LIFE SYSTEM] JavaScript error:',message,{source,line,column,error});
+    if(debugMode){
+      try {
+        let panel=document.getElementById('v2-diagnostic');
+        if(!panel){panel=document.createElement('div');panel.id='v2-diagnostic';panel.setAttribute('role','alert');panel.style.cssText='position:fixed;left:6px;right:6px;bottom:76px;z-index:99999;padding:6px 8px;background:rgba(80,12,20,.92);color:#fff;font:11px/1.35 monospace;overflow-wrap:anywhere;pointer-events:none;';document.body.appendChild(panel);}
+        panel.textContent='JS ERROR: '+String(error&&error.name||'Error')+' — '+String(message)+' ('+line+':'+column+')';
+      } catch(_) {}
+    }
     return false;
   };
   const STORAGE_KEY = 'my-life-system-v2';
@@ -50,11 +54,68 @@
   };
   const makeDay = () => ({tasks:Array(12).fill(false),earnedTasks:Array(12).fill(false),water:0,earnedWater:0});
   const freshState = (name,password) => ({account:{name,password},remember:true,createdAt:todayKey(),totalXP:0,streak:0,lastPerfectDay:'',days:{[todayKey()]:makeDay()}});
+  function legacyArray(value,limit=12){
+    if(Array.isArray(value))return value.slice(0,limit);
+    if(typeof value==='number'&&Number.isFinite(value))return Array.from({length:Math.max(0,Math.min(limit,Math.floor(value)))},(_,index)=>index);
+    if(value&&typeof value==='object')return Object.values(value).slice(0,limit);
+    return [];
+  }
+  function legacyTaskArray(value){
+    if(typeof value==='number'&&Number.isFinite(value)){
+      const completed=Math.max(0,Math.min(12,Math.floor(value)));
+      return Array.from({length:12},(_,index)=>index<completed);
+    }
+    const values=legacyArray(value,12);
+    return Array.from({length:12},(_,index)=>Boolean(values[index]));
+  }
+  function legacyWaterCount(value){
+    if(value&&typeof value==='object'){
+      if(!Array.isArray(value)&&Number.isFinite(Number(value.count)))value=value.count;
+      else value=Object.values(value).filter(Boolean).length;
+    }
+    return Math.max(0,Math.min(8,Number(value)||0));
+  }
+  function migrateSavedState(saved){
+    if(!saved||typeof saved!=='object'||Array.isArray(saved))return null;
+    const account=saved.account&&typeof saved.account==='object'&&!Array.isArray(saved.account)?saved.account:{};
+    const possibleName=account.name??saved.name??saved.accountName??saved.userName??saved.profileName;
+    const cleanName=typeof possibleName==='string'?possibleName.trim().replace(/\s+/g,' '):'';
+    if(!cleanName)return null;
+    account.name=cleanName;
+    if(account.password!==undefined&&account.password!==null)account.password=String(account.password);
+    saved.account=account;
+    if(!saved.days||typeof saved.days!=='object'||Array.isArray(saved.days))saved.days={};
+    Object.keys(saved.days).forEach(date=>{
+      const day=saved.days[date];
+      if(!day||typeof day!=='object'||Array.isArray(day)){saved.days[date]=makeDay();return;}
+      day.tasks=legacyTaskArray(day.tasks);
+      day.earnedTasks=legacyTaskArray(day.earnedTasks);
+      day.water=legacyWaterCount(day.water);
+      day.earnedWater=legacyWaterCount(day.earnedWater);
+      if(Object.prototype.hasOwnProperty.call(day,'glasses'))day.glasses=legacyArray(day.glasses,8);
+      if(Object.prototype.hasOwnProperty.call(day,'tabs'))day.tabs=legacyArray(day.tabs,32);
+      if(day.theme!==undefined&&!['green','blue','purple','yellow'].includes(day.theme))day.theme='';
+      if(day.instagram!==undefined)day.instagram=normalizeInstagramId(day.instagram);
+    });
+    if(Object.prototype.hasOwnProperty.call(saved,'tabs'))saved.tabs=legacyArray(saved.tabs,32);
+    if(Object.prototype.hasOwnProperty.call(saved,'tasks'))saved.tasks=legacyTaskArray(saved.tasks);
+    if(Object.prototype.hasOwnProperty.call(saved,'water'))saved.water=legacyWaterCount(saved.water);
+    if(Object.prototype.hasOwnProperty.call(saved,'glasses'))saved.glasses=legacyArray(saved.glasses,8);
+    if(saved.theme!==undefined&&!['green','blue','purple','yellow'].includes(saved.theme))saved.theme='';
+    if(saved.instagram!==undefined)saved.instagram=normalizeInstagramId(saved.instagram);
+    saved.totalXP=Math.max(0,Number(saved.totalXP)||0);
+    saved.streak=Math.max(0,Number(saved.streak)||0);
+    if(typeof saved.createdAt!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(saved.createdAt))saved.createdAt=todayKey();
+    return saved;
+  }
   function loadAppState() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      return saved && saved.account && saved.days ? saved : null;
-    } catch (_) { return null; }
+      const raw=localStorage.getItem(STORAGE_KEY)||'null';
+      const parsed=JSON.parse(raw);
+      const saved=migrateSavedState(parsed);
+      if(saved&&JSON.stringify(saved)!==raw)localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));
+      return saved;
+    } catch(error) { console.error('[MY LIFE SYSTEM] Saved data migration failed:',error);return null; }
   }
   function saveAppState() {
     if (!state) return;
@@ -71,6 +132,13 @@
     while (day.earnedTasks.length < 12) day.earnedTasks.push(false);
     day.water = Math.max(0,Math.min(8,Number(day.water)||0));
     day.earnedWater = Math.max(0,Math.min(8,Number(day.earnedWater)||0));
+    if(day.tasks[4]&&!day.waterTaskActive){
+      day.manualWater=Math.max(0,Math.min(8,Number(day.water)||0));
+      day.waterTaskActive=true;day.water=8;
+    }else if(!day.tasks[4]&&day.waterTaskActive){
+      day.water=Math.max(0,Math.min(8,Number(day.manualWater)||0));
+      day.waterTaskActive=false;
+    }
     return day;
   }
   function showToast(message) {
@@ -107,7 +175,7 @@
       link.classList.toggle('is-active',active);
       if (active) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
     });
-    if (pageName === 'tasks') updateTaskFocus();
+    if (pageName === 'tasks') { updateTaskFocus(); checkDayClose(); renderCompleteDayControl(); maybeShowPerformanceIntro(); }
     if (pageName === 'home') updateDashboard();
   }
   function initNavigation() {
@@ -158,6 +226,10 @@
   function updateDashboard() {
     if (!state) return;
     const score = calculateScore(), xp = calculateXP(), level = calculateLevel();
+    const accountName=String(state.account?.name||state.name||state.accountName||state.userName||'').trim()||'My Journey';
+    const initial=Array.from(accountName)[0]?.toLocaleUpperCase()||'M';
+    const profileName=$('.profile-card h2');if(profileName)profileName.textContent=accountName;
+    document.querySelectorAll('.avatar-mark,.brand-mark').forEach(mark=>mark.textContent=initial);
     const scoreCard = $('.score-card');
     if (scoreCard) {
       const value = $('.stat-value',scoreCard), meter = $('.meter span',scoreCard);
@@ -243,8 +315,13 @@
   function toggleTask(row) {
     const rows = $$('.task-row',$('#daily-task-list')||document), index = rows.indexOf(row);
     if (index < 0 || index >= 12) return;
+    if (isDayClosed()) { showToast('Today is already closed.'); return; }
     const day = getDay(), wasDone = Boolean(day.tasks[index]);
     day.tasks[index] = !wasDone;
+    if(index===4){
+      if(!wasDone){day.manualWater=day.water;day.waterTaskActive=true;day.water=8;}
+      else{day.water=Math.max(0,Math.min(8,Number(day.manualWater)||0));day.waterTaskActive=false;}
+    }
     const justCompleted = !wasDone && day.tasks.every(Boolean);
     if (!wasDone) {
       if (!day.earnedTasks[index]) { day.earnedTasks[index] = true; state.totalXP = calculateXP()+10; }
@@ -257,16 +334,26 @@
     if (celebrateNow) showDayComplete();
   }
   function addWaterGlass(glass) {
+    if (typeof isDayClosed === 'function' && isDayClosed()) { showToast('Today is already closed.'); return; }
     const glasses = $$('.water-glasses span'), index = glasses.indexOf(glass);
     if (index < 0) return;
     const day = getDay();
+    if(day.waterTaskActive){showToast('Untick Water 8 Glass to edit the manual tracker.');return;}
     if (index < day.water) { day.water = index; }
     else if (index === day.water && day.water < 8) {
       day.water += 1;
       if (day.earnedWater < day.water) { day.earnedWater += 1; state.totalXP = calculateXP()+1; }
       speakCompletion();
+      if(day.water===8&&!day.tasks[4]){
+        day.manualWater=8;day.waterTaskActive=true;day.tasks[4]=true;
+        if(!day.earnedTasks[4]){day.earnedTasks[4]=true;state.totalXP=calculateXP()+10;}
+      }
     } else return;
+    const justCompleted=day.tasks.every(Boolean)&&state.lastCelebratedDay!==todayKey();
+    if(day.tasks.every(Boolean))updatePerfectDay();
+    if(justCompleted)state.lastCelebratedDay=todayKey();
     updateDashboard(); saveAppState();
+    if(justCompleted)showDayComplete();
   }
   function initTasks() {
     document.addEventListener('click',event => {
@@ -292,40 +379,59 @@
       const button = $('.auth-submit');
       if (button) button.textContent = mode === 'create' ? 'Create account' : 'Continue';
     }));
+    const normaliseAccountName = value => String(value||'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
     const submit = () => {
-      const name = ($('#account-name')?.value||'').trim();
-      const password = ($('#account-pin')?.value||'').trim();
+      const name = String($('#account-name')?.value||'').trim().replace(/\s+/g,' ');
+      const password = String($('#account-pin')?.value||'').trim();
       const remember = Boolean($('#remember-me')?.checked);
       if (!name || !/^\d{6}$/.test(password)) { showToast('Enter your name and a 6-digit password.'); return; }
       const existing = loadAppState();
       if (mode === 'create') {
         if (existing) { showToast('An account already exists on this device.'); return; }
         state = freshState(name,password);
+        try{if((localStorage.getItem(INSTAGRAM_ID_KEY)||'').trim().toLowerCase()==='@itz_vicky_empire')localStorage.removeItem(INSTAGRAM_ID_KEY);}catch(_){}
+        const instagramInput=$('#instagram-id-input');if(instagramInput&&!localStorage.getItem(INSTAGRAM_ID_KEY))instagramInput.value='';
       } else {
-        if (!existing || existing.account.name !== name || existing.account.password !== password) { showToast('Account details do not match.'); return; }
+        const loginName = overlay?.classList.contains('is-locked') ? existing?.account?.name : name;
+        if (!existing || normaliseAccountName(existing.account.name) !== normaliseAccountName(loginName) || String(existing.account.password??'').trim() !== password) { showToast('Name or 6-digit password is incorrect. Check your details.'); return; }
         state = existing;
       }
-      state.remember = remember; saveAppState(); initWeeklyReview();
-      if (overlay) setOverlay(overlay,false);
-      updateDashboard(); showPage('home'); showToast('Welcome, '+name+'.');
+      mode='login';tabs.forEach((tab,index)=>tab.classList.toggle('is-active',index===0));
+      const submitButton=$('.auth-submit');if(submitButton)submitButton.textContent='Continue';
+      state.remember = remember; try{localStorage.removeItem('my-life-session-lock-v1');}catch(_){} saveAppState(); initWeeklyReview(); checkDayClose();
+      if (overlay) { overlay.classList.remove('is-locked'); setOverlay(overlay,false); }
+      updateDashboard(); showPage('home'); showToast('Welcome, '+state.account.name+'.');
     };
     if (form) form.addEventListener('submit',event => { event.preventDefault(); submit(); });
     const button = $('.auth-submit');
     if (button) button.addEventListener('click',submit);
     document.addEventListener('app:logout',()=>{
       if(state){state.remember=false;saveAppState();}
+      try{localStorage.removeItem('my-life-session-lock-v1');}catch(_){}
       state=null;mode='login';
       tabs.forEach((tab,index)=>tab.classList.toggle('is-active',index===0));
       const button=$('.auth-submit');if(button)button.textContent='Continue';
       const name=$('#account-name'),password=$('#account-pin'),rememberBox=$('#remember-me');
       if(name)name.value='';if(password)password.value='';if(rememberBox)rememberBox.checked=false;
+      overlay?.classList.remove('is-locked');
       setOverlay(overlay,true);showToast('Logged out. Your data will stay safe.');
     });
     const saved = loadAppState();
-    if (saved && saved.remember) {
+    let lockedToday=false,lockedOnPreviousDay=false;try{const lockDate=localStorage.getItem('my-life-session-lock-v1')||'';lockedToday=lockDate===todayKey();lockedOnPreviousDay=Boolean(lockDate)&&lockDate!==todayKey();}catch(_){}
+    if (saved && saved.remember && !lockedToday && !lockedOnPreviousDay) {
       state = saved; if (overlay) setOverlay(overlay,false);
       initWeeklyReview(); updateDashboard(); showPage('home');
-    } else if (overlay) setOverlay(overlay,true);
+    } else if (overlay) {
+      if (saved && (lockedToday || lockedOnPreviousDay)) {
+        overlay.classList.add('is-locked');
+        const name=$('#account-name'),password=$('#account-pin'),rememberBox=$('#remember-me');
+        if(name)name.value=saved.account.name||'';
+        if(password)password.value='';
+        if(rememberBox)rememberBox.checked=true;
+        mode='login';tabs.forEach((tab,index)=>tab.classList.toggle('is-active',index===0));
+      }
+      setOverlay(overlay,true);
+    }
   }
   function initCalendar() {
     const calendar = $('#year-calendar');
@@ -394,9 +500,12 @@
     let seen='';try{seen=localStorage.getItem(key)||'';}catch(_){}
     const forceIntro=new URLSearchParams(location.search).get('intro')==='1';
     if(seen===today&&!forceIntro){overlay.remove();return;}
-    setOverlay(overlay,true);overlay.style.zIndex='75';
+    const source=$('source',video);
+    video.preload='none';
+    setOverlay(overlay,true);overlay.style.zIndex='3000';
+    const auth=$('#auth-screen');if(auth)auth.style.zIndex='2000';
     video.removeAttribute('autoplay');video.removeAttribute('muted');video.muted=true;
-    video.playsInline=true;video.setAttribute('playsinline','');video.preload='metadata';
+    video.playsInline=true;video.setAttribute('playsinline','');video.preload='none';
     if(!playButton){
       playButton=document.createElement('button');playButton.type='button';playButton.className='intro-play-button';
       playButton.setAttribute('aria-label','Play introduction with sound');playButton.textContent='▶';overlay.appendChild(playButton);
@@ -423,8 +532,15 @@
     playButton.addEventListener('click',async()=>{
       if(started)return;
       started=true;hidePlay();
-      try{video.muted=false;video.volume=1;const result=video.play();if(result&&typeof result.then==='function')await result;markSeen();}
-      catch(_){failed();}
+      try{
+        if(source&&!source.getAttribute('src')){
+          const deferred=source.dataset.src;
+          if(deferred)source.setAttribute('src',deferred);
+        }
+        video.preload='none';video.load();
+        video.muted=false;video.volume=1;
+        const result=video.play();if(result&&typeof result.then==='function')await result;markSeen();
+      }catch(_){failed();}
     });
   }
   function initTimer(){const display=$('.timer-display'),toggle=$('#timer-toggle'),reset=$('#timer-reset');if(!display||!toggle||!reset)return;let remaining=1500,running=false,interval=null;const render=()=>{display.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');toggle.textContent=running?'Pause':'Start focus';};const stop=()=>{running=false;if(interval!==null)clearInterval(interval);interval=null;render();};toggle.addEventListener('click',()=>{if(running){stop();return;}if(remaining<=0)remaining=1500;running=true;render();interval=setInterval(()=>{remaining=Math.max(0,remaining-1);render();if(remaining===0){stop();showToast('Focus session complete.');}},1000);});reset.addEventListener('click',()=>{stop();remaining=1500;render();});$$('.timer-presets [data-minutes]').forEach(btn=>btn.addEventListener('click',()=>{stop();remaining=Number(btn.dataset.minutes)*60;$$('.timer-presets button').forEach(b=>b.classList.toggle('selected',b===btn));render();}));render();}
@@ -443,12 +559,8 @@
     }
     window.setTimeout(()=>{if(layer&&layer.isConnected)layer.remove();},1900);
   }
-  function showDayComplete(){
-    const screen=$('#day-complete-screen'),layer=$('#celebration-confetti');if(!screen||!layer)return;
-    $('#celebration-tasks').textContent='12/12';$('#celebration-score').textContent=calculateScore()+'/100';$('#celebration-streak').textContent=String(calculateStreak());layer.replaceChildren();
-    for(let i=0;i<64;i++){const p=document.createElement('i');p.className='celebration-confetti-piece';p.style.left=(Math.random()*100)+'%';p.style.setProperty('--fall',(75+Math.random()*45)+'vh');p.style.setProperty('--spin',(360+Math.random()*720)+'deg');p.style.animationDelay=(Math.random()*.9)+'s';p.style.background=['#ffcf70','#7de3c0','#91a4ff','#f28ac7','#fff'][i%5];layer.appendChild(p);}
-    screen.hidden=false;setOverlay(screen,true);screen.classList.remove('is-celebrating');void screen.offsetWidth;screen.classList.add('is-celebrating');let done=false,timer=null;const close=()=>{if(done)return;done=true;if(timer!==null)clearTimeout(timer);setOverlay(screen,false);screen.classList.remove('is-celebrating');};screen.addEventListener('click',close,{once:true});timer=window.setTimeout(close,4000);
-  }
+  function showDayComplete(){ queueCelebration({type:'day',number:dayNumberNow()}); }
+
   function initMaths(){
     const q=$('#math-question'),a=$('#math-answer'),feedback=$('#math-feedback'),check=$('#math-check');
     if(!q||!a||!feedback||!check)return;
@@ -598,15 +710,13 @@
   const INSTAGRAM_ID_KEY='my-life-instagram-id-v1';
   function normalizeInstagramId(value){
     const clean=String(value??'').trim().replace(/\s+/g,'');
-    if(!clean)return '@itz_vicky_empire';
+    if(!clean)return '';
     return clean.startsWith('@')?clean:'@'+clean;
   }
   function getInstagramId(){
     let saved='';
     try{saved=localStorage.getItem(INSTAGRAM_ID_KEY)||'';}catch(_){}
-    const normalized=normalizeInstagramId(saved);
-    try{localStorage.setItem(INSTAGRAM_ID_KEY,normalized);}catch(_){}
-    return normalized;
+    return normalizeInstagramId(saved);
   }
   function initPoster(){
     const instagramInput=$('#instagram-id-input');
@@ -710,7 +820,7 @@
           $$('.theme-swatch').forEach(button=>button.classList.toggle('is-selected',button.classList.contains('theme-'+theme)));
         }
         const instagram=$('#instagram-id-input');
-        if(instagram)instagram.value=localStorage.getItem('my-life-instagram-id-v1')||'@itz_vicky_empire';
+        if(instagram)instagram.value=localStorage.getItem('my-life-instagram-id-v1')||'';
         refreshReview();updateDashboard();renderProgress();
         showToast('Backup restored.');
       }catch(_){showToast('Could not read backup. Nothing changed.');}
@@ -796,9 +906,13 @@
       card.dataset.vaultDate=record.date;card.tabIndex=0;card.setAttribute('role','button');
       const image=document.createElement('img');image.src=makeUrl(record.blob);image.alt='Blurred workout photo from Day '+record.day;image.draggable=false;
       const label=document.createElement('div');label.className='vault-photo-label';
-      const strong=document.createElement('strong');strong.textContent='DAY '+String(record.day).padStart(2,'0');
+      const strong=document.createElement('strong');strong.textContent='Day '+String(record.day).padStart(2,'0');
       const small=document.createElement('small');small.textContent=dateLabel(record.date);
-      label.append(strong,small);card.append(image,label);return card;
+      label.append(strong,small);
+      const actions=document.createElement('div');actions.className='vault-photo-actions';
+      const eye=document.createElement('button');eye.type='button';eye.dataset.vaultAction='view';eye.setAttribute('aria-label','View blurred photo');eye.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+      const remove=document.createElement('button');remove.type='button';remove.dataset.vaultAction='delete';remove.setAttribute('aria-label','Delete photo');remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      actions.append(eye,remove);card.append(image,label,actions);return card;
     };
     const render=()=>{
       revokeUrls();gallery.replaceChildren();
@@ -807,7 +921,7 @@
       if(add)add.textContent=records.some(record=>record.date===today())?'▣  Replace Today Photo':'▣  Add Today Photo';
       if(compare&&compareGrid){
         const show=records.length>=2;compare.hidden=!show;compareGrid.replaceChildren();
-        if(show){const first=records[0],latest=records[records.length-1];compareGrid.append(makeCard(first,'vault-compare-photo'),makeCard(latest,'vault-compare-photo'));if(compareLabel)compareLabel.textContent='FIRST vs LATEST';}
+        if(show){const first=records[0],latest=records[records.length-1];compareGrid.append(makeCard(first,'vault-compare-photo'),makeCard(latest,'vault-compare-photo'));if(compareLabel)compareLabel.textContent='DAY '+String(first.day||1).padStart(2,'0')+' vs TODAY · DAY '+String(dayNumber()).padStart(2,'0');}
       }
     };
     const setReveal=(node,on)=>{if(node)node.classList.toggle('is-revealed',!!on);};
@@ -912,10 +1026,17 @@
       }catch(error){showToast(error&&error.message?error.message:'Could not save this photo.');}
       finally{input.value='';}
     });
-    const onCardClick=event=>{
+    const onCardClick=async event=>{
       const card=event.target.closest('[data-vault-date]');if(!card)return;
       if(card.dataset.holdTriggered==='1'){card.dataset.holdTriggered='0';return;}
-      const record=records.find(item=>item.date===card.dataset.vaultDate);if(record)openViewer(record);
+      const record=records.find(item=>item.date===card.dataset.vaultDate);if(!record)return;
+      const action=event.target.closest('[data-vault-action]')?.dataset.vaultAction;
+      if(action==='delete'){
+        if(!window.confirm('Delete this workout photo permanently?'))return;
+        try{await transact('readwrite',store=>store.delete(record.date));if(activeRecord&&activeRecord.date===record.date)closeViewer();records=await readAll();render();showToast('Photo deleted.');}
+        catch(error){showToast(error&&error.message?error.message:'Could not delete this photo.');}return;
+      }
+      openViewer(record);
     };
     const bindCardHolds=root=>{
       root.querySelectorAll('[data-vault-date]').forEach(card=>{
@@ -944,7 +1065,9 @@
       catch(error){showToast(error&&error.message?error.message:'Could not delete this photo.');}
     });
     back.addEventListener('click',closeVault);
-    $('#vault-profile-button')?.addEventListener('click',openVault);
+    const privacyBlur=()=>{if(viewer&&!viewer.hidden)closeViewer();screen.querySelectorAll('.is-revealed').forEach(node=>node.classList.remove('is-revealed'));if(viewerHold)viewerHold.classList.remove('is-revealed');};
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)privacyBlur();});
+    window.addEventListener('pagehide',privacyBlur);window.addEventListener('blur',privacyBlur);window.addEventListener('pageshow',privacyBlur);
     document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!viewer.hidden)closeViewer();else if(!screen.hidden)closeVault();}});
   }
   function initLogout(){
@@ -955,6 +1078,203 @@
       document.dispatchEvent(new Event('app:logout'));
     });
   }
+
+  const DAY_LOG_KEY='my-life-day-log-v1';
+  const PERFORMANCE_SEEN_KEY='my-life-performance-intro-seen-v1';
+  const CELEBRATION_SEEN_KEY='my-life-celebration-seen-v1';
+  const CELEBRATION_LAST_IMAGE_KEY='my-life-celebration-last-image-v1';
+  const CELEBRATION_IMAGES=[
+    'Meta_AI_938251265_2236246670642146_6333551964366019821_n_20261226_093641.webp',
+    'Meta_AI_938528462_2219846851961102_3279730072103328817_n_20261226_093622.webp',
+    'Meta_AI_981361579_2753530125049314_7751959303858526004_n_20261226_093637.webp'
+  ];
+  const PERFORMANCE_IMAGES={
+    animal:'Meta_AI_982537806_2250170022560823_1871392257584314695_n_20261226_102732.webp',
+    why:'Meta_AI_981525563_1487678080192519_7442884904802546514_n_20261226_102728.webp'
+  };
+  const DIALOGUE_VIDEO='subaoffl_20261226_094820856.mp4';
+  let celebrationQueue=[],celebrationBusy=false,celebrationNode=null,celebrationTimer=null;
+  let dayCloseInterval=null,performanceOverlay=null,performanceShown=false;
+  const dayNumberNow=()=>Math.max(1,Math.min(365,Number($('.day-chip strong')?.textContent)||1));
+  const dateShift=(date,delta)=>{const d=new Date(date+'T00:00:00');d.setDate(d.getDate()+delta);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+  const readDayLog=()=>{try{return JSON.parse(localStorage.getItem(DAY_LOG_KEY)||'{}')||{};}catch(_){return {};}};
+  const writeDayLog=log=>{try{localStorage.setItem(DAY_LOG_KEY,JSON.stringify(log));}catch(_){}};
+  const isDayClosed=(date=todayKey())=>Boolean(readDayLog()[date]?.closed);
+  const dayPercent=date=>{const tasks=Array.isArray(state?.days?.[date]?.tasks)?state.days[date].tasks:[];return Math.round(tasks.slice(0,12).filter(Boolean).length/12*100);};
+  function closeDayRecord(date,automatic=false){
+    if(!state)return null;
+    const log=readDayLog();if(log[date]?.closed)return log[date];
+    const percentage=dayPercent(date);
+    log[date]={closed:true,percentage,closedAt:new Date().toISOString(),automatic:Boolean(automatic)};
+    writeDayLog(log);
+    if(date===todayKey()){$('#daily-task-list')?.classList.add('day-is-closed');updateTaskRows();renderCompleteDayControl();}
+    return log[date];
+  }
+  function checkDayClose(){
+    if(!state)return;
+    const today=todayKey(),log=readDayLog();
+    Object.keys(state.days||{}).filter(date=>date<today&&!log[date]?.closed).sort().forEach(date=>closeDayRecord(date,true));
+    if(isDayClosed())$('#daily-task-list')?.classList.add('day-is-closed');
+  }
+  function renderCompleteDayControl(){
+    const button=$('#complete-day-button');if(!button)return;
+    const visible=activePage==='tasks';
+    button.hidden=!visible;button.style.display=visible?'inline-flex':'none';
+    button.disabled=isDayClosed();
+    button.setAttribute('aria-disabled',String(isDayClosed()));
+    if(isDayClosed())$('#daily-task-list')?.classList.add('day-is-closed');
+  }
+  function closeCurrentDay(){
+    if(!state)return;
+    if(isDayClosed()){showToast('Today is already closed.');return;}
+    if(new Date().getHours()<18){showToast('Complete Day opens after 6 PM. Finish your tasks first.');return;}
+    const day=getDay(),done=day.tasks.slice(0,12).filter(Boolean).length,percent=Math.round(done/12*100);
+    showDayCloseConfirm(done,percent);
+  }
+  function showDayCloseConfirm(done,percent){
+    if($('.day-close-confirm-overlay'))return;
+    const overlay=document.createElement('div');overlay.className='day-close-confirm-overlay';overlay.setAttribute('role','presentation');
+    const panel=document.createElement('div');panel.className='day-close-confirm-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','day-close-confirm-title');
+    const title=document.createElement('h2');title.id='day-close-confirm-title';title.textContent='You completed '+done+'/12 tasks ('+percent+'%). Complete today?';
+    const actions=document.createElement('div');actions.className='day-close-confirm-actions';
+    const cancel=document.createElement('button');cancel.type='button';cancel.className='day-close-cancel';cancel.textContent='Cancel';
+    const complete=document.createElement('button');complete.type='button';complete.className='day-close-accept';complete.textContent='Complete';
+    const close=()=>overlay.remove();
+    cancel.addEventListener('click',close);
+    complete.addEventListener('click',()=>{
+      close();if(!state||isDayClosed())return;
+      closeDayRecord(todayKey(),false);renderCompleteDayControl();
+      if(percent===100)showDayComplete();
+      showToast('Day closed. '+percent+'% saved.');
+    });
+    overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
+    panel.append(title,actions);actions.append(cancel,complete);overlay.append(panel);document.body.append(overlay);complete.focus();
+  }
+  function initDayControls(){
+    $('#complete-day-button')?.addEventListener('click',closeCurrentDay);
+    renderCompleteDayControl();
+    if(dayCloseInterval)clearInterval(dayCloseInterval);
+    let observedDate=todayKey();
+    dayCloseInterval=setInterval(()=>{
+      if(!state)return;
+      const currentDate=todayKey();
+      if(currentDate!==observedDate){
+        if(state.days?.[observedDate])closeDayRecord(observedDate,true);
+        observedDate=currentDate;
+        checkDayClose();
+      }
+      renderCompleteDayControl();
+    },30000);
+  }
+  function queueCelebration(item){
+    if(!item)return;
+    const id=item.id||item.type+':'+todayKey()+':'+String(item.number||item.badge||'');
+    let seen=[];try{seen=JSON.parse(localStorage.getItem(CELEBRATION_SEEN_KEY)||'[]')||[];}catch(_){}
+    if(seen.includes(id)||celebrationQueue.some(entry=>entry.id===id))return;
+    seen.push(id);if(seen.length>300)seen=seen.slice(-300);
+    try{localStorage.setItem(CELEBRATION_SEEN_KEY,JSON.stringify(seen));}catch(_){}
+    celebrationQueue.push({...item,id});if(!celebrationBusy)runNextCelebration();
+  }
+  function ensureCelebrationNode(){
+    if(celebrationNode)return celebrationNode;
+    const node=document.createElement('section');node.id='mls-celebration-screen';node.className='mls-celebration-screen';node.hidden=true;node.setAttribute('aria-label','Celebration');
+    node.innerHTML='<img class="mls-celebration-image" alt=""><div class="mls-celebration-stage-two"><div class="mls-celebration-tick">✓</div><strong class="mls-celebration-number"></strong><span class="mls-celebration-label"></span><small class="mls-celebration-stats"></small><div class="mls-celebration-confetti"></div></div>';
+    document.body.appendChild(node);celebrationNode=node;
+    node.addEventListener('click',()=>finishCelebration());
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&celebrationBusy)finishCelebration();});
+    return node;
+  }
+  function finishCelebration(){
+    if(celebrationTimer){clearTimeout(celebrationTimer);celebrationTimer=null;}
+    if(celebrationNode){celebrationNode.hidden=true;celebrationNode.classList.remove('stage-one','stage-two');const img=$('.mls-celebration-image',celebrationNode);if(img)img.removeAttribute('src');}
+    celebrationBusy=false;if(celebrationQueue.length)window.setTimeout(runNextCelebration,0);
+  }
+  function runNextCelebration(){
+    if(celebrationBusy||!celebrationQueue.length)return;
+    const item=celebrationQueue.shift(),node=ensureCelebrationNode(),img=$('.mls-celebration-image',node);
+    let lastImage='';try{lastImage=localStorage.getItem(CELEBRATION_LAST_IMAGE_KEY)||'';}catch(_){}
+    const available=CELEBRATION_IMAGES.filter(src=>src!==lastImage);
+    const chosenImage=available[Math.floor(Math.random()*available.length)]||CELEBRATION_IMAGES[0];
+    try{localStorage.setItem(CELEBRATION_LAST_IMAGE_KEY,chosenImage);}catch(_){}
+    img.src=chosenImage;img.loading='eager';
+    $('.mls-celebration-tick',node).style.color='var(--accent)';
+    const number=$('.mls-celebration-number',node),label=$('.mls-celebration-label',node);
+    if(item.type==='day'){number.textContent=String(item.number||dayNumberNow());label.textContent='DAYS COMPLETED';}
+    else if(item.type==='level'){number.textContent=String(item.number);label.textContent='LEVEL UP';}
+    else if(item.type==='streak'){number.textContent=String(item.number);label.textContent='DAY STREAK';}
+    else{number.textContent=(item.icon?String(item.icon)+' ':'')+String(item.badge||item.number||'★');label.textContent='BADGE UNLOCKED';}
+    $('.mls-celebration-stats',node).textContent='XP '+calculateXP()+'  •  SCORE '+calculateScore()+'  •  STREAK '+calculateStreak();
+    const confetti=$('.mls-celebration-confetti',node);confetti.replaceChildren();
+    for(let i=0;i<24;i++){const piece=document.createElement('i');piece.style.left=(Math.random()*100)+'%';piece.style.animationDelay=(Math.random()*.25)+'s';confetti.append(piece);}
+    node.hidden=false;node.classList.remove('stage-one','stage-two');void node.offsetWidth;node.classList.add('stage-one');celebrationBusy=true;
+    celebrationTimer=setTimeout(()=>{if(!celebrationBusy)return;node.classList.remove('stage-one');node.classList.add('stage-two');celebrationTimer=setTimeout(finishCelebration,1000);},1000);
+  }
+  function initCelebrationSystem(){
+    let previousLevel=state?calculateLevel().level:1,previousStreak=state?calculateStreak():0;
+    let previousCompletedDays=state?completedDays().length:0;
+    const badgeMilestones=[{days:1,id:'1',name:'First Step',icon:'✦'},{days:7,id:'7',name:'7-Day Focus',icon:'◇'},{days:30,id:'30',name:'30-Day Rhythm',icon:'✧'},{days:100,id:'100',name:'100-Day Mark',icon:'⬡'}];
+    const original=updateDashboard;
+    updateDashboard=function(){
+      original();if(!state)return;
+      const level=calculateLevel().level,streak=calculateStreak(),completed=completedDays().length;
+      if(level>previousLevel)queueCelebration({type:'level',number:level,id:'level:'+level});
+      if([7,30,100,365].includes(streak)&&streak>previousStreak)queueCelebration({type:'streak',number:streak,id:'streak:'+streak});
+      badgeMilestones.forEach(badge=>{
+        if(completed>=badge.days&&previousCompletedDays<badge.days){
+          document.dispatchEvent(new CustomEvent('mls:badge-earned',{detail:{id:badge.id,name:badge.name,icon:badge.icon}}));
+        }
+      });
+      previousLevel=level;previousStreak=streak;previousCompletedDays=completed;
+    };
+    document.addEventListener('mls:badge-earned',event=>queueCelebration({type:'badge',badge:event.detail?.name||'BADGE',icon:event.detail?.icon||'',id:'badge:'+String(event.detail?.id||event.detail?.name||todayKey())}));
+  }
+  function maybeShowPerformanceIntro(){
+    if(!state||activePage!=='tasks'||performanceShown)return;
+    const yesterday=dateShift(todayKey(),-1);
+    if(state.createdAt>=todayKey())return;
+    const log=readDayLog();let record=log[yesterday];
+    if(!record?.closed){if(!state.days?.[yesterday])return;record=closeDayRecord(yesterday,true);}
+    const percent=Number(record?.percentage)||0;if(percent>=100)return;
+    let seen={};try{seen=JSON.parse(localStorage.getItem(PERFORMANCE_SEEN_KEY)||'{}')||{};}catch(_){}
+    if(seen[todayKey()])return;
+    seen[todayKey()]=true;try{localStorage.setItem(PERFORMANCE_SEEN_KEY,JSON.stringify(seen));}catch(_){}
+    performanceShown=true;showPerformanceIntro(percent);
+  }
+  function showPerformanceIntro(percent){
+    if(performanceOverlay)performanceOverlay.remove();
+    const overlay=document.createElement('section');overlay.className='performance-intro-overlay';overlay.setAttribute('aria-label','Yesterday performance');
+    const caption=document.createElement('div');caption.className='performance-intro-caption';caption.textContent='Nethu: '+percent+'%';
+    const finish=()=>{if(performanceOverlay){const video=$('video',performanceOverlay);if(video){video.pause();video.removeAttribute('src');video.load();}performanceOverlay.remove();performanceOverlay=null;}};
+    if(percent<50){
+      overlay.classList.add('performance-video-intro');
+      const play=document.createElement('button');play.className='performance-play';play.type='button';play.textContent='▶';
+      const skip=document.createElement('button');skip.className='performance-skip';skip.type='button';skip.textContent='Skip';skip.addEventListener('click',finish);
+      const video=document.createElement('video');video.playsInline=true;video.setAttribute('playsinline','');video.preload='none';video.controls=false;
+      play.addEventListener('click',async()=>{play.hidden=true;video.src=DIALOGUE_VIDEO;video.load();try{await video.play();}catch(_){play.hidden=false;}});
+      video.addEventListener('ended',finish);overlay.append(caption,video,play,skip);
+    }else{
+      const img=document.createElement('img');img.className='performance-intro-image';img.loading='eager';img.alt=percent<75?'Animal quotes':'Why not me';
+      img.src=percent<75?PERFORMANCE_IMAGES.animal:PERFORMANCE_IMAGES.why;
+      const button=document.createElement('button');button.className='performance-continue';button.type='button';button.textContent='Continue';button.addEventListener('click',finish);
+      overlay.append(img,caption,button);
+    }
+    document.body.appendChild(overlay);performanceOverlay=overlay;
+  }
+  function initSessionLock(){
+    $('#lock-button')?.addEventListener('click',()=>{
+      if(!state)return;
+      const accountName=state.account?.name||'';
+      saveAppState();try{localStorage.setItem('my-life-session-lock-v1',todayKey());}catch(_){}
+      state=null;const overlay=$('#auth-screen');overlay?.classList.add('is-locked');setOverlay(overlay,true);if(overlay)overlay.style.zIndex='2000';
+      const tabs=$$('.auth-tabs button');tabs.forEach((tab,index)=>tab.classList.toggle('is-active',index===0));
+      const form=$('.auth-form');if(form)form.reset();
+      const name=$('#account-name'),password=$('#account-pin'),remember=$('#remember-me');
+      if(name)name.value=accountName;if(password)password.value='';if(remember)remember.checked=true;
+      password?.focus();
+      showToast('Locked. Enter your 6-digit password to continue.');
+    });
+  }
+
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
     document.documentElement.dataset.v2Initialized = 'true';
@@ -968,6 +1288,9 @@
     safeInit('auth',initAuth);
     safeInit('backup-restore',initBackupRestore);
     safeInit('logout',initLogout);
+    safeInit('session-lock',initSessionLock);
+    safeInit('celebration-system',initCelebrationSystem);
+    safeInit('day-controls',initDayControls);
     safeInit('images',initImages);
     safeInit('timer',initTimer);
     safeInit('themes',initThemes);
@@ -977,7 +1300,8 @@
     safeInit('secret',initSecret);
     safeInit('boss',initBoss);
     safeInit('vault',initVault);
-    if (state) { initWeeklyReview(); updateDashboard(); showPage('home'); renderProgress(); }
+    safeInit('day-close-check',checkDayClose);
+    if (state) { initWeeklyReview(); checkDayClose(); updateDashboard(); showPage('home'); renderProgress(); }
     const initial = location.hash.replace('#','');
     if (state && initial) showPage(initial);
   }
