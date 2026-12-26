@@ -397,8 +397,8 @@
     let seen='';try{seen=localStorage.getItem(key)||'';}catch(_){}
     const forceIntro=new URLSearchParams(location.search).get('intro')==='1';
     if(seen===today&&!forceIntro){overlay.remove();return;}
-    const source=$('source',video);if(source){source.src=source.dataset.src||'Meta_AI_intro_20261223_163413.mp4';}
-    video.load();
+    const source=$('source',video);if(source){const deferred=source.dataset.src||source.getAttribute('src');if(deferred&&!source.getAttribute('src'))source.setAttribute('src',deferred);}
+    video.preload='metadata';video.load();
     setOverlay(overlay,true);overlay.style.zIndex='3000';
     const auth=$('#auth-screen');if(auth)auth.style.zIndex='2000';
     video.removeAttribute('autoplay');video.removeAttribute('muted');video.muted=true;
