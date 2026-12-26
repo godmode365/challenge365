@@ -278,3 +278,17 @@ button,a,[role="button"],input,select,textarea{touch-action:manipulation}
 #auth-screen.is-locked .auth-subtitle{margin-bottom:16px}
 #auth-screen.is-locked #account-pin{letter-spacing:.28em;text-align:center}
 #lock-button{display:flex!important;visibility:visible!important}
+
+/* Final phone layout fixes */
+.music-player{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.music-player select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;grid-column:1/-1;padding-right:34px;white-space:normal;text-overflow:ellipsis}
+.music-player button{min-width:0;max-width:100%;white-space:nowrap}
+.math-practice,.math-practice .tool-controls,.math-practice .tool-controls input{min-width:0;max-width:100%;box-sizing:border-box}
+.math-practice .tool-controls input{flex:1 1 90px;width:100%}
+.day-complete-button{margin-bottom:calc(24px + env(safe-area-inset-bottom));position:relative;z-index:1}
+.day-close-confirm-overlay{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:22px;background:rgba(5,8,18,.72);backdrop-filter:blur(8px)}
+.day-close-confirm-panel{width:min(100%,360px);padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 18px 55px rgba(0,0,0,.35)}
+.day-close-confirm-panel h2{font-size:16px;line-height:1.5}
+.day-close-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.day-close-confirm-actions button{min-height:40px;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);font:600 12px inherit}
+.day-close-confirm-actions .day-close-accept{border-color:transparent;background:var(--accent);color:#111426}
