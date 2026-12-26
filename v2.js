@@ -258,7 +258,8 @@
     if (celebrateNow) showDayComplete();
   }
   function addWaterGlass(glass) {
-    const glasses = $$('.water-glasses span'), index = glasses.indexOf(glass);
+    if (typeof isDayClosed === 'function' && isDayClosed()) { showToast('Today is already closed.'); return; }
+    const glasses = $('.water-glasses span'), index = glasses.indexOf(glass);
     if (index < 0) return;
     const day = getDay();
     if (index < day.water) { day.water = index; }
@@ -293,6 +294,7 @@
       const button = $('.auth-submit');
       if (button) button.textContent = mode === 'create' ? 'Create account' : 'Continue';
     }));
+    const normaliseAccountName = value => String(value||'').trim().replace(/\s+/g,' ').toLowerCase();
     const submit = () => {
       const name = ($('#account-name')?.value||'').trim();
       const password = ($('#account-pin')?.value||'').trim();
@@ -303,12 +305,13 @@
         if (existing) { showToast('An account already exists on this device.'); return; }
         state = freshState(name,password);
       } else {
-        if (!existing || existing.account.name !== name || existing.account.password !== password) { showToast('Account details do not match.'); return; }
+        const loginName = overlay?.classList.contains('is-locked') ? existing?.account?.name : name;
+        if (!existing || normaliseAccountName(existing.account.name) !== normaliseAccountName(loginName) || existing.account.password !== password) { showToast('Account details do not match.'); return; }
         state = existing;
       }
       state.remember = remember; try{localStorage.removeItem('my-life-session-lock-v1');}catch(_){} saveAppState(); initWeeklyReview(); checkDayClose();
-      if (overlay) setOverlay(overlay,false);
-      updateDashboard(); showPage('home'); showToast('Welcome, '+name+'.');
+      if (overlay) { overlay.classList.remove('is-locked'); setOverlay(overlay,false); }
+      updateDashboard(); showPage('home'); showToast('Welcome, '+state.account.name+'.');
     };
     if (form) form.addEventListener('submit',event => { event.preventDefault(); submit(); });
     const button = $('.auth-submit');
@@ -321,6 +324,7 @@
       const button=$('.auth-submit');if(button)button.textContent='Continue';
       const name=$('#account-name'),password=$('#account-pin'),rememberBox=$('#remember-me');
       if(name)name.value='';if(password)password.value='';if(rememberBox)rememberBox.checked=false;
+      overlay?.classList.remove('is-locked');
       setOverlay(overlay,true);showToast('Logged out. Your data will stay safe.');
     });
     const saved = loadAppState();
@@ -328,7 +332,17 @@
     if (saved && saved.remember && !lockedToday && !lockedOnPreviousDay) {
       state = saved; if (overlay) setOverlay(overlay,false);
       initWeeklyReview(); updateDashboard(); showPage('home');
-    } else if (overlay) setOverlay(overlay,true);
+    } else if (overlay) {
+      if (saved && (lockedToday || lockedOnPreviousDay)) {
+        overlay.classList.add('is-locked');
+        const name=$('#account-name'),password=$('#account-pin'),rememberBox=$('#remember-me');
+        if(name)name.value=saved.account.name||'';
+        if(password)password.value='';
+        if(rememberBox)rememberBox.checked=true;
+        mode='login';tabs.forEach((tab,index)=>tab.classList.toggle('is-active',index===0));
+      }
+      setOverlay(overlay,true);
+    }
   }
   function initCalendar() {
     const calendar = $('#year-calendar');
@@ -1010,15 +1024,20 @@
   }
   function renderCompleteDayControl(){
     const button=$('#complete-day-button');if(!button)return;
-    const visible=activePage==='tasks'&&new Date().getHours()>=18&&!isDayClosed();
+    const visible=activePage==='tasks';
     button.hidden=!visible;button.style.display=visible?'inline-flex':'none';
+    button.disabled=isDayClosed();
+    button.setAttribute('aria-disabled',String(isDayClosed()));
     if(isDayClosed())$('#daily-task-list')?.classList.add('day-is-closed');
   }
   function closeCurrentDay(){
-    if(!state||isDayClosed())return;
+    if(!state)return;
+    if(isDayClosed()){showToast('Today is already closed.');return;}
+    if(new Date().getHours()<18){showToast('Evening 6 mani apram dhaan day complete panna mudiyum');return;}
     const percent=dayPercent(todayKey());
     if(!window.confirm('Innaiku '+percent+'% dhaan mudichiruka. Day close pannava?'))return;
     closeDayRecord(todayKey(),false);
+    renderCompleteDayControl();
     if(percent===100)showDayComplete();
     showToast('Day closed. '+percent+'% saved.');
   }
@@ -1130,12 +1149,15 @@
   function initSessionLock(){
     $('#lock-button')?.addEventListener('click',()=>{
       if(!state)return;
+      const accountName=state.account?.name||'';
       saveAppState();try{localStorage.setItem('my-life-session-lock-v1',todayKey());}catch(_){}
-      state=null;setOverlay($('#auth-screen'),true);$('#auth-screen').style.zIndex='2000';
-      const tabs=$$('.auth-tabs button');tabs.forEach((tab,index)=>tab.classList.toggle('is-active',index===0));
+      state=null;const overlay=$('#auth-screen');overlay?.classList.add('is-locked');setOverlay(overlay,true);if(overlay)overlay.style.zIndex='2000';
+      const tabs=$('.auth-tabs button');tabs.forEach((tab,index)=>tab.classList.toggle('is-active',index===0));
       const form=$('.auth-form');if(form)form.reset();
-      const remember=$('#remember-me');if(remember)remember.checked=true;
-      showToast('Locked. Enter your PIN to continue.');
+      const name=$('#account-name'),password=$('#account-pin'),remember=$('#remember-me');
+      if(name)name.value=accountName;if(password)password.value='';if(remember)remember.checked=true;
+      password?.focus();
+      showToast('Locked. Enter your 6-digit password to continue.');
     });
   }
 
