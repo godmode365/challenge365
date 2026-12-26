@@ -1051,8 +1051,8 @@
   }
   function checkDayClose(){
     if(!state)return;
-    const yesterday=dateShift(todayKey(),-1);
-    if(state.createdAt!==todayKey()&&!readDayLog()[yesterday]?.closed&&state.days?.[yesterday])closeDayRecord(yesterday,true);
+    const today=todayKey(),log=readDayLog();
+    Object.keys(state.days||{}).filter(date=>date<today&&!log[date]?.closed).sort().forEach(date=>closeDayRecord(date,true));
     if(isDayClosed())$('#daily-task-list')?.classList.add('day-is-closed');
   }
   function renderCompleteDayControl(){
