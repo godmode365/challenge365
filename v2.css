@@ -292,3 +292,10 @@ button,a,[role="button"],input,select,textarea{touch-action:manipulation}
 .day-close-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
 .day-close-confirm-actions button{min-height:40px;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);font-family:inherit;font-size:12px;font-weight:600}
 .day-close-confirm-actions .day-close-accept{border-color:transparent;background:var(--accent);color:#111426}
+
+@media(max-width:480px){
+  .focus-tools-grid{grid-template-columns:minmax(0,1fr)}
+  .focus-tools-grid .tool-card{width:100%;min-width:0}
+  .music-player select{grid-column:1/-1}
+  .math-practice .tool-controls{display:flex;flex-wrap:wrap}
+}
