@@ -258,3 +258,12 @@ input,select,textarea{font-size:16px!important;max-width:100%}
 button,a,[role="button"],input,select,textarea{touch-action:manipulation}
 #app-shell{overflow-x:clip}
 @media(max-width:480px){.app-shell{width:100%;padding-left:14px;padding-right:14px}.page-stage{width:100%;min-width:0}.page>*{min-width:0;max-width:100%}.stats-grid,.focus-tools-grid,.settings-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.task-row{width:100%;min-width:0}}
+
+/* Private Vault visual refinements — lightweight inline SVG */
+.vault-content{position:relative;isolation:isolate}
+.vault-shadow-figure{position:absolute;z-index:-1;top:-34px;right:-8px;width:min(54vw,270px);height:auto;opacity:.72;pointer-events:none;filter:drop-shadow(0 0 16px rgba(255,20,43,.28))}
+.vault-content>h1{position:relative;text-shadow:0 2px 22px rgba(255,20,43,.12)}
+#vault-delete-photo{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#vault-delete-photo svg{width:18px;height:18px;flex:0 0 18px}
+.vault-photo-actions button svg{display:block;width:18px;height:18px;margin:auto}
+.vault-photo-actions button[data-vault-action="view"]{display:grid;place-items:center}
