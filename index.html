@@ -126,7 +126,7 @@
 
       <section class="page" id="page-profile" data-page="profile" aria-labelledby="profile-title" hidden>
         <div class="page-heading"><div><p class="eyebrow">YOUR SPACE</p><h1>Your <span>Profile</span></h1></div><span class="date-label">SETTINGS</span></div>
-        <article class="profile-card"><div class="avatar-mark">M</div><div><span class="mini-label">YOUR ACCOUNT</span><h2>My Journey</h2><p id="profile-day-text">Day 1 of becoming more consistent.</p></div></article>
+        <article class="profile-card"><div class="avatar-mark">M</div><div><span class="mini-label">YOUR ACCOUNT</span><h2 id="profile-account-name">My Journey</h2><p id="profile-day-text">Day 1 of becoming more consistent.</p></div></article>
         <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Choose a theme</h2></div></div><div class="theme-options"><button class="theme-swatch theme-green" type="button" aria-label="Green theme"></button><button class="theme-swatch theme-blue is-selected" type="button" aria-label="Blue theme"></button><button class="theme-swatch theme-purple" type="button" aria-label="Purple theme"></button><button class="theme-swatch theme-yellow" type="button" aria-label="Yellow theme"></button></div><p class="settings-hint">Default theme: blue-violet</p></article>
         <article class="settings-card instagram-id-card"><div class="section-heading"><div><p class="eyebrow">POSTER SETTINGS</p><h2>Instagram ID</h2></div></div><label class="instagram-id-label" for="instagram-id-input">Your Instagram username</label><input id="instagram-id-input" class="instagram-id-input" type="text" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter your Instagram ID"><p class="settings-hint">This ID appears on your progress poster.</p></article>
         <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">KEEP YOUR DATA SAFE</p><h2>Backup & Restore</h2></div></div><div class="settings-actions"><button class="settings-action" id="backup-button" type="button"><span>⇧</span><strong>Backup data</strong><small>Download a copy of your progress</small></button><button class="settings-action" id="restore-button" type="button"><span>⇩</span><strong>Restore data</strong><small>Choose and confirm a backup</small></button><input id="restore-file" type="file" accept="application/json,.json" hidden></div></article>
@@ -173,7 +173,6 @@
         <label class="remember-option"><input id="remember-me" type="checkbox" checked><span>Remember me</span></label>
         <button class="primary-button auth-submit" type="button">Continue</button>
       </form>
-      <div class="auth-art media-frame" data-image-slot="IMG5"><span class="media-placeholder">IMG5 · LOGIN ARTWORK</span></div>
     </div>
   </section>
 
