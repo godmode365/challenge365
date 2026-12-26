@@ -243,3 +243,32 @@ body.vault-open{overflow:hidden}
 .vault-compare-grid{position:relative}
 .vault-compare-grid:after{content:"VS";position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:52px;height:52px;border:3px solid #5a080f;border-radius:50%;background:#ed152b;color:#170307;font-weight:950;box-shadow:0 0 18px rgba(255,0,30,.55)}
 @media(prefers-reduced-motion:reduce){.mls-celebration-image,.mls-celebration-tick,.mls-celebration-confetti i{animation:none!important}}
+
+/* Part 7: celebration, performance intro and day-close controls */
+#mls-celebration-screen{position:fixed;inset:0;z-index:15000;background:#050608;color:#fff;overflow:hidden}
+#mls-celebration-screen[hidden]{display:none!important}
+.mls-celebration-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:mls-celebrate-zoom 1s ease-out both}
+.mls-celebration-stage-two{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:linear-gradient(180deg,transparent,rgba(0,0,0,.8));opacity:0}
+#mls-celebration-screen.stage-one .mls-celebration-stage-two{display:none}
+#mls-celebration-screen.stage-two .mls-celebration-stage-two{opacity:1;animation:mls-celebrate-fade .18s ease both}
+.mls-celebration-tick{font-size:84px;font-weight:950;animation:mls-celebrate-pop .45s ease both}
+.mls-celebration-number{font-size:clamp(64px,20vw,116px);line-height:.95;font-weight:950}
+.mls-celebration-label{font-size:clamp(16px,5vw,25px);font-weight:900;letter-spacing:.14em}
+.mls-celebration-stats{font-size:11px;letter-spacing:.08em}
+.mls-celebration-confetti{position:absolute;inset:0;pointer-events:none}
+.mls-celebration-confetti i{position:absolute;top:-14px;width:6px;height:12px;background:var(--accent);animation:mls-celebrate-fall .9s linear both}
+@keyframes mls-celebrate-zoom{to{transform:scale(1.08)}}
+@keyframes mls-celebrate-fade{from{opacity:0}to{opacity:1}}
+@keyframes mls-celebrate-pop{0%{transform:scale(.5);opacity:0}75%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes mls-celebrate-fall{to{transform:translateY(110vh) rotate(540deg);opacity:0}}
+.day-complete-button{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px auto 6px;padding:10px 16px;border:1px solid var(--line);border-radius:28px;background:var(--surface);color:var(--muted);font-size:11px;font-weight:700}
+.day-complete-button[hidden]{display:none!important}
+#daily-task-list.day-is-closed .task-row{pointer-events:none;opacity:.65}
+.performance-intro-overlay{position:fixed;inset:0;z-index:14500;display:flex;align-items:flex-end;justify-content:center;padding:24px 18px max(30px,env(safe-area-inset-bottom));overflow:hidden;background:#050608;color:#fff}
+.performance-intro-image,.performance-video-intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.performance-intro-caption{position:relative;z-index:2;margin:0 0 16px;padding:10px 18px;border-radius:24px;background:rgba(0,0,0,.72);font-size:20px;font-weight:900}
+.performance-continue{position:relative;z-index:3;min-width:130px;min-height:44px;border:0;border-radius:12px;background:var(--accent);color:#101322;font-weight:900}
+.performance-play{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:78px;height:78px;border:1px solid #ffffff66;border-radius:50%;background:#ffffff22;color:#fff;font-size:32px}
+.performance-skip{position:absolute;z-index:4;top:max(12px,env(safe-area-inset-top));right:12px;border:0;border-radius:18px;padding:8px 12px;background:#0009;color:#fff}
+.performance-video-intro .performance-intro-caption{position:absolute;left:16px;bottom:12px}
+@media(prefers-reduced-motion:reduce){.mls-celebration-image,.mls-celebration-tick,.mls-celebration-confetti i{animation:none!important}}
