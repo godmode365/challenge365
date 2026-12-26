@@ -9,6 +9,8 @@ const APP_SHELL=[
   "./icon.svg"
 ];
 const LEGACY_CACHES=[
+  "v20-mobile-zoom-final",
+  "v21-phone-test-fixes",
   "my-life-system-365-v20-mobile-zoom-final",
   "my-life-system-365-v21-phone-test-fixes",
   "my-life-system-365-v20",
