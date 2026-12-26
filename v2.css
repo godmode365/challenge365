@@ -308,3 +308,13 @@ button,a,[role="button"],input,select,textarea{touch-action:manipulation}
 #page-progress .calendar-card{background:#191e32!important;background-image:none!important;isolation:isolate;overflow:hidden}
 #page-progress .calendar-card::before{content:none!important;display:none!important;background-image:none!important}
 #page-progress .calendar-card>*{position:relative;z-index:1}
+
+/* Progress graph artwork stays inside graph cards at low opacity. */
+#page-progress .chart-card{position:relative;isolation:isolate;overflow:hidden;background:#191e32!important;background-image:none!important}
+#page-progress .chart-card::before{content:""!important;display:block!important;position:absolute;inset:0;z-index:0;pointer-events:none;background-image:url("Meta_AI_934716284_2454458411967767_6900474793277959294_n_20261224_135319.webp");background-size:cover;background-position:center 38%;opacity:.15}
+#page-progress .chart-card::after{content:""!important;display:block!important;position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(17,20,36,.58),rgba(17,20,36,.72))}
+#page-progress .chart-card>*{position:relative;z-index:1}
+#page-progress .calendar-card{position:relative;isolation:isolate;overflow:hidden;background:#191e32!important;background-image:none!important}
+#page-progress .calendar-card::before,#page-progress .calendar-card::after{content:none!important;display:none!important;background-image:none!important}
+#page-progress .calendar-card>*{position:relative;z-index:1}
+#page-progress .weekly-card{background:var(--surface)!important;background-image:none!important;overflow:hidden}
