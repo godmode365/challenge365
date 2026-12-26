@@ -955,6 +955,96 @@
       document.dispatchEvent(new Event('app:logout'));
     });
   }
+
+  function initVaultCelebrationThemes(){
+    const modes=[
+      {id:'ghost',name:'GHOST MODE',color:'#69e7ed',image:'assets/celebration-ghost.webp',lines:['Silent work. Loud result.','They won’t see me coming.','Discipline in the dark.','Move silent. Strike hard.','No noise. Only progress.','Ghosts never sleep on goals.','Unseen. Unstoppable.','Work while they watch.','Silence is my power.','Disappear. Return stronger.','No announcement. Only arrival.','Shadow of discipline.','Quiet mind. Deadly focus.','They laugh now.','Ghost never explains.']},
+      {id:'god',name:'GOD MODE',color:'#f4df9a',image:'assets/celebration-god.webp',lines:['Earned. Not given.','Built by discipline.','Rise above limits.','Kings are made daily.','Power respects patience.','Crown earned in silence.','Divine focus. Human effort.','No shortcuts to greatness.','Built, not born.','Respect is earned.','Stand tall. Stay humble.','Greatness takes time.','Mind of a king.','Destiny favors discipline.','Rise. Again and again.']},
+      {id:'beast',name:'BEAST MODE',color:'#f2c45e',image:'assets/celebration-beast.webp',lines:['No one can stop the beast.','Pain is my fuel.','Stronger than yesterday.','Hunger builds monsters.','No mercy for excuses.','Train like a beast.','Fear runs from me.','Built in pain.','Beast never quits.','Sweat is my weapon.','Wake the beast inside.','Limits are lies.','Roar with results.','Beast mode: always on.','They doubted. I hunted.']},
+      {id:'inferno',name:'INFERNO MODE',color:'#ff623f',image:'assets/celebration-inferno.webp',lines:['The fire inside never dies.','Burn excuses. Build yourself.','No water can stop this fire.','Turn pain into fire.','Ashes today. Legend tomorrow.','Fire doesn’t ask permission.','Burn weak habits.','Heat makes diamonds.','Stay burning. Stay building.','Fire in heart. Ice in mind.','Excuses burn here.','Rise from ashes daily.','Too hot to quit.','Flames respect discipline.','Burn yesterday’s limits.']},
+      {id:'dragon',name:'DRAGON MODE',color:'#36d99b',image:'assets/celebration-dragon.webp',lines:['Bows to no one.','Fly higher than fear.','Kings respect the dragon.','Dragon never fears storms.','Wings built by discipline.','Fire in breath. Calm in eyes.','Mountains bow to dragons.','Fly alone. Fly higher.','Dragon waits. Dragon wins.','Scales of patience.','Sky is not the limit.','Ancient power. Daily discipline.','Dragon never rushes.','Fear flies away.','Born to rule the sky.']}
+    ];
+    const modeForDay=day=>modes[((Math.max(1,Number(day)||1)-1)%5)];
+    const dayNow=()=>Math.max(1,Math.min(365,Number($('.day-chip strong')?.textContent)||1));
+    const powerLine=mode=>{
+      const key='mls-mode-lines-v1-'+mode.id,day=todayKey();
+      let record={day:'',order:[],cursor:0};
+      try{record=JSON.parse(localStorage.getItem(key)||'null')||record;}catch(_){}
+      if(!Array.isArray(record.order)||record.order.length!==15||record.cursor>=15){
+        const order=Array.from({length:15},(_,i)=>i);
+        let seed=Array.from(day+mode.id).reduce((n,c)=>((n*31+c.charCodeAt(0))>>>0),2166136261);
+        for(let i=14;i>0;i--){seed=(seed*1664525+1013904223)>>>0;const j=seed%(i+1);[order[i],order[j]]=[order[j],order[i]];}
+        record={day,order,cursor:0};
+      }
+      const line=mode.lines[record.order[record.cursor]];
+      record.cursor++;
+      try{localStorage.setItem(key,JSON.stringify(record));}catch(_){}
+      return line;
+    };
+    let overlay=null,closeTimer=0;
+    const close=()=>{if(closeTimer)clearTimeout(closeTimer);closeTimer=0;if(overlay){overlay.classList.remove('mls-celebration-open');overlay.hidden=true;}};
+    const ensureOverlay=()=>{
+      if(overlay)return overlay;
+      overlay=document.createElement('section');overlay.id='mls-mode-celebration';overlay.hidden=true;overlay.setAttribute('aria-label','Daily mode celebration');
+      overlay.innerHTML='<div class="mls-celebration-bg"></div><div class="mls-celebration-shade"></div><div class="mls-celebration-content"><div class="mls-celebration-brand">MY LIFE SYSTEM</div><div class="mls-celebration-mode"></div><div class="mls-celebration-power"></div><div class="mls-celebration-event"></div><div class="mls-celebration-stats"></div><button type="button" class="mls-celebration-continue">CONTINUE&nbsp; »</button><div class="mls-celebration-skip">Tap anywhere to skip</div></div><div class="mls-celebration-particles"></div>';
+      const style=document.createElement('style');style.textContent=`
+        #mls-mode-celebration{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;overflow:hidden;background:#030406;color:#fff;font-family:inherit;isolation:isolate}
+        #mls-mode-celebration[hidden]{display:none}
+        .mls-celebration-bg,.mls-celebration-shade,.mls-celebration-particles{position:absolute;inset:0;pointer-events:none}
+        .mls-celebration-bg{background-position:center;background-size:cover;transform:scale(1);animation:mlsBgZoom 2.5s ease-out forwards}
+        .mls-celebration-shade{background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.08) 28%,rgba(0,0,0,.86) 48%,rgba(0,0,0,.15) 100%)}
+        .mls-celebration-content{position:relative;z-index:2;width:min(92vw,560px);text-align:center;padding:24px 18px;display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3vh,30px)}
+        .mls-celebration-brand{font-size:12px;letter-spacing:.42em;color:#fff;opacity:.9}
+        .mls-celebration-mode{font-size:clamp(14px,3vw,20px);letter-spacing:.28em;font-weight:800;color:var(--mode-color);text-shadow:0 0 18px var(--mode-color);animation:mlsFadeUp .55s .12s both}
+        .mls-celebration-power{font-size:clamp(13px,3vw,17px);letter-spacing:.08em;color:#fff;text-shadow:0 2px 12px #000;animation:mlsFadeUp .55s .25s both}
+        .mls-celebration-event{font-size:clamp(30px,8vw,58px);line-height:1.05;font-weight:950;letter-spacing:.015em;text-transform:uppercase;text-shadow:0 4px 22px #000;animation:mlsPop .65s .3s both}
+        .mls-celebration-stats{font-size:14px;letter-spacing:.12em;color:#fff;background:rgba(0,0,0,.58);border:1px solid var(--mode-color);border-radius:14px;padding:12px 18px}
+        .mls-celebration-continue{border:1px solid var(--mode-color);border-radius:12px;padding:14px 34px;background:var(--mode-color);color:#090909;font-weight:900;letter-spacing:.12em;box-shadow:0 0 28px var(--mode-color);animation:mlsFadeUp .6s .7s both}
+        .mls-celebration-skip{font-size:11px;letter-spacing:.2em;opacity:.7}
+        .mls-celebration-particles:before,.mls-celebration-particles:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--mode-color);box-shadow:12vw 22vh 0 var(--mode-color),-18vw 38vh 0 var(--mode-color),25vw 65vh 0 var(--mode-color),-30vw 76vh 0 var(--mode-color);animation:mlsFloat 2.5s ease-in-out infinite alternate}
+        @keyframes mlsBgZoom{to{transform:scale(1.08)}}@keyframes mlsFadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}@keyframes mlsPop{0%{opacity:0;transform:scale(.72) translateY(18px)}75%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}@keyframes mlsFloat{to{transform:translate3d(0,-24px,0);opacity:.35}}
+        @media(prefers-reduced-motion:reduce){.mls-celebration-bg,.mls-celebration-mode,.mls-celebration-power,.mls-celebration-event,.mls-celebration-continue,.mls-celebration-particles:before,.mls-celebration-particles:after{animation:none!important;transition:opacity .2s!important}}
+      `;
+      document.head.appendChild(style);document.body.appendChild(overlay);
+      overlay.querySelector('.mls-celebration-continue').addEventListener('click',event=>{event.stopPropagation();close();});
+      overlay.addEventListener('click',close);
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)close();});
+      return overlay;
+    };
+    const celebrate=(kind,details={})=>{
+      const mode=modeForDay(dayNow()),node=ensureOverlay(),bg=node.querySelector('.mls-celebration-bg');
+      node.style.setProperty('--mode-color',mode.color);
+      bg.style.backgroundImage='url("'+mode.image+'")';
+      node.querySelector('.mls-celebration-mode').textContent=mode.name;
+      node.querySelector('.mls-celebration-power').textContent=powerLine(mode);
+      node.querySelector('.mls-celebration-event').textContent=kind==='day'?'DAY '+String(details.day||dayNow()).padStart(2,'0')+' COMPLETE':kind==='level'?'LEVEL '+String(details.level||calculateLevel().level).padStart(2,'0')+' UNLOCKED':kind==='badge'?String(details.badge||'BADGE UNLOCKED'):'STREAK '+String(details.streak||calculateStreak())+' DAYS';
+      node.querySelector('.mls-celebration-stats').textContent='SCORE '+calculateScore()+' / 100   •   STREAK '+calculateStreak()+' DAYS';
+      node.hidden=false;node.classList.remove('mls-celebration-open');void node.offsetWidth;node.classList.add('mls-celebration-open');
+      if(closeTimer)clearTimeout(closeTimer);closeTimer=setTimeout(close,2500);
+    };
+    const originalDayComplete=showDayComplete;
+    showDayComplete=function(){try{celebrate('day',{day:dayNow()});}catch(error){console.error('[mode-celebration]',error);originalDayComplete();}};
+    let previousLevel=state?calculateLevel().level:1,previousStreak=state?calculateStreak():0;
+    const originalDashboard=updateDashboard;
+    updateDashboard=function(){
+      originalDashboard();
+      if(!state)return;
+      const nextLevel=calculateLevel().level,nextStreak=calculateStreak();
+      if(nextLevel>previousLevel){previousLevel=nextLevel;celebrate('level',{level:nextLevel});}
+      if([7,30,100,365].includes(nextStreak)&&nextStreak>previousStreak)celebrate('streak',{streak:nextStreak});
+      previousLevel=nextLevel;previousStreak=nextStreak;
+    };
+    const removeProfileShortcut=()=>{$('#vault-profile-button').forEach(button=>button.remove());};
+    removeProfileShortcut();
+    const profileObserver=new MutationObserver(removeProfileShortcut);
+    profileObserver.observe(document.body,{childList:true,subtree:true});
+    const vault=$('#transformation-vault'),viewer=$('#vault-viewer');
+    const privacyBlur=()=>{if(vault&&!vault.hidden)vault.querySelectorAll('.vault-photo-card img,#vault-viewer-image').forEach(img=>img.style.filter='blur(14px)');};
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)privacyBlur();});
+    window.addEventListener('pagehide',privacyBlur);
+    window.addEventListener('blur',privacyBlur);
+  }
+
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
     document.documentElement.dataset.v2Initialized = 'true';
@@ -977,6 +1067,7 @@
     safeInit('secret',initSecret);
     safeInit('boss',initBoss);
     safeInit('vault',initVault);
+    safeInit('mode-celebrations',initVaultCelebrationThemes);
     if (state) { initWeeklyReview(); updateDashboard(); showPage('home'); renderProgress(); }
     const initial = location.hash.replace('#','');
     if (state && initial) showPage(initial);
