@@ -802,8 +802,8 @@
       const small=document.createElement('small');small.textContent=dateLabel(record.date);
       label.append(strong,small);
       const actions=document.createElement('div');actions.className='vault-photo-actions';
-      const eye=document.createElement('button');eye.type='button';eye.dataset.vaultAction='view';eye.setAttribute('aria-label','View blurred photo');eye.textContent='◉';
-      const remove=document.createElement('button');remove.type='button';remove.dataset.vaultAction='delete';remove.setAttribute('aria-label','Delete photo');remove.textContent='⌫';
+      const eye=document.createElement('button');eye.type='button';eye.dataset.vaultAction='view';eye.setAttribute('aria-label','View blurred photo');eye.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+      const remove=document.createElement('button');remove.type='button';remove.dataset.vaultAction='delete';remove.setAttribute('aria-label','Delete photo');remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       actions.append(eye,remove);card.append(image,label,actions);return card;
     };
     const render=()=>{
@@ -813,7 +813,7 @@
       if(add)add.textContent=records.some(record=>record.date===today())?'▣  Replace Today Photo':'▣  Add Today Photo';
       if(compare&&compareGrid){
         const show=records.length>=2;compare.hidden=!show;compareGrid.replaceChildren();
-        if(show){const first=records[0],latest=records[records.length-1];compareGrid.append(makeCard(first,'vault-compare-photo'),makeCard(latest,'vault-compare-photo'));if(compareLabel)compareLabel.textContent='FIRST vs LATEST';}
+        if(show){const first=records[0],latest=records[records.length-1];compareGrid.append(makeCard(first,'vault-compare-photo'),makeCard(latest,'vault-compare-photo'));if(compareLabel)compareLabel.textContent='DAY '+String(first.day||1).padStart(2,'0')+' vs TODAY · DAY '+String(dayNumber()).padStart(2,'0');}
       }
     };
     const setReveal=(node,on)=>{if(node)node.classList.toggle('is-revealed',!!on);};
@@ -974,6 +974,7 @@
   const DAY_LOG_KEY='my-life-day-log-v1';
   const PERFORMANCE_SEEN_KEY='my-life-performance-intro-seen-v1';
   const CELEBRATION_SEEN_KEY='my-life-celebration-seen-v1';
+  const CELEBRATION_LAST_IMAGE_KEY='my-life-celebration-last-image-v1';
   const CELEBRATION_IMAGES=[
     'Meta_AI_938251265_2236246670642146_6333551964366019821_n_20261226_093641.webp',
     'Meta_AI_938528462_2219846851961102_3279730072103328817_n_20261226_093622.webp',
@@ -1058,13 +1059,17 @@
   function runNextCelebration(){
     if(celebrationBusy||!celebrationQueue.length)return;
     const item=celebrationQueue.shift(),node=ensureCelebrationNode(),img=$('.mls-celebration-image',node);
-    img.src=CELEBRATION_IMAGES[Math.floor(Math.random()*CELEBRATION_IMAGES.length)];img.loading='eager';
+    let lastImage='';try{lastImage=localStorage.getItem(CELEBRATION_LAST_IMAGE_KEY)||'';}catch(_){}
+    const available=CELEBRATION_IMAGES.filter(src=>src!==lastImage);
+    const chosenImage=available[Math.floor(Math.random()*available.length)]||CELEBRATION_IMAGES[0];
+    try{localStorage.setItem(CELEBRATION_LAST_IMAGE_KEY,chosenImage);}catch(_){}
+    img.src=chosenImage;img.loading='eager';
     $('.mls-celebration-tick',node).style.color='var(--accent)';
     const number=$('.mls-celebration-number',node),label=$('.mls-celebration-label',node);
     if(item.type==='day'){number.textContent=String(item.number||dayNumberNow());label.textContent='DAYS COMPLETED';}
     else if(item.type==='level'){number.textContent=String(item.number);label.textContent='LEVEL UP';}
     else if(item.type==='streak'){number.textContent=String(item.number);label.textContent='DAY STREAK';}
-    else{number.textContent=String(item.badge||item.number||'★');label.textContent='BADGE UNLOCKED';}
+    else{number.textContent=(item.icon?String(item.icon)+' ':'')+String(item.badge||item.number||'★');label.textContent='BADGE UNLOCKED';}
     $('.mls-celebration-stats',node).textContent='XP '+calculateXP()+'  •  SCORE '+calculateScore()+'  •  STREAK '+calculateStreak();
     const confetti=$('.mls-celebration-confetti',node);confetti.replaceChildren();
     for(let i=0;i<24;i++){const piece=document.createElement('i');piece.style.left=(Math.random()*100)+'%';piece.style.animationDelay=(Math.random()*.25)+'s';confetti.append(piece);}
@@ -1073,15 +1078,22 @@
   }
   function initCelebrationSystem(){
     let previousLevel=state?calculateLevel().level:1,previousStreak=state?calculateStreak():0;
+    let previousCompletedDays=state?completedDays().length:0;
+    const badgeMilestones=[{days:1,id:'1',name:'First Step',icon:'✦'},{days:7,id:'7',name:'7-Day Focus',icon:'◇'},{days:30,id:'30',name:'30-Day Rhythm',icon:'✧'},{days:100,id:'100',name:'100-Day Mark',icon:'⬡'}];
     const original=updateDashboard;
     updateDashboard=function(){
       original();if(!state)return;
-      const level=calculateLevel().level,streak=calculateStreak();
+      const level=calculateLevel().level,streak=calculateStreak(),completed=completedDays().length;
       if(level>previousLevel)queueCelebration({type:'level',number:level,id:'level:'+level});
       if([7,30,100,365].includes(streak)&&streak>previousStreak)queueCelebration({type:'streak',number:streak,id:'streak:'+streak});
-      previousLevel=level;previousStreak=streak;
+      badgeMilestones.forEach(badge=>{
+        if(completed>=badge.days&&previousCompletedDays<badge.days){
+          document.dispatchEvent(new CustomEvent('mls:badge-earned',{detail:{id:badge.id,name:badge.name,icon:badge.icon}}));
+        }
+      });
+      previousLevel=level;previousStreak=streak;previousCompletedDays=completed;
     };
-    document.addEventListener('mls:badge-earned',event=>queueCelebration({type:'badge',badge:event.detail?.name||'BADGE',id:'badge:'+String(event.detail?.id||event.detail?.name||todayKey())}));
+    document.addEventListener('mls:badge-earned',event=>queueCelebration({type:'badge',badge:event.detail?.name||'BADGE',icon:event.detail?.icon||'',id:'badge:'+String(event.detail?.id||event.detail?.name||todayKey())}));
   }
   function maybeShowPerformanceIntro(){
     if(!state||activePage!=='tasks'||performanceShown)return;
