@@ -37,7 +37,7 @@
             <h2>Small steps.<br><em>Real change.</em></h2>
             <p>Show up today. Let the progress speak.</p>
           </div>
-          <div class="hero-art media-frame" data-image-slot="IMG1" aria-label="Motivation artwork"><img src="Meta_AI_981905867_2495280937881763_277011503396026654_n_20261224_135341.webp" alt="IMG1 artwork" loading="eager" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span>
+          <div class="hero-art media-frame" data-image-slot="IMG1" aria-label="Motivation artwork"><img src="Meta_AI_981905867_2495280937881763_277011503396026654_n_20261224_135341.webp" alt="IMG1 artwork" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span>
           </div>
         </article>
 
@@ -153,7 +153,7 @@
   </section>
 
   <section class="screen-overlay boss-overlay" id="boss-screen" aria-label="Boss introduction">
-    <video class="screen-video" id="boss-video" muted playsinline preload="metadata">
+    <video class="screen-video" id="boss-video" muted playsinline preload="none">
       <source src="Meta_AI_boss-1_20261223_163420.mp4" type="video/mp4">
     </video>
     <button class="overlay-skip" type="button">Skip</button>
@@ -213,7 +213,7 @@
     <p class="vault-hint">◎ &nbsp; Tap a photo to view. Release to blur again.</p>
   </section>
   <section class="vault-viewer" id="vault-viewer" aria-label="Private photo viewer" hidden><button type="button" id="vault-viewer-back" aria-label="Close viewer">‹</button><div class="vault-viewer-image-wrap" id="vault-viewer-hold"><img id="vault-viewer-image" alt="Private workout photo"></div><div class="vault-viewer-meta" id="vault-viewer-meta"></div><button type="button" id="vault-delete-photo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Delete</span></button></section>
-  <section class="day-complete-overlay" id="day-complete-screen" aria-label="Day complete celebration" hidden><div class="celebration-firework firework-left"></div><div class="celebration-firework firework-right"></div><div class="celebration-confetti" id="celebration-confetti"></div><div class="day-complete-panel"><p class="eyebrow">NEXT LEVEL UNLOCKED</p><h1>DAY COMPLETE</h1><div class="celebration-stat stat-pop-one"><strong id="celebration-tasks">12/12</strong><span>TASKS DONE</span></div><div class="celebration-stat stat-pop-two"><strong id="celebration-score">100/100</strong><span>TODAY SCORE</span></div><div class="celebration-stat stat-pop-three"><strong><i class="celebration-flame">♨</i> <b id="celebration-streak">0</b></strong><span>DAY STREAK</span></div><p class="celebration-dismiss">TAP TO CONTINUE</p></div></section>
+
   <section class="poster-loading-overlay" id="poster-loading" aria-label="Poster loading" hidden><div class="poster-loading-panel"><p class="poster-loading-title">FOCUS ENERGY</p><strong class="poster-loading-number" id="poster-loading-count">0</strong><span class="poster-loading-total">/ 100</span><div class="poster-loading-track"><div class="poster-loading-bar" id="poster-loading-bar"></div></div><p class="poster-loading-energy" id="poster-loading-energy">TICK TICK TICK</p></div></section>
   <section class="poster-overlay" id="poster-screen" aria-label="Progress poster preview" hidden><div class="poster-panel"><button type="button" id="poster-close" aria-label="Close poster">×</button><canvas id="progress-poster" width="1080" height="1920"></canvas><div class="poster-actions"><button type="button" id="poster-download">Download poster</button><button type="button" id="poster-share">Share poster</button></div></div></section>
   <div class="image-viewer" id="image-viewer" aria-label="Expanded image view"><button type="button" aria-label="Close image">×</button><div class="viewer-content"></div></div>
