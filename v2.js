@@ -71,6 +71,13 @@
     while (day.earnedTasks.length < 12) day.earnedTasks.push(false);
     day.water = Math.max(0,Math.min(8,Number(day.water)||0));
     day.earnedWater = Math.max(0,Math.min(8,Number(day.earnedWater)||0));
+    if(day.tasks[4]&&!day.waterTaskActive){
+      day.manualWater=Math.max(0,Math.min(8,Number(day.water)||0));
+      day.waterTaskActive=true;day.water=8;
+    }else if(!day.tasks[4]&&day.waterTaskActive){
+      day.water=Math.max(0,Math.min(8,Number(day.manualWater)||0));
+      day.waterTaskActive=false;
+    }
     return day;
   }
   function showToast(message) {
@@ -158,6 +165,10 @@
   function updateDashboard() {
     if (!state) return;
     const score = calculateScore(), xp = calculateXP(), level = calculateLevel();
+    const accountName=String(state.account?.name||'').trim()||'My Journey';
+    const initial=Array.from(accountName)[0]?.toLocaleUpperCase()||'M';
+    const profileName=$('.profile-card h2');if(profileName)profileName.textContent=accountName;
+    $('.avatar-mark,.brand-mark').forEach(mark=>mark.textContent=initial);
     const scoreCard = $('.score-card');
     if (scoreCard) {
       const value = $('.stat-value',scoreCard), meter = $('.meter span',scoreCard);
@@ -246,6 +257,10 @@
     if (isDayClosed()) { showToast('Today is already closed.'); return; }
     const day = getDay(), wasDone = Boolean(day.tasks[index]);
     day.tasks[index] = !wasDone;
+    if(index===4){
+      if(!wasDone){day.manualWater=day.water;day.waterTaskActive=true;day.water=8;}
+      else{day.water=Math.max(0,Math.min(8,Number(day.manualWater)||0));day.waterTaskActive=false;}
+    }
     const justCompleted = !wasDone && day.tasks.every(Boolean);
     if (!wasDone) {
       if (!day.earnedTasks[index]) { day.earnedTasks[index] = true; state.totalXP = calculateXP()+10; }
@@ -262,13 +277,22 @@
     const glasses = $('.water-glasses span'), index = glasses.indexOf(glass);
     if (index < 0) return;
     const day = getDay();
+    if(day.waterTaskActive){showToast('Untick Water 8 Glass to edit the manual tracker.');return;}
     if (index < day.water) { day.water = index; }
     else if (index === day.water && day.water < 8) {
       day.water += 1;
       if (day.earnedWater < day.water) { day.earnedWater += 1; state.totalXP = calculateXP()+1; }
       speakCompletion();
+      if(day.water===8&&!day.tasks[4]){
+        day.manualWater=8;day.waterTaskActive=true;day.tasks[4]=true;
+        if(!day.earnedTasks[4]){day.earnedTasks[4]=true;state.totalXP=calculateXP()+10;}
+      }
     } else return;
+    const justCompleted=day.tasks.every(Boolean)&&state.lastCelebratedDay!==todayKey();
+    if(day.tasks.every(Boolean))updatePerfectDay();
+    if(justCompleted)state.lastCelebratedDay=todayKey();
     updateDashboard(); saveAppState();
+    if(justCompleted)showDayComplete();
   }
   function initTasks() {
     document.addEventListener('click',event => {
@@ -294,10 +318,10 @@
       const button = $('.auth-submit');
       if (button) button.textContent = mode === 'create' ? 'Create account' : 'Continue';
     }));
-    const normaliseAccountName = value => String(value||'').trim().replace(/\s+/g,' ').toLowerCase();
+    const normaliseAccountName = value => String(value||'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
     const submit = () => {
-      const name = ($('#account-name')?.value||'').trim();
-      const password = ($('#account-pin')?.value||'').trim();
+      const name = String($('#account-name')?.value||'').trim().replace(/\s+/g,' ');
+      const password = String($('#account-pin')?.value||'').trim();
       const remember = Boolean($('#remember-me')?.checked);
       if (!name || !/^\d{6}$/.test(password)) { showToast('Enter your name and a 6-digit password.'); return; }
       const existing = loadAppState();
@@ -306,7 +330,7 @@
         state = freshState(name,password);
       } else {
         const loginName = overlay?.classList.contains('is-locked') ? existing?.account?.name : name;
-        if (!existing || normaliseAccountName(existing.account.name) !== normaliseAccountName(loginName) || existing.account.password !== password) { showToast('Account details do not match.'); return; }
+        if (!existing || normaliseAccountName(existing.account.name) !== normaliseAccountName(loginName) || String(existing.account.password??'').trim() !== password) { showToast('Name or 6-digit password is incorrect. Check your details.'); return; }
         state = existing;
       }
       state.remember = remember; try{localStorage.removeItem('my-life-session-lock-v1');}catch(_){} saveAppState(); initWeeklyReview(); checkDayClose();
@@ -412,11 +436,11 @@
     const forceIntro=new URLSearchParams(location.search).get('intro')==='1';
     if(seen===today&&!forceIntro){overlay.remove();return;}
     const source=$('source',video);if(source){const deferred=source.dataset.src||source.getAttribute('src');if(deferred&&!source.getAttribute('src'))source.setAttribute('src',deferred);}
-    video.preload='metadata';video.load();
+    video.preload='none';video.load();
     setOverlay(overlay,true);overlay.style.zIndex='3000';
     const auth=$('#auth-screen');if(auth)auth.style.zIndex='2000';
     video.removeAttribute('autoplay');video.removeAttribute('muted');video.muted=true;
-    video.playsInline=true;video.setAttribute('playsinline','');video.preload='metadata';
+    video.playsInline=true;video.setAttribute('playsinline','');video.preload='none';
     if(!playButton){
       playButton=document.createElement('button');playButton.type='button';playButton.className='intro-play-button';
       playButton.setAttribute('aria-label','Play introduction with sound');playButton.textContent='▶';overlay.appendChild(playButton);
@@ -614,7 +638,7 @@
   const INSTAGRAM_ID_KEY='my-life-instagram-id-v1';
   function normalizeInstagramId(value){
     const clean=String(value??'').trim().replace(/\s+/g,'');
-    if(!clean)return '@itz_vicky_empire';
+    if(!clean)return '';
     return clean.startsWith('@')?clean:'@'+clean;
   }
   function getInstagramId(){
@@ -726,7 +750,7 @@
           $$('.theme-swatch').forEach(button=>button.classList.toggle('is-selected',button.classList.contains('theme-'+theme)));
         }
         const instagram=$('#instagram-id-input');
-        if(instagram)instagram.value=localStorage.getItem('my-life-instagram-id-v1')||'@itz_vicky_empire';
+        if(instagram)instagram.value=localStorage.getItem('my-life-instagram-id-v1')||'';
         refreshReview();updateDashboard();renderProgress();
         showToast('Backup restored.');
       }catch(_){showToast('Could not read backup. Nothing changed.');}
@@ -1033,13 +1057,28 @@
   function closeCurrentDay(){
     if(!state)return;
     if(isDayClosed()){showToast('Today is already closed.');return;}
-    if(new Date().getHours()<18){showToast('Evening 6 mani apram dhaan day complete panna mudiyum');return;}
-    const percent=dayPercent(todayKey());
-    if(!window.confirm('Innaiku '+percent+'% dhaan mudichiruka. Day close pannava?'))return;
-    closeDayRecord(todayKey(),false);
-    renderCompleteDayControl();
-    if(percent===100)showDayComplete();
-    showToast('Day closed. '+percent+'% saved.');
+    if(new Date().getHours()<18){showToast('Complete Day opens after 6 PM. Finish your tasks first.');return;}
+    const day=getDay(),done=day.tasks.slice(0,12).filter(Boolean).length,percent=Math.round(done/12*100);
+    showDayCloseConfirm(done,percent);
+  }
+  function showDayCloseConfirm(done,percent){
+    if($('.day-close-confirm-overlay'))return;
+    const overlay=document.createElement('div');overlay.className='day-close-confirm-overlay';overlay.setAttribute('role','presentation');
+    const panel=document.createElement('div');panel.className='day-close-confirm-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','day-close-confirm-title');
+    const title=document.createElement('h2');title.id='day-close-confirm-title';title.textContent='You completed '+done+'/12 tasks ('+percent+'%). Complete today?';
+    const actions=document.createElement('div');actions.className='day-close-confirm-actions';
+    const cancel=document.createElement('button');cancel.type='button';cancel.className='day-close-cancel';cancel.textContent='Cancel';
+    const complete=document.createElement('button');complete.type='button';complete.className='day-close-accept';complete.textContent='Complete';
+    const close=()=>overlay.remove();
+    cancel.addEventListener('click',close);
+    complete.addEventListener('click',()=>{
+      close();if(!state||isDayClosed())return;
+      closeDayRecord(todayKey(),false);renderCompleteDayControl();
+      if(percent===100)showDayComplete();
+      showToast('Day closed. '+percent+'% saved.');
+    });
+    overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
+    panel.append(title,actions);actions.append(cancel,complete);overlay.append(panel);document.body.append(overlay);complete.focus();
   }
   function initDayControls(){
     $('#complete-day-button')?.addEventListener('click',closeCurrentDay);
