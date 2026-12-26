@@ -1,4 +1,4 @@
-const CACHE_NAME="v22-error-fix-final";
+const CACHE_NAME="v23-glasses-graph-final";
 const APP_SHELL=[
   "./",
   "./index.html",
@@ -9,6 +9,8 @@ const APP_SHELL=[
   "./icon.svg"
 ];
 const LEGACY_CACHES=[
+  "v22-error-fix-final",
+  "my-life-system-365-v22-error-fix-final",
   "v20-mobile-zoom-final",
   "v21-phone-test-fixes",
   "v21-phone-fix-final",
