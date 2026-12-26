@@ -48,7 +48,7 @@
     const d = new Date();
     return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   };
-  const makeDay = () => ({tasks:Array(12).fill(false),earnedTasks:Array(12).fill(false),water:0,earnedWater:0});
+  const makeDay = () => ({tasks:Array(12).fill(false),earnedTasks:Array(12).fill(false),water:0,earnedWater:0,completed:false,completedPercentage:null,closed:false});
   const freshState = (name,password) => ({account:{name,password},remember:true,createdAt:todayKey(),totalXP:0,streak:0,lastPerfectDay:'',days:{[todayKey()]:makeDay()}});
   function loadAppState() {
     try {
@@ -71,8 +71,13 @@
     while (day.earnedTasks.length < 12) day.earnedTasks.push(false);
     day.water = Math.max(0,Math.min(8,Number(day.water)||0));
     day.earnedWater = Math.max(0,Math.min(8,Number(day.earnedWater)||0));
+    day.completed = Boolean(day.completed);day.closed = Boolean(day.closed);
+    if(day.completedPercentage!==null&&day.completedPercentage!==undefined)day.completedPercentage=Math.max(0,Math.min(100,Number(day.completedPercentage)||0));
     return day;
   }
+  let midnightCloseTimer=null;
+  function closeExpiredDays(){if(!state||!state.days)return;const today=todayKey();let changed=false;Object.entries(state.days).forEach(([key,day])=>{if(key<today&&!day.completed&&!day.closed){day.closed=true;day.closedAt=Date.now();changed=true;}});if(changed)saveAppState();}
+  function scheduleDayClose(){if(midnightCloseTimer!==null)clearTimeout(midnightCloseTimer);if(!state)return;closeExpiredDays();const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,1);midnightCloseTimer=setTimeout(()=>{closeExpiredDays();scheduleDayClose();},Math.max(1000,next.getTime()-now.getTime()));}
   function showToast(message) {
     const region = $('.toast-region');
     if (!region) return;
@@ -98,7 +103,8 @@
     const allowed = ['home','tasks','progress','focus','profile'];
     if (!allowed.includes(pageName)) pageName = 'home';
     activePage = pageName;
-    $$('[data-page]').forEach(page => {
+    const completeButton=$('#complete-day-button');if(completeButton)completeButton.hidden=pageName!=='tasks';
+    $('[data-page]').forEach(page => {
       const active = page.dataset.page === pageName;
       page.classList.toggle('is-active',active); page.hidden = !active;
     });
@@ -182,7 +188,7 @@
   function updateTaskRows() {
     const day = getDay(), rows = $$('.task-row',$('#daily-task-list')||document);
     rows.forEach((row,index) => {
-      const done = Boolean(day.tasks[index]);
+      const done = Boolean(day.tasks[index]);const locked=Boolean(day.completed||day.closed);row.classList.toggle('is-locked',locked);row.setAttribute('aria-disabled',String(locked));
       row.classList.toggle('is-complete',done);
       row.setAttribute('role','button'); row.setAttribute('tabindex','0'); row.setAttribute('aria-pressed',String(done));
       const check = $('.task-check',row);
@@ -243,7 +249,8 @@
   function toggleTask(row) {
     const rows = $$('.task-row',$('#daily-task-list')||document), index = rows.indexOf(row);
     if (index < 0 || index >= 12) return;
-    const day = getDay(), wasDone = Boolean(day.tasks[index]);
+    const day = getDay();if(day.completed||day.closed){showToast('Today\'s tasks are locked.');return;}
+    const wasDone = Boolean(day.tasks[index]);
     day.tasks[index] = !wasDone;
     const justCompleted = !wasDone && day.tasks.every(Boolean);
     if (!wasDone) {
@@ -259,7 +266,7 @@
   function addWaterGlass(glass) {
     const glasses = $$('.water-glasses span'), index = glasses.indexOf(glass);
     if (index < 0) return;
-    const day = getDay();
+    const day = getDay();if(day.completed||day.closed){showToast('Today\'s tasks are locked.');return;}
     if (index < day.water) { day.water = index; }
     else if (index === day.water && day.water < 8) {
       day.water += 1;
@@ -305,7 +312,7 @@
         if (!existing || existing.account.name !== name || existing.account.password !== password) { showToast('Account details do not match.'); return; }
         state = existing;
       }
-      state.remember = remember; saveAppState(); initWeeklyReview();
+      state.remember = remember; saveAppState(); initWeeklyReview();closeExpiredDays();scheduleDayClose();
       if (overlay) setOverlay(overlay,false);
       updateDashboard(); showPage('home'); showToast('Welcome, '+name+'.');
     };
@@ -466,7 +473,7 @@
   function initSecret(){
     const overlay=$('#secret-screen'),panel=$('#secret-pin-panel'),gallery=$('#secret-gallery');
     const input=$('#secret-pin-input'),submit=$('#secret-pin-submit'),title=$('#secret-pin-title'),feedback=$('#secret-pin-feedback');
-    const close=$('#secret-close'),key='my-life-secret-pin-v1',profile=$('[data-nav="profile"]');
+    const close=$('#secret-close'),key='my-life-secret-pin-v1',profile=$('.avatar-mark');
     if(!profile||!overlay||!panel||!gallery||!input||!submit)return;
     let opened=false,mode='create',clicks=0,firstTap=0,resetTimer=null;
     const open=()=>{
@@ -754,6 +761,7 @@
 
   function initVault(){
     const screen=$('#transformation-vault'),viewer=$('#vault-viewer'),gallery=$('#vault-gallery');
+    const keepScreen=$('#keep-working-screen'),keepVideo=$('#keep-working-video'),keepSkip=$('#keep-working-skip'),keepPlay=$('#keep-working-play');
     const input=$('#vault-photo-input'),add=$('#vault-add-photo'),back=$('#vault-back');
     const viewerBack=$('#vault-viewer-back'),viewerHold=$('#vault-viewer-hold');
     const viewerImage=$('#vault-viewer-image'),viewerMeta=$('#vault-viewer-meta');
@@ -762,7 +770,7 @@
     const dayPill=$('.day-chip'),bottomNav=$('.bottom-nav');
     if(!screen||!viewer||!gallery||!input||!add||!dayPill)return;
     const DB_NAME='my-life-transformation-vault-v1',STORE='photos';
-    let dbPromise=null,records=[],urls=[],activeRecord=null,returnPage='home';
+    let dbPromise=null,records=[],urls=[],activeRecord=null,uploadedThisVisit=false;
     let holdTimer=null,holdFrame=0,holdStart=0,holdPointer=null,holdComplete=false;
     let revealTimer=null,revealPointer=null;
     const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
@@ -806,8 +814,7 @@
       else records.slice().reverse().forEach(record=>gallery.append(makeCard(record)));
       if(add)add.textContent=records.some(record=>record.date===today())?'▣  Replace Today Photo':'▣  Add Today Photo';
       if(compare&&compareGrid){
-        const show=records.length>=2;compare.hidden=!show;compareGrid.replaceChildren();
-        if(show){const first=records[0],latest=records[records.length-1];compareGrid.append(makeCard(first,'vault-compare-photo'),makeCard(latest,'vault-compare-photo'));if(compareLabel)compareLabel.textContent='FIRST vs LATEST';}
+        const first=records.find(record=>Number(record.day)===1),latest=records.find(record=>record.date===today());const show=Boolean(first&&latest);compare.hidden=!show;compareGrid.replaceChildren();if(show){compareGrid.append(makeCard(first,'vault-compare-photo'),makeCard(latest,'vault-compare-photo'));if(compareLabel)compareLabel.textContent='DAY 01 vs TODAY';}
       }
     };
     const setReveal=(node,on)=>{if(node)node.classList.toggle('is-revealed',!!on);};
@@ -818,7 +825,7 @@
     const closeViewer=()=>{viewer.hidden=true;activeRecord=null;setReveal(viewerHold,false);if(viewerImage) viewerImage.removeAttribute('src');};
     const openVault=async()=>{
       if(!state){showToast('Please sign in to open your Vault.');return;}
-      returnPage=activePage||'home';
+      uploadedThisVisit=false;
       try{
         await openDB();records=await readAll();
         $('#vault-current-day').textContent=String(dayNumber()).padStart(2,'0');
@@ -827,12 +834,10 @@
         document.body.classList.add('vault-open');
       }catch(error){showToast(error&&error.message?error.message:'Could not open private photo storage.');}
     };
-    const closeVault=()=>{
-      closeViewer();screen.hidden=true;screen.classList.remove('is-open');
-      document.body.classList.remove('vault-open');
-      if(bottomNav)bottomNav.style.display='';
-      revokeUrls();records=[];showPage(returnPage);
-    };
+    const finishKeep=()=>{keepVideo.pause();keepVideo.removeAttribute('src');keepVideo.load();setOverlay(keepScreen,false);keepPlay.hidden=true;showPage('home');};
+    const playKeep=()=>{keepScreen.hidden=false;setOverlay(keepScreen,true);keepVideo.preload='none';keepVideo.src='keep-working-discipline.mp4';keepVideo.load();keepPlay.hidden=true;const result=keepVideo.play();if(result&&result.catch)result.catch(()=>{keepPlay.hidden=false;});};
+    keepVideo.addEventListener('ended',finishKeep);keepVideo.addEventListener('error',()=>{keepPlay.hidden=false;});keepSkip.addEventListener('click',finishKeep);keepPlay.addEventListener('click',()=>{keepPlay.hidden=true;keepVideo.play().catch(()=>{keepPlay.hidden=false;});});
+    const closeVault=()=>{const play=uploadedThisVisit;uploadedThisVisit=false;closeViewer();screen.hidden=true;screen.classList.remove('is-open');document.body.classList.remove('vault-open');if(bottomNav)bottomNav.style.display='';revokeUrls();records=[];showPage('home');if(play)playKeep();};
     const compressPhoto=async file=>{
       if(!file||!file.type||!file.type.startsWith('image/'))throw new Error('Choose an image file.');
       let bitmap=null,source=null,width=0,height=0;
@@ -908,7 +913,7 @@
         const blob=await compressPhoto(file),date=today();
         const record={date,day:dayNumber(),blob,mime:'image/jpeg',updatedAt:Date.now()};
         await transact('readwrite',store=>store.put(record));
-        records=await readAll();render();showToast('Today photo saved privately on this device.');
+        records=await readAll();render();uploadedThisVisit=true;showToast('Today photo saved privately on this device.');
       }catch(error){showToast(error&&error.message?error.message:'Could not save this photo.');}
       finally{input.value='';}
     });
@@ -944,8 +949,15 @@
       catch(error){showToast(error&&error.message?error.message:'Could not delete this photo.');}
     });
     back.addEventListener('click',closeVault);
-    $('#vault-profile-button')?.addEventListener('click',openVault);
     document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!viewer.hidden)closeViewer();else if(!screen.hidden)closeVault();}});
+  }
+  function initCompleteDay(){
+    const trigger=$('#complete-day-button'),modal=$('#complete-day-confirm'),pct=$('#complete-day-percentage'),cancel=$('#complete-day-cancel'),accept=$('#complete-day-accept'),screen=$('#day-video-screen'),video=$('#day-complete-video'),skip=$('#day-video-skip'),play=$('#day-video-play');if(!trigger||!modal||!pct||!screen||!video)return;
+    const close=()=>{setOverlay(modal,false);modal.hidden=true;};
+    const finish=()=>{video.pause();video.removeAttribute('src');video.load();setOverlay(screen,false);play.hidden=true;showPage('tasks');};
+    trigger.addEventListener('click',()=>{const day=getDay();if(new Date().getHours()<18){showToast('Complete Day opens after 6 PM');return;}if(day.completed||day.closed){showToast('Today is already closed.');return;}pct.textContent='Today completion: '+calculateScore()+'%';modal.hidden=false;setOverlay(modal,true);});
+    cancel.addEventListener('click',close);accept.addEventListener('click',()=>{const day=getDay();if(day.completed||day.closed){close();return;}const score=calculateScore();day.completed=true;day.completedPercentage=score;day.completedAt=Date.now();saveAppState();updateDashboard();close();const file=score<50?'devil-dialogue.mp4':score<75?'anime-fight-dialogue.mp4':'award-chief-guest.mp4';video.preload='none';video.src=file;screen.hidden=false;setOverlay(screen,true);play.hidden=true;video.load();const result=video.play();if(result&&result.catch)result.catch(()=>{play.hidden=false;});});
+    skip.addEventListener('click',finish);video.addEventListener('ended',finish);video.addEventListener('error',()=>{play.hidden=false;});play.addEventListener('click',()=>{play.hidden=true;video.play().catch(()=>{play.hidden=false;});});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&screen.style.display!=='none')finish();});
   }
   function initLogout(){
     const button=$('#logout-button');
@@ -964,6 +976,7 @@
     safeInit('poster',initPoster);
     safeInit('navigation',initNavigation);
     safeInit('tasks',initTasks);
+    safeInit('complete-day',initCompleteDay);
     safeInit('calendar',initCalendar);
     safeInit('auth',initAuth);
     safeInit('backup-restore',initBackupRestore);
