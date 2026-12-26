@@ -335,6 +335,8 @@
         if (!existing || normaliseAccountName(existing.account.name) !== normaliseAccountName(loginName) || String(existing.account.password??'').trim() !== password) { showToast('Name or 6-digit password is incorrect. Check your details.'); return; }
         state = existing;
       }
+      mode='login';tabs.forEach((tab,index)=>tab.classList.toggle('is-active',index===0));
+      const submitButton=$('.auth-submit');if(submitButton)submitButton.textContent='Continue';
       state.remember = remember; try{localStorage.removeItem('my-life-session-lock-v1');}catch(_){} saveAppState(); initWeeklyReview(); checkDayClose();
       if (overlay) { overlay.classList.remove('is-locked'); setOverlay(overlay,false); }
       updateDashboard(); showPage('home'); showToast('Welcome, '+state.account.name+'.');
