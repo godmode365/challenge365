@@ -341,3 +341,64 @@ img,video,canvas{max-width:100%}
   visibility:visible!important;
   pointer-events:auto;
 }
+
+/* v33 profile photo + full-screen focus tools + leaderboard */
+.profile-card-focus{display:flex;align-items:center;gap:16px}
+.profile-photo-button{position:relative;flex:0 0 76px;width:76px;height:76px;padding:0;overflow:hidden;border:2px solid var(--accent);border-radius:50%;color:#fff;background:var(--surface2);font-size:27px;font-weight:800}
+.profile-photo-button img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile-photo-button i{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;color:#fff;background:var(--accent);font-style:normal;font-size:16px}
+.profile-photo-note{display:block;margin-top:5px;color:var(--muted);font-size:10px}
+.focus-launch-card{display:block;width:100%;min-height:170px;padding:20px;text-align:left;cursor:pointer}
+.focus-launch-card>strong{display:inline-block;margin-top:12px;color:var(--accent);font-size:11px;letter-spacing:.1em}
+.focus-game-overlay,.focus-music-overlay,.leaderboard-overlay{position:fixed;z-index:220;inset:0;display:flex;align-items:center;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 18px);color:#fff;background:#090a12}
+.focus-game-overlay[hidden],.focus-music-overlay[hidden],.leaderboard-overlay[hidden]{display:none!important}
+.focus-screen-close{position:fixed;z-index:5;top:max(14px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border:1px solid rgba(255,255,255,.24);border-radius:50%;color:#fff;background:rgba(8,8,16,.86);font-size:29px;line-height:1}
+.focus-game-overlay{background-image:linear-gradient(rgba(5,6,15,.76),rgba(5,6,15,.88)),url('focus-scenes.svg');background-size:cover;background-position:50% 50%}
+.focus-music-overlay{background-image:linear-gradient(rgba(5,6,15,.76),rgba(5,6,15,.9)),url('focus-scenes.svg');background-size:cover;background-position:100% 50%}
+.focus-game-panel,.focus-music-panel,.leaderboard-panel{width:min(100%,520px);margin:auto;text-align:center}
+.focus-game-stats{display:flex;justify-content:space-between;font-size:13px;letter-spacing:.1em}
+.focus-game-stats b{margin-left:8px;color:#ffca52;font-size:19px}
+.maths-timer{position:relative;width:104px;height:104px;margin:26px auto 12px}
+.maths-timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.maths-timer circle{fill:none;stroke:rgba(255,255,255,.18);stroke-width:6}
+.maths-timer circle+circle{stroke:#e9b84e;stroke-dasharray:276.46;stroke-dashoffset:0;stroke-linecap:round;transition:stroke-dashoffset .3s}
+.maths-timer strong{position:absolute;inset:0;display:grid;place-items:center;font-size:29px}
+.focus-game-kicker{margin:8px 0;color:#eab64a;font-size:11px;font-weight:800;letter-spacing:.24em}
+.focus-game-panel h2{margin:12px 0 28px;font-size:clamp(36px,10vw,62px);letter-spacing:-.04em}
+.maths-answers{display:grid;gap:13px;width:min(100%,340px);margin:0 auto}
+.maths-answers button{min-height:70px;border:2px solid rgba(255,255,255,.14);border-radius:13px;color:#fff;background:#252944;font-size:27px;font-weight:700}
+.maths-answers button.correct{border-color:#80d86a;background:#268a45}
+.maths-answers button.wrong{border-color:#ff6771;background:#b52d43}
+.maths-start-button{margin-top:20px;padding:13px 28px;border:0;border-radius:30px;color:#15121a;background:#e8b449;font-weight:900}
+#maths-game-feedback{min-height:22px;color:#f1d9a2}
+.focus-music-panel{width:min(100%,440px)}
+.music-cover{display:grid;place-items:center;width:min(72vw,300px);aspect-ratio:1;margin:0 auto 35px;border:1px solid rgba(255,255,255,.2);border-radius:22px;background:linear-gradient(145deg,#252943,#4a345f);box-shadow:0 22px 70px #0009}
+.music-cover span{font-size:110px;color:#f4c15b}
+.focus-music-panel h2{margin:5px 0;font-size:28px}
+.music-subtitle{margin:0 0 32px;color:#c0c1d0}
+.music-progress{width:100%;accent-color:#f1b642}
+.music-times{display:flex;justify-content:space-between;margin-top:5px;color:#d6d4dd;font-size:12px}
+.music-controls{display:flex;align-items:center;justify-content:center;gap:28px;margin:25px 0}
+.music-controls button{width:48px;height:48px;border:0;border-radius:50%;color:#fff;background:#33364b;font-size:20px}
+.music-controls #music-play-full{width:70px;height:70px;color:#17141b;background:#f3b43e;font-size:25px}
+#focus-music-screen select{width:100%;max-width:300px;padding:12px;border:1px solid #ffffff30;border-radius:10px;color:#fff;background:#171a2a}
+.leaderboard-overlay{background-image:linear-gradient(rgba(8,5,20,.78),rgba(8,5,20,.91)),url('focus-scenes.svg');background-size:cover;background-position:0 50%}
+.leaderboard-panel{width:min(100%,650px);padding:22px 16px;border:1px solid #b38cff50;border-radius:22px;background:#130d27c9;backdrop-filter:blur(8px)}
+.leaderboard-panel h2{margin:5px 0 20px;font-size:28px;letter-spacing:.08em}
+.leaderboard-tabs{display:flex;gap:7px;margin:0 0 18px}
+.leaderboard-tabs button{flex:1;padding:10px 5px;border:1px solid #a98bea55;border-radius:9px;color:#e7dfff;background:#21153b}
+.leaderboard-tabs button.active{color:#21102e;background:#d2a8ff}
+#leaderboard-status{margin:10px 0 18px;color:#e4d9f5;font-size:13px}
+.leaderboard-podium{display:flex;align-items:end;justify-content:center;gap:10px;min-height:125px}
+.podium-person{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:end;min-width:0;padding:10px 5px;border:1px solid #b88bff55;border-radius:12px 12px 4px 4px;background:linear-gradient(#7e42b6,#38215c)}
+.podium-person.rank-1{min-height:125px;order:2;background:linear-gradient(#d4a34b,#5c367b)}
+.podium-person.rank-2{min-height:95px;order:1}.podium-person.rank-3{min-height:80px;order:3}
+.podium-person strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.podium-person span{color:#ffd66e;font-size:25px}.podium-person small{font-size:10px;color:#e8d8ff}
+.leaderboard-list{display:grid;gap:7px;margin-top:18px;text-align:left}
+.leaderboard-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto auto;gap:7px;align-items:center;padding:11px 9px;border-radius:9px;background:#7042a85c;font-size:11px}
+.leaderboard-row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.leaderboard-actions{display:flex;gap:10px;margin-top:18px}
+.leaderboard-actions button{flex:1;min-height:42px;border:1px solid #d1a3ff66;border-radius:10px;color:#fff;background:#5c2c91;font-weight:700}
+.leaderboard-privacy{color:#cbb9df;font-size:10px}
+@media(max-width:390px){.leaderboard-row{grid-template-columns:22px minmax(0,1fr) auto auto;}.leaderboard-row span:last-child{display:none}}
