@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="v2.css?v=50">
+  <link rel="stylesheet" href="v2.css?v=51">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -126,38 +126,32 @@
         </div>
       </section>
 
-      <section class="page profile-page" id="page-profile" data-page="profile" aria-labelledby="profile-title" hidden>
-        <div class="profile-page-heading">
-          <div><p class="profile-space-label">YOUR SPACE</p><h1 id="profile-title">Your <span>Profile</span></h1></div>
-          <button class="profile-bell-button" id="profile-chat-open" type="button" aria-label="Friends chat">
-            <span class="unread-badge" id="profile-bell-unread" hidden></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i></i>
-          </button>
-        </div>
-        <article class="profile-identity-card">
-          <button class="profile-photo-button" id="profile-photo-button" type="button" aria-label="Change profile photo">
-            <span class="profile-photo-initial" id="profile-photo-initial">P</span>
-            <img id="profile-photo-preview" alt="Profile photo" hidden>
-            <span class="profile-photo-edit" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg></span>
+      <section class="page profile-page profile-v3" id="page-profile" data-page="profile" aria-labelledby="profile-title" hidden>
+        <header class="simple-page-heading"><h1 id="profile-title">PROFILE</h1><p>Your account and settings</p></header>
+        <article class="profile-v3-identity">
+          <button class="profile-photo-button profile-v3-photo" id="profile-photo-button" type="button" aria-label="Change profile photo">
+            <span class="profile-photo-initial" id="profile-photo-initial">P</span><img id="profile-photo-preview" alt="Profile photo" hidden>
+            <span class="profile-photo-edit" aria-hidden="true">✎</span>
           </button>
           <input id="profile-photo-input" type="file" accept="image/*" hidden>
-          <div class="profile-identity-copy">
-            <h2 id="profile-name">Player</h2>
-            <p id="profile-instagram-summary">Add your Instagram ID</p>
-          </div>
-          <span class="profile-day-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1.3 3.2 5 4.2 5 8a5 5 0 0 1-10 0c0-1.6.7-3 2-4.5.1 2 1 2.7 2 3.2C12 7.2 12 5 12 3Z"/></svg><span id="profile-day-pill">DAY 01</span></span>
+          <h2 id="profile-name">Player</h2><p class="profile-v3-instagram">◎ <span id="profile-instagram-summary">Add your Instagram ID</span></p>
+          <span class="profile-v3-day">▦ <span id="profile-day-pill">DAY 01</span></span>
         </article>
-        <div class="profile-section-heading"><span>GENERAL</span><i></i></div>
-        <article class="profile-settings-list" aria-label="Profile settings">
-          <button class="profile-setting-row" id="profile-theme-toggle" type="button"><span class="profile-setting-icon"><svg viewBox="0 0 24 24"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13ZM16 3v4M14 5h4"/></svg></span><span class="profile-setting-copy"><strong>Theme</strong><small>Dark mode &amp; appearance</small></span><b class="profile-setting-chevron">›</b></button>
+        <article class="profile-v3-stats">
+          <div><strong>⭐</strong><b id="profile-xp">0</b><span>Points<br>Score</span></div>
+          <div><strong>▣</strong><b id="profile-day-completed">0</b><span>Day<br>Completed</span></div>
+        </article>
+        <article class="profile-v3-settings" aria-label="Profile settings">
+          <button class="profile-setting-row" id="profile-theme-toggle" type="button"><span class="profile-setting-icon">◉</span><span class="profile-setting-copy"><strong>Theme</strong></span><b>›</b></button>
           <div class="profile-setting-detail" id="profile-theme-settings" hidden><p id="profile-theme-summary">Choose your accent color</p><div class="theme-options"><button class="theme-swatch theme-green" type="button" aria-label="Green theme"></button><button class="theme-swatch theme-blue" type="button" aria-label="Blue theme"></button><button class="theme-swatch theme-purple" type="button" aria-label="Purple theme"></button><button class="theme-swatch theme-yellow" type="button" aria-label="Yellow theme"></button></div><button type="button" class="profile-detail-close" id="profile-theme-close">Close</button></div>
-          <button class="profile-setting-row" id="install-button" type="button"><span class="profile-setting-icon"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4M12 6v8m-3-3 3 3 3-3"/></svg></span><span class="profile-setting-copy"><strong>Install App</strong><small>Add to home screen</small></span><b class="profile-setting-chevron">›</b></button>
-          <button class="profile-setting-row" id="profile-instagram-toggle" type="button"><span class="profile-setting-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span><span class="profile-setting-copy"><strong>Instagram</strong><small id="profile-instagram-row-summary">Save your Instagram username</small></span><b class="profile-setting-chevron">›</b></button>
-          <div class="profile-setting-detail" id="profile-instagram-settings" hidden><label for="instagram-id-input">Instagram ID</label><input id="instagram-id-input" class="instagram-id-input" type="text" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@your_username"><p class="settings-hint">Saved on this device and used on your poster.</p><button type="button" class="profile-detail-save" id="instagram-save-button">Save Instagram ID</button></div>
-          <button class="profile-setting-row profile-logout-row" id="logout-button" type="button"><span class="profile-setting-icon"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span><span class="profile-setting-copy"><strong>Logout</strong><small>Sign out of your account</small></span><b class="profile-setting-chevron">›</b></button>
-          <button class="profile-setting-row" id="share-app-button" type="button"><span class="profile-setting-icon"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 9 6.6 4.4"/></svg></span><span class="profile-setting-copy"><strong>Share App</strong><small>Invite friends to join</small></span><b class="profile-setting-chevron">›</b></button>
-          <button class="profile-setting-row" id="poster-button" type="button"><span class="profile-setting-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></span><span class="profile-setting-copy"><strong>Share Poster</strong><small>Create &amp; share your poster</small></span><b class="profile-setting-chevron">›</b></button>
+          <button class="profile-setting-row" id="install-button" type="button"><span class="profile-setting-icon">⇩</span><span class="profile-setting-copy"><strong>Install App</strong></span><b>›</b></button>
+          <button class="profile-setting-row" id="profile-instagram-toggle" type="button"><span class="profile-setting-icon">◎</span><span class="profile-setting-copy"><strong>Instagram</strong></span><b>›</b></button>
+          <div class="profile-setting-detail" id="profile-instagram-settings" hidden><label for="instagram-id-input">Instagram ID</label><input id="instagram-id-input" class="instagram-id-input" type="text" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@your_username"><button type="button" class="profile-detail-save" id="instagram-save-button">Save Instagram ID</button></div>
+          <button class="profile-setting-row" id="share-app-button" type="button"><span class="profile-setting-icon">•</span><span class="profile-setting-copy"><strong>Share App</strong></span><b>›</b></button>
+          <button class="profile-setting-row" id="poster-button" type="button"><span class="profile-setting-icon">▧</span><span class="profile-setting-copy"><strong>Share Poster</strong></span><b>›</b></button>
+          <button class="profile-setting-row profile-logout-row" id="logout-button" type="button"><span class="profile-setting-icon">⇥</span><span class="profile-setting-copy"><strong>Logout</strong></span><b>›</b></button>
         </article>
-      </section>
+      </section>>
     </main>
 
     <nav class="bottom-nav" aria-label="Main navigation">
@@ -167,140 +161,15 @@
       <a class="nav-item" href="#focus" data-nav="focus"><span>◉</span><small>Focus</small></a>
       <a class="nav-item" href="#profile" data-nav="profile"><span class="profile-nav-icon">♙</span><small>Profile</small><i class="unread-badge nav-unread-badge" id="profile-nav-unread" hidden></i></a>
     </nav>
-    <section class="profile-chat-overlay" id="profile-chat-screen" hidden aria-label="Friends chat">
-  <header class="friends-chat-top"><button class="friends-chat-back" id="friends-chat-back" type="button" aria-label="Back">‹</button><div><span class="friends-chat-brand-dot">✦</span><div><strong>Friends Chat</strong><small>Connect with your friends</small></div></div><button class="profile-chat-close" id="profile-chat-close" type="button" aria-label="Close chat">×</button></header>
-  <main class="friends-chat-main">
-    <section class="friends-list-view" id="friends-list-view"><div class="friends-chat-section-title"><h2>Friends</h2><button id="friends-retry" type="button">Refresh</button></div><p class="friends-chat-status" id="friends-list-status" role="status"></p><div class="friends-list" id="friends-list"></div></section>
-    <section class="friends-thread-view chat2-thread" id="friends-thread-view" hidden>
-      <div class="friends-thread-heading"><span class="friends-avatar" id="friends-thread-avatar">F</span><div><strong id="friends-thread-name">Friend</strong><small id="friends-thread-instagram"></small></div></div>
-      <p class="friends-chat-status" id="friends-thread-status" role="status"></p>
-      <div class="friends-message-list chat2-messages" id="friends-message-list" aria-live="polite"></div>
-      <form class="friends-compose chat2-composer" id="friends-compose" autocomplete="off"><input id="friends-message-input" type="text" name="chatmessage" maxlength="2000" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" inputmode="text" enterkeyhint="send" aria-autocomplete="none" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="Type a message…" aria-label="Message"><button id="friends-send-button" type="submit">Send</button></form>
-    </section>
-  </main>
-</section>
-  </div>
-
-  <section class="screen-overlay intro-overlay" id="intro-screen" aria-label="Introduction video screen">
-    <video class="screen-video" id="intro-video" autoplay muted playsinline preload="none">
-      <source src="Meta_AI_intro_20261223_163413.mp4" type="video/mp4">
-    </video>
-    <button class="overlay-skip" type="button">Skip</button>
-    <button class="overlay-mute intro-mute" type="button" aria-label="Unmute introduction video">♪</button>
-  </section>
-
-  <section class="screen-overlay boss-overlay" id="boss-screen" aria-label="Boss introduction">
-    <video class="screen-video" id="boss-video" muted playsinline preload="none">
-      <source src="Meta_AI_boss-1_20261223_163420.mp4" type="video/mp4">
-    </video>
-    <button class="overlay-skip" type="button">Skip</button>
-    <button class="overlay-mute" type="button" aria-label="Mute or unmute">♪</button>
-    <div class="boss-quote-card media-frame" id="boss-quote" data-image-slot="IMG2" hidden><img src="Meta_AI_935258549_2192002538080318_2399514534915998293_n_20261224_135334.webp" alt="IMG2 artwork" loading="lazy" decoding="async"></div>
-    <button class="boss-close" id="boss-close" type="button" hidden aria-label="Close boss challenge">×</button>
-  </section>
-
-  <section class="auth-overlay" id="auth-screen" aria-label="Account access">
-    <div class="auth-card">
-      <div class="auth-brand"><span class="brand-mark">M</span><p class="eyebrow">YOUR NEXT CHAPTER</p></div>
-      <h1>Welcome <span>back.</span></h1>
-      <p class="auth-subtitle">A fresh start, one day at a time.</p>
-      <div class="auth-tabs"><button class="is-active" type="button">Login</button><button type="button">Create account</button></div>
-      <form class="auth-form">
-        <label for="account-name">Name</label><input id="account-name" name="name" type="text" autocomplete="username" placeholder="Enter your name">
-        <label for="account-pin">6-digit password</label><input id="account-pin" name="password" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="Enter password">
-        <label class="remember-option"><input id="remember-me" type="checkbox" checked><span>Remember me</span></label>
-        <button class="primary-button auth-submit" type="button">Continue</button>
-      </form>
-      <div class="auth-art media-frame" data-image-slot="IMG5"><span class="media-placeholder">IMG5 · LOGIN ARTWORK</span></div>
-    </div>
-  </section>
-
-  <section class="secret-overlay" id="secret-screen" aria-label="Private challenge">
-    <div class="secret-card secret-page-card">
-      <button class="secret-close" id="secret-close" type="button" aria-label="Close secret page">×</button>
-      <div class="secret-pin-panel" id="secret-pin-panel" hidden>
-        <p class="eyebrow">PRIVATE CHALLENGE</p><h2 id="secret-pin-title">Create PIN</h2>
-        <input id="secret-pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="Private PIN">
-        <button class="primary-button" id="secret-pin-submit" type="button">Continue</button>
-        <p class="secret-pin-feedback" id="secret-pin-feedback" aria-live="polite"></p>
-      </div>
-      <div class="secret-gallery" id="secret-gallery" hidden>
-        <p class="eyebrow">PRIVATE CHALLENGE</p>
-        <h2>Secret Rank</h2>
-        <div class="secret-gallery-grid">
-          <div class="secret-art media-frame" data-image-slot="IMG3"><img src="Meta_AI_981770266_1185783403997405_2739028067975731771_n_20261224_135326.webp" alt="Kill Lust Before It Kills You" loading="eager" decoding="async"></div>
-          <div class="secret-art media-frame" data-image-slot="Exercise 1"><img src="Meta_AI_935258575_1497387255055124_2375738759956113521_n_20261221_164727.webp" alt="Page 1 Aesthetic Physique" loading="lazy" decoding="async"></div>
-          <div class="secret-art media-frame" data-image-slot="Exercise 2"><img src="Meta_AI_936119096_2661769967632474_8766290306574970517_n_20261221_164731.webp" alt="Page 2 Thursday Legs" loading="lazy" decoding="async"></div>
-        </div>
-        <div class="secret-video-list" aria-label="Private videos">
-          <article class="secret-video-card"><h3>Keep Working</h3><button type="button" data-secret-play="keep">Play</button><video data-secret-video="keep" data-video-src="keep-working-discipline.mp4" preload="none" playsinline></video></article>
-          <article class="secret-video-card"><h3>Devil Dialogue</h3><button type="button" data-secret-play="devil">Play</button><video data-secret-video="devil" data-video-src="devil-dialogue.mp4" preload="none" playsinline></video></article>
-          <article class="secret-video-card"><h3>Award Chief Guest</h3><button type="button" data-secret-play="award">Play</button><video data-secret-video="award" data-video-src="award-chief-guest.mp4" preload="none" playsinline></video></article>
-          <article class="secret-video-card"><h3>Spider-Man Never Give Up</h3><button type="button" data-secret-play="spiderman">Play</button><video data-secret-video="spiderman" data-video-src="spiderman-never-give-up.mp4" preload="none" playsinline></video></article>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="vault-screen" id="transformation-vault" aria-label="Transformation Vault" hidden>
-    <header class="vault-topbar">
-      <button type="button" id="vault-back" aria-label="Back">‹</button>
-      <strong>PRIVATE VAULT</strong>
-      <span class="vault-day-chip"><span class="status-dot"></span> DAY <b id="vault-current-day">01</b></span>
-    </header>
-    <div class="vault-content">
-      <div class="vault-hero">
-        <h1>Transformation <span>Vault</span></h1>
-        <p class="vault-private-note"><span class="vault-lock" aria-hidden="true">♙</span><span>Your daily workout photo.<br>Private on this phone only.</span></p>
-      </div>
-      <input id="vault-photo-input" type="file" accept="image/*" hidden>
-      <button type="button" class="vault-add-button" id="vault-add-photo"><span aria-hidden="true">▣</span> Add Today Photo</button>
-      <div class="vault-gallery" id="vault-gallery"><p class="vault-empty">No photos yet. Add your first workout photo.</p></div>
-      <button type="button" class="vault-compare-open" id="vault-compare-open" hidden>Compare Day 01 vs Today</button>
-      <section class="vault-compare-panel" id="vault-compare-panel" hidden role="dialog" aria-modal="true" aria-label="Day 01 versus Today comparison">
-        <button type="button" class="vault-compare-close" id="vault-compare-close" aria-label="Close comparison">×</button>
-        <div class="vault-compare-stack">
-          <figure><figcaption>DAY 01</figcaption><img id="vault-compare-day1" alt="Day 01 progress photo"></figure>
-          <figure><figcaption>TODAY</figcaption><img id="vault-compare-today" alt="Today's progress photo"></figure>
-        </div>
-      </section>
-    </div>
-    <p class="vault-hint"><span aria-hidden="true">◎</span> Tap a photo to view. Hold to reveal. Release to blur again.</p>
-  </section>
-  <section class="vault-viewer" id="vault-viewer" aria-label="Private photo viewer" hidden><button type="button" id="vault-viewer-back" aria-label="Close viewer">‹</button><div class="vault-viewer-image-wrap" id="vault-viewer-hold"><img id="vault-viewer-image" alt="Private workout photo"></div><div class="vault-viewer-meta" id="vault-viewer-meta"></div><button type="button" id="vault-delete-photo">Delete</button></section>
-  <section class="complete-confirm-overlay" id="complete-day-confirm" hidden role="dialog" aria-modal="true"><div class="complete-confirm-card"><p class="eyebrow">DAILY CHECKPOINT</p><h2>Complete Day?</h2><p id="complete-day-percentage">Today completion: 0%</p><div class="complete-confirm-actions"><button type="button" id="complete-day-cancel">Cancel</button><button type="button" id="complete-day-accept">Complete</button></div></div></section>
-  <section class="screen-overlay keep-working-overlay" id="keep-working-screen" aria-label="Keep working video"><button type="button" class="overlay-skip" id="keep-working-skip">Skip</button><button type="button" class="video-play-fallback" id="keep-working-play" hidden>Play</button><video class="screen-video" id="keep-working-video" preload="none" playsinline></video></section>
-  <section class="screen-overlay day-video-overlay" id="day-video-screen" aria-label="Day completion video"><button type="button" class="overlay-skip" id="day-video-skip">Skip</button><button type="button" class="video-play-fallback" id="day-video-play" hidden>Play</button><video class="screen-video" id="day-complete-video" preload="none" playsinline></video></section>
-  <section class="poster-loading-overlay" id="poster-loading" aria-label="Poster loading" hidden><div class="poster-loading-panel"><p class="poster-loading-title">FOCUS ENERGY</p><strong class="poster-loading-number" id="poster-loading-count">0</strong><span class="poster-loading-total">/ 100</span><div class="poster-loading-track"><div class="poster-loading-bar" id="poster-loading-bar"></div></div><p class="poster-loading-energy" id="poster-loading-energy">TICK TICK TICK</p></div></section>
-  <section class="poster-overlay" id="poster-screen" aria-label="Progress poster preview" hidden><div class="poster-panel"><button type="button" id="poster-close" aria-label="Close poster">×</button><canvas id="progress-poster" width="1080" height="1920"></canvas><div class="poster-actions"><button type="button" id="poster-download">Download poster</button><button type="button" id="poster-share">Share poster</button></div></div></section>
-  <div class="image-viewer" id="image-viewer" aria-label="Expanded image view"><button type="button" aria-label="Close image">×</button><div class="viewer-content"></div></div>
-
-  <section class="focus-game-overlay" id="maths-game-screen" hidden aria-label="Quick Maths game">
-    <button class="focus-screen-close" type="button" data-close-focus="maths" aria-label="Exit Quick Maths">×</button>
-    <div class="focus-game-panel maths-game-panel"><div class="focus-game-stats"><span>SCORE <b id="maths-score">0</b></span><span>BEST <b id="maths-best">0</b></span></div>
-      <div class="maths-timer"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"></circle><circle id="maths-timer-ring" cx="50" cy="50" r="44"></circle></svg><strong id="maths-time">60</strong></div>
-      <p class="focus-game-kicker">QUICK MATHS</p><h2 id="maths-game-question">12 + 8 = ?</h2><form class="math-answer-form" id="math-answer-form"><input id="maths-answer-input" type="number" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" aria-label="Type your answer" placeholder="Your answer"><button type="submit" id="maths-submit">SUBMIT</button></form><div class="maths-confetti" id="maths-confetti" aria-hidden="true"></div><p id="maths-game-feedback" aria-live="polite">Type your answer and press Enter.</p><button class="maths-start-button" id="maths-start" type="button">START GAME</button>
-    </div>
-  </section>
-  <section class="focus-music-overlay" id="focus-music-screen" hidden aria-label="Focus Music player">
-    <button class="focus-screen-close" type="button" data-close-focus="music" aria-label="Exit Focus Music">×</button>
-    <div class="focus-music-panel"><div class="music-cover"><span>♫</span></div><p class="focus-game-kicker">FOCUS MUSIC</p><h2 id="music-song-title">Track 1</h2><p class="music-subtitle">Stay calm. Stay focused.</p>
-      <input id="music-progress" class="music-progress" type="range" min="0" max="1000" value="0" aria-label="Music progress"><div class="music-times"><span id="music-elapsed">00:00</span><span id="music-remaining">--:--</span></div>
-      <div class="music-controls"><button id="music-prev" type="button" aria-label="Previous track">◀</button><button id="music-play-full" type="button" aria-label="Play music">▶</button><button id="music-next" type="button" aria-label="Next track">▶|</button></div>
-      <label class="music-track-label" for="music-track">YOUR PLAYLIST</label><select id="music-track" aria-label="Choose focus music"><option value="AUD-20261223-WA0001.mp3">Track 1</option><option value="AUD-20261223-WA0002.mp3">Track 2</option><option value="motivation1.mp3">Beast Mode</option><option value="motivation2.mp3">Rise Again</option><option value="motivation3.mp3">No Excuses</option><option value="motivation4.mp3">Stay Hard</option></select>
-      <audio id="focus-audio" preload="none"></audio>
-    </div>
-  </section>
-  <section class="leaderboard-overlay" id="leaderboard-screen" hidden aria-label="Leaderboard">
-    <header class="leaderboard-brandbar"><a class="leaderboard-brand" href="#home"><span class="profile-brand-mark">↗</span><strong>Challenge<span>365</span></strong></a><button class="focus-screen-close" type="button" data-close-focus="leaderboard" aria-label="Close leaderboard">×</button></header>
-    <div class="leaderboard-panel"><p class="leaderboard-kicker">COMMUNITY RANKINGS</p><h1>LEADERBOARD</h1><p class="leaderboard-date" id="leaderboard-date">THIS WEEK</p>
-      <div class="leaderboard-tabs"><button type="button" data-board-tab="streak" class="active">🔥 Streak</button><button type="button" data-board-tab="xp">ϟ XP</button><button type="button" data-board-tab="week">This Week⌄</button></div>
-      <div id="leaderboard-status" role="status" aria-live="polite">No players yet. Be the first to join.</div><div class="leaderboard-podium lb2-podium" id="leaderboard-podium"></div><div class="leaderboard-list" id="leaderboard-list"></div>
-      <div class="leaderboard-actions"><button type="button" id="leaderboard-join">♜ &nbsp; Join Leaderboard <span>›</span></button><button type="button" id="leaderboard-leave">Hide / Leave</button></div><p class="leaderboard-privacy">Compete. Stay consistent. Earn your place.</p>
-    </div>
+  <section class="leaderboard-overlay leaderboard-v3" id="leaderboard-screen" hidden aria-label="Leaderboard">
+    <button class="focus-screen-close" type="button" data-close-focus="leaderboard" aria-label="Close leaderboard">×</button>
+    <div class="leaderboard-v3-heading"><h1>LEADERBOARD</h1><p>Points for completing each day</p><small id="leaderboard-date">Updated today · Ranked by total points</small></div>
+    <div id="leaderboard-status" role="status" aria-live="polite"></div>
+    <div class="leaderboard-list leaderboard-v3-list" id="leaderboard-list"></div>
+    <div class="leaderboard-actions leaderboard-v3-actions"><button type="button" id="leaderboard-join">Join Leaderboard　→</button><button type="button" id="leaderboard-leave">◉　Hide　 │　⇥　Leave</button></div>
   </section>
 
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=50" defer></script>
+  <script src="v2.js?v=51" defer></script>
 </body>
 </html>
