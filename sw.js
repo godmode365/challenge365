@@ -1,4 +1,4 @@
-const CACHE_NAME="v43-friends-chat";
+const CACHE_NAME="v44-avatar-compact-chat";
 const APP_SHELL=[
   "./index.html",
   "./v2.html",
