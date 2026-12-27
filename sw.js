@@ -1,4 +1,4 @@
-const CACHE_NAME="v38-final-profile-glass";
+const CACHE_NAME="v39-profile-render-fix";
 const APP_SHELL=[
   "./index.html",
   "./v2.html",
