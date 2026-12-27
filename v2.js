@@ -1373,6 +1373,105 @@
     $('#leaderboard-leave')?.addEventListener('click',()=>{localStorage.setItem('mls-leaderboard-hidden','1');showToast('Leaderboard hidden on this device.');});
   }
 
+
+  function initFriendsChat(){
+    const screen=$('#profile-chat-screen'),listView=$('#friends-list-view'),threadView=$('#friends-thread-view'),list=$('#friends-list'),listStatus=$('#friends-list-status'),threadStatus=$('#friends-thread-status'),messages=$('#friends-message-list'),input=$('#friends-message-input'),compose=$('#friends-compose');
+    if(!screen||!listView||!threadView||!list||!messages||!compose)return;
+    let selectedFriend=null,pollTimer=null,pollBusy=false,lastMessageKey='',nearBottom=true,requestSerial=0;
+    const api=LEADERBOARD_CONFIG.url+'/rest/v1/';
+    const headers={apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey};
+    const me=()=>getLeaderboardPlayerId();
+    const myName=()=>String(state?.account?.name||'').trim()||'Player';
+    const setStatus=(el,value)=>{if(el)el.textContent=value||'';};
+    const stopPolling=()=>{if(pollTimer){clearInterval(pollTimer);pollTimer=null;}pollBusy=false;};
+    const close=()=>{stopPolling();requestSerial++;selectedFriend=null;input.blur();screen.hidden=true;listView.hidden=false;threadView.hidden=true;messages.replaceChildren();setStatus(listStatus,'');};
+    const scrollIfNear=()=>{if(nearBottom)messages.scrollTop=messages.scrollHeight;};
+    messages.addEventListener('scroll',()=>{nearBottom=messages.scrollHeight-messages.scrollTop-messages.clientHeight<100;});
+    const timeLabel=value=>{const date=new Date(value);return Number.isNaN(date.getTime())?'':date.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});};
+    const avatar=(name)=>String(name||'P').trim().charAt(0).toUpperCase()||'P';
+    async function request(path,options={}){
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+      try{const response=await fetch(api+path,{...options,headers:{...headers,...(options.headers||{})},signal:controller.signal});if(!response.ok)throw new Error('request');return response.status===204?null:response.json();}
+      finally{clearTimeout(timer);}
+    }
+    function showEmpty(text,join){
+      list.replaceChildren();const empty=document.createElement('div');empty.className='friends-list-empty';empty.textContent=text;list.appendChild(empty);
+      if(join){const button=document.createElement('button');button.className='friends-join-button';button.type='button';button.textContent='Open Leaderboard';button.addEventListener('click',()=>{close();$('#leaderboard-open')?.click();});list.appendChild(button);}
+    }
+    async function loadFriends(){
+      stopPolling();selectedFriend=null;listView.hidden=false;threadView.hidden=true;list.replaceChildren();setStatus(listStatus,'Loading friends…');
+      if(localStorage.getItem('mls-leaderboard-joined')!=='1'){setStatus(listStatus,'');showEmpty('Join Leaderboard first to chat with friends.',true);return;}
+      try{
+        const rows=await request('players?select=id,name,instagram,streak,day&order=name.asc&limit=500');
+        const friends=(Array.isArray(rows)?rows:[]).filter(row=>String(row.id)!==String(me()));
+        setStatus(listStatus,'');
+        if(!friends.length){showEmpty('No friends yet. Share the app and ask your friend to join Leaderboard.',false);return;}
+        list.replaceChildren();
+        friends.forEach(friend=>{
+          const button=document.createElement('button');button.type='button';button.className='friends-list-row';
+          const avatarEl=document.createElement('span');avatarEl.className='friends-avatar';avatarEl.textContent=avatar(friend.name);
+          const copy=document.createElement('span');copy.className='friends-list-copy';
+          const name=document.createElement('strong');name.textContent=String(friend.name||'Player');
+          const detail=document.createElement('small');detail.textContent=(friend.instagram?String(friend.instagram)+' · ':'')+'Day '+Number(friend.day||1)+' · '+Number(friend.streak||0)+' day streak';
+          copy.append(name,detail);const arrow=document.createElement('span');arrow.className='friends-list-arrow';arrow.textContent='›';button.append(avatarEl,copy,arrow);
+          button.addEventListener('click',()=>openThread(friend));list.appendChild(button);
+        });
+      }catch(_){setStatus(listStatus,'Check internet and try again.');showEmpty('Could not load friends. Reopen chat to retry.',false);}
+    }
+    function renderMessages(rows,force){
+      const wasNear=messages.scrollHeight-messages.scrollTop-messages.clientHeight<100;
+      const key=rows.map(row=>String(row.id||row.created_at)+':'+String(row.message)).join('|');
+      if(!force&&key===lastMessageKey)return;
+      lastMessageKey=key;messages.replaceChildren();
+      if(!rows.length){const empty=document.createElement('div');empty.className='friends-thread-empty';empty.textContent='Say hello to start chatting.';messages.appendChild(empty);}
+      rows.forEach(row=>{
+        const bubble=document.createElement('article');bubble.className='friends-message '+(String(row.sender_id)===String(me())?'mine':'theirs');
+        const body=document.createElement('div');body.textContent=String(row.message||'');const time=document.createElement('time');time.textContent=timeLabel(row.created_at);bubble.append(body,time);messages.appendChild(bubble);
+      });
+      nearBottom=wasNear||force;scrollIfNear();
+    }
+    async function fetchThread(serial,force=false){
+      if(!selectedFriend||serial!==requestSerial||pollBusy)return;
+      pollBusy=true;
+      try{
+        const mine=encodeURIComponent(me()),friend=encodeURIComponent(selectedFriend.id);
+        const filter='(and(sender_id.eq.'+mine+',receiver_id.eq.'+friend+'),and(sender_id.eq.'+friend+',receiver_id.eq.'+mine+'))';
+        const rows=await request('messages?select=id,sender_id,sender_name,receiver_id,message,created_at&or='+encodeURIComponent(filter)+'&order=created_at.asc&limit=500');
+        if(serial===requestSerial&&selectedFriend)renderMessages(Array.isArray(rows)?rows:[],force);
+        setStatus(threadStatus,'');
+      }catch(_){if(serial===requestSerial)setStatus(threadStatus,'Check internet and try again.');}
+      finally{pollBusy=false;}
+    }
+    function startPolling(serial){stopPolling();pollTimer=setInterval(()=>{if(screen.hidden||threadView.hidden||!selectedFriend){stopPolling();return;}fetchThread(serial);},3000);}
+    async function openThread(friend){
+      stopPolling();requestSerial++;const serial=requestSerial;selectedFriend=friend;lastMessageKey='';
+      listView.hidden=true;threadView.hidden=false;messages.replaceChildren();
+      $('#friends-thread-avatar').textContent=avatar(friend.name);$('#friends-thread-name').textContent=String(friend.name||'Player');$('#friends-thread-instagram').textContent=friend.instagram?String(friend.instagram):'';
+      setStatus(threadStatus,'Loading messages…');nearBottom=true;
+      await fetchThread(serial,true);if(serial===requestSerial&&selectedFriend)startPolling(serial);
+    }
+    $('#profile-chat-open')?.addEventListener('click',()=>{screen.hidden=false;loadFriends();});
+    $('#profile-chat-close')?.addEventListener('click',close);
+    $('#friends-chat-back')?.addEventListener('click',()=>{if(selectedFriend){stopPolling();requestSerial++;selectedFriend=null;messages.replaceChildren();threadView.hidden=true;listView.hidden=false;loadFriends();}else close();});
+    $('#friends-retry')?.addEventListener('click',loadFriends);
+    compose.addEventListener('submit',async event=>{
+      event.preventDefault();const textValue=input.value.trim();if(!textValue||!selectedFriend)return;
+      const friend=selectedFriend,button=$('#friends-send-button');button.disabled=true;
+      const optimistic={id:'local-'+Date.now(),sender_id:me(),sender_name:myName(),receiver_id:friend.id,message:textValue,created_at:new Date().toISOString()};
+      const current=[...messages.querySelectorAll('.friends-message')].map(el=>({}));void current;
+      const bubble=document.createElement('article');bubble.className='friends-message mine';const body=document.createElement('div');body.textContent=textValue;const time=document.createElement('time');time.textContent=timeLabel(optimistic.created_at);bubble.append(body,time);
+      const empty=messages.querySelector('.friends-thread-empty');if(empty)empty.remove();messages.appendChild(bubble);messages.scrollTop=messages.scrollHeight;nearBottom=true;input.value='';
+      try{
+        await request('messages',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({sender_id:me(),sender_name:myName(),receiver_id:friend.id,message:textValue})});
+        lastMessageKey='';setStatus(threadStatus,'');const serial=requestSerial;await fetchThread(serial,true);
+      }catch(_){setStatus(threadStatus,'Message could not send. Check internet and try again.');}
+      finally{button.disabled=false;}
+    });
+    const syncViewport=()=>{if(!screen.hidden&&threadView&&!threadView.hidden){const vv=window.visualViewport;if(vv)screen.style.setProperty('--chat-visible-height',Math.round(vv.height)+'px');}};
+    window.visualViewport?.addEventListener('resize',syncViewport);
+    screen.addEventListener('transitionend',syncViewport);
+  }
+
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
     document.documentElement.dataset.v2Initialized = 'true';
@@ -1393,6 +1492,7 @@
     safeInit('maths',initMaths);
     safeInit('share-app',initShareApp);
     safeInit('profile-photo',initProfilePhoto);
+    safeInit('friends-chat',initFriendsChat);
     safeInit('focus-full-screens',initFocusFullScreens);
     safeInit('secret',initSecret);
     safeInit('boss',initBoss);
