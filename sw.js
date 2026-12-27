@@ -1,4 +1,4 @@
-const CACHE_NAME="v33-profile-focus-board";
+const CACHE_NAME="v34-maths-music-board";
 const APP_SHELL=[
   "./index.html",
   "./v2.html",
