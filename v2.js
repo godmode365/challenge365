@@ -1163,6 +1163,15 @@
     if(!maths||!music||!audio||!track)return;
     let mathTimer=null,answerTimeout=null,remaining=60,score=0,best=Number(localStorage.getItem('mls-maths-best')||0),answer=0,active=false;
     const ring=$('#maths-timer-ring'),time=$('#maths-time'),scoreEl=$('#maths-score'),bestEl=$('#maths-best'),question=$('#maths-game-question'),entry=$('#maths-answer-input'),form=$('#math-answer-form'),submit=$('#maths-submit'),feedback=$('#maths-game-feedback'),confetti=$('#maths-confetti'),play=$('#music-play-full'),title=$('#music-song-title'),progress=$('#music-progress');
+    const syncMathViewport=()=>{
+      const vv=window.visualViewport;
+      if(vv){maths.style.setProperty('--math-visible-height',Math.round(vv.height)+'px');maths.classList.toggle('keyboard-open',document.activeElement===entry);}
+      else maths.classList.toggle('keyboard-open',document.activeElement===entry);
+    };
+    entry?.addEventListener('focus',syncMathViewport);
+    entry?.addEventListener('blur',()=>{maths.classList.remove('keyboard-open');});
+    window.visualViewport?.addEventListener('resize',syncMathViewport);
+    window.visualViewport?.addEventListener('scroll',syncMathViewport);
     const names=['Track 1','Track 2','Beast Mode','Rise Again','No Excuses','Stay Hard'];
     const stopMath=()=>{active=false;if(mathTimer){clearInterval(mathTimer);mathTimer=null;}if(answerTimeout){clearTimeout(answerTimeout);answerTimeout=null;}if(entry)entry.disabled=false;};
     const updateClock=()=>{if(time)time.textContent=String(remaining);if(ring)ring.style.strokeDashoffset=String(276.46*(1-remaining/60));};
@@ -1205,15 +1214,30 @@
     form?.addEventListener('submit',event=>{event.preventDefault();answerMath();});
     $('#maths-start')?.addEventListener('click',()=>{startMath();});
     const updateTrackTitle=()=>{if(title)title.textContent=names[track.selectedIndex]||'Focus Music';};
-    const changeTrack=step=>{audio.pause();audio.removeAttribute('src');audio.load();track.selectedIndex=(track.selectedIndex+step+track.options.length)%track.options.length;updateTrackTitle();if(play)play.textContent='▶';if(progress)progress.value='0';};
-    track.addEventListener('change',()=>{audio.pause();audio.removeAttribute('src');audio.load();updateTrackTitle();if(play)play.textContent='▶';if(progress)progress.value='0';});
-    $('#open-music')?.addEventListener('click',()=>{music.hidden=false;updateTrackTitle();if(play)play.textContent='▶';});
+    let musicRequest=0;
+    const playSelectedTrack=async()=>{
+      const request=++musicRequest;
+      audio.pause();audio.removeAttribute('src');audio.preload='none';
+      if(progress)progress.value='0';
+      const elapsedNode=$('#music-elapsed'),remainingNode=$('#music-remaining');
+      if(elapsedNode)elapsedNode.textContent='00:00';if(remainingNode)remainingNode.textContent='--:--';
+      updateTrackTitle();
+      audio.src=track.value;audio.load();
+      try{await audio.play();if(request===musicRequest&&play)play.textContent='Ⅱ';}
+      catch(_){if(request===musicRequest&&play)play.textContent='▶';showToast('This track could not play on this device.');}
+    };
+    const changeTrack=step=>{
+      track.selectedIndex=(track.selectedIndex+step+track.options.length)%track.options.length;
+      playSelectedTrack();
+    };
+    track.addEventListener('change',()=>playSelectedTrack());
+    $('#open-music')?.addEventListener('click',()=>{music.hidden=false;updateTrackTitle();if(play)play.textContent=audio.paused?'▶':'Ⅱ';});
     $('#music-prev')?.addEventListener('click',()=>changeTrack(-1));
     $('#music-next')?.addEventListener('click',()=>changeTrack(1));
     play?.addEventListener('click',async()=>{
       if(!audio.paused){audio.pause();play.textContent='▶';return;}
       if(!audio.getAttribute('src')){audio.src=track.value;audio.preload='none';audio.load();}
-      try{await audio.play();play.textContent='Ⅱ';}catch(_){showToast('This track could not play on this device.');}
+      try{await audio.play();play.textContent='Ⅱ';}catch(_){play.textContent='▶';showToast('This track could not play on this device.');}
     });
     audio.preload='none';
     audio.addEventListener('timeupdate',()=>{
@@ -1225,18 +1249,20 @@
       if(elapsedNode)elapsedNode.textContent=elapsed;if(remainingNode)remainingNode.textContent=remainingText;
     });
     progress?.addEventListener('input',()=>{if(audio.duration)audio.currentTime=Number(progress.value)/1000*audio.duration;});
-    audio.addEventListener('ended',()=>{audio.pause();if(play)play.textContent='▶';});
+    audio.addEventListener('ended',()=>{changeTrack(1);});
+    audio.addEventListener('play',()=>{if(play)play.textContent='Ⅱ';});
+    audio.addEventListener('pause',()=>{if(play)play.textContent='▶';});
     $$('[data-close-focus]').forEach(button=>button.addEventListener('click',()=>{
       const id=button.dataset.closeFocus;
-      if(id==='maths'){stopMath();maths.hidden=true;if(submit)submit.hidden=false;const panel=maths.querySelector('.maths-game-panel');panel?.classList.remove('math-correct','math-wrong');}
-      else if(id==='music'){audio.pause();audio.currentTime=0;audio.removeAttribute('src');audio.load();if(play)play.textContent='▶';music.hidden=true;}
+      if(id==='maths'){stopMath();maths.hidden=true;maths.classList.remove('keyboard-open');entry?.blur();if(submit)submit.hidden=false;const panel=maths.querySelector('.maths-game-panel');panel?.classList.remove('math-correct','math-wrong');}
+      else if(id==='music'){musicRequest++;audio.pause();audio.currentTime=0;audio.removeAttribute('src');audio.load();if(play)play.textContent='▶';music.hidden=true;}
       else if(id==='leaderboard')$('#leaderboard-screen').hidden=true;
     }));
     const board=$('#leaderboard-screen'),boardRows=$('#leaderboard-list'),podium=$('#leaderboard-podium'),status=$('#leaderboard-status');
     const escaped=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     async function loadLeaderboard(tab){
-      $$('[data-board-tab]').forEach(b=>b.classList.toggle('active',b.dataset.boardTab===tab));
-      if(!LEADERBOARD_CONFIG.url||!LEADERBOARD_CONFIG.anonKey){status.textContent='Leaderboard is ready for connection. Add your Supabase Project URL and anon public key. No demo players are displayed.';podium.replaceChildren();boardRows.replaceChildren();return;}
+      $('[data-board-tab]').forEach(b=>b.classList.toggle('active',b.dataset.boardTab===tab));
+      if(!LEADERBOARD_CONFIG.url||!LEADERBOARD_CONFIG.anonKey){status.textContent='No players yet. Be the first to join.';podium.replaceChildren();boardRows.replaceChildren();return;}
       status.textContent='Loading real players…';podium.replaceChildren();boardRows.replaceChildren();
       const order=tab==='xp'?'xp.desc,streak.desc,days.desc':tab==='week'?'days.desc,xp.desc,streak.desc':'streak.desc,xp.desc,days.desc';
       try{
@@ -1259,7 +1285,7 @@
     $('#leaderboard-join')?.addEventListener('click',async()=>{
       const name=String(state?.account?.name||'').trim();
       if(!name){status.textContent='Sign in to join the leaderboard.';return;}
-      if(!LEADERBOARD_CONFIG.url||!LEADERBOARD_CONFIG.anonKey){status.textContent='Join is ready but not connected. Add the Supabase Project URL and anon public key.';return;}
+      if(!LEADERBOARD_CONFIG.url||!LEADERBOARD_CONFIG.anonKey){status.textContent='No players yet. Be the first to join. Leaderboard access is being set up.';return;}
       try{
         const response=await fetch(LEADERBOARD_CONFIG.url.replace(/\/$/,'')+'/rest/v1/leaderboard_players',{method:'POST',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name,streak:calculateStreak(),xp:calculateXP(),days:completedDays().length})});
         if(!response.ok)throw new Error('Supabase returned '+response.status);
