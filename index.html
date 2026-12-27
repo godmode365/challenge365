@@ -167,7 +167,18 @@
       <a class="nav-item" href="#focus" data-nav="focus"><span>◉</span><small>Focus</small></a>
       <a class="nav-item" href="#profile" data-nav="profile"><span>♙</span><small>Profile</small></a>
     </nav>
-    <section class="profile-chat-overlay" id="profile-chat-screen" hidden aria-label="Friends chat"><button class="profile-chat-close" id="profile-chat-close" type="button" aria-label="Back to profile">×</button><div><span class="profile-chat-mark">✦</span><h2>Friends Chat</h2><p>Friends Chat coming soon</p></div></section>
+    <section class="profile-chat-overlay" id="profile-chat-screen" hidden aria-label="Friends chat">
+  <header class="friends-chat-top"><button class="friends-chat-back" id="friends-chat-back" type="button" aria-label="Back">‹</button><div><span class="friends-chat-brand-dot">✦</span><div><strong>Friends Chat</strong><small>Connect with your friends</small></div></div><button class="profile-chat-close" id="profile-chat-close" type="button" aria-label="Close chat">×</button></header>
+  <main class="friends-chat-main">
+    <section class="friends-list-view" id="friends-list-view"><div class="friends-chat-section-title"><h2>Friends</h2><button id="friends-retry" type="button">Refresh</button></div><p class="friends-chat-status" id="friends-list-status" role="status"></p><div class="friends-list" id="friends-list"></div></section>
+    <section class="friends-thread-view" id="friends-thread-view" hidden>
+      <div class="friends-thread-heading"><span class="friends-avatar" id="friends-thread-avatar">F</span><div><strong id="friends-thread-name">Friend</strong><small id="friends-thread-instagram"></small></div></div>
+      <p class="friends-chat-status" id="friends-thread-status" role="status"></p>
+      <div class="friends-message-list" id="friends-message-list" aria-live="polite"></div>
+      <form class="friends-compose" id="friends-compose"><input id="friends-message-input" type="text" maxlength="2000" autocomplete="off" placeholder="Write a message…" aria-label="Message"><button id="friends-send-button" type="submit">Send</button></form>
+    </section>
+  </main>
+</section>
   </div>
 
   <section class="screen-overlay intro-overlay" id="intro-screen" aria-label="Introduction video screen">
