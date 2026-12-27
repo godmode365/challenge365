@@ -1344,7 +1344,8 @@
     };
     let leaderboardRequest=0;
     async function loadLeaderboard(tab){
-      $$('[data-board-tab]').forEach(b=>b.classList.toggle('active',b.dataset.boardTab===tab));weekLabel();const request=++leaderboardRequest;
+      syncLeaderboardActions();
+      $('[data-board-tab]').forEach(b=>b.classList.toggle('active',b.dataset.boardTab===tab));weekLabel();const request=++leaderboardRequest;
       status.textContent='Loading players…';podium.replaceChildren();boardRows.replaceChildren();
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
       try{
