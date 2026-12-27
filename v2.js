@@ -1328,6 +1328,7 @@
       }catch(error){showToast('Could not join right now. Please try again.');}
     });
     $('#leaderboard-leave')?.addEventListener('click',()=>{localStorage.setItem('mls-leaderboard-hidden','1');renderEmptyBoard();showToast('Leaderboard hidden on this device.');});
+  }
 
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
