@@ -1346,7 +1346,8 @@
     };
     let leaderboardRequest=0;
     async function loadLeaderboard(tab){
-      syncLeaderboardActions();
+      // Fail closed while the database is checked: a saved flag alone never proves membership.
+      setLeaderboardJoined(false);
       $('[data-board-tab]').forEach(b=>b.classList.toggle('active',b.dataset.boardTab===tab));weekLabel();const request=++leaderboardRequest;
       status.textContent='Loading players…';podium.replaceChildren();boardRows.replaceChildren();
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
@@ -1359,13 +1360,13 @@
         const unique=new Map();rows.forEach(row=>{const key=String(row.name||'').trim().toLowerCase(),old=unique.get(key);if(!old||String(row.updated_at||'')>String(old.updated_at||''))unique.set(key,row);});rows=Array.from(unique.values());
         const metric=tab==='xp'?'xp':tab==='week'?'week_xp':'streak';rows.sort((a,b)=>(Number(b[metric])||0)-(Number(a[metric])||0)||(Number(b.xp)||0)-(Number(a.xp)||0)||(Number(b.day)||0)-(Number(a.day)||0));
         if(!rows.length){setLeaderboardJoined(false);renderEmptyBoard();return;}renderBoardRows(rows);
-      }catch(_){if(request===leaderboardRequest){renderEmptyBoard();status.textContent='Check internet and try again.';}}
+      }catch(_){if(request===leaderboardRequest){setLeaderboardJoined(false);renderEmptyBoard();status.textContent='Check internet and try again.';}}
       finally{clearTimeout(timer);}
     }
     $('#leaderboard-open')?.addEventListener('click',()=>{
       board.hidden=false;
+      setLeaderboardJoined(false);
       loadLeaderboard('streak');
-      if(localStorage.getItem('mls-leaderboard-joined')==='1')upsertLeaderboardPlayer().catch(()=>{});
     });
     $$('[data-board-tab]').forEach(button=>button.addEventListener('click',()=>loadLeaderboard(button.dataset.boardTab)));
     $('#leaderboard-join')?.addEventListener('click',async()=>{
