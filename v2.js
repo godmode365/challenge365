@@ -1313,7 +1313,7 @@
       }catch(_){if(request===leaderboardRequest)renderEmptyBoard('Could not load players. You can still join.');}
       finally{clearTimeout(timer);}
     }
-    $('#leaderboard-open')?.addEventListener('click',()=>{board.hidden=false;loadLeaderboard();});
+    document.addEventListener('click',event=>{if(event.target.closest('#leaderboard-open')){event.preventDefault();board.hidden=false;loadLeaderboard();}if(event.target.closest('[data-close-focus="leaderboard"]')){board.hidden=true;}});
     $('#leaderboard-join')?.addEventListener('click',async()=>{
       const name=String(state?.account?.name||'').trim();if(!name){showToast('Please sign in first.');return;}
       const button=$('#leaderboard-join');if(button){button.disabled=true;button.textContent='Joining…';}
