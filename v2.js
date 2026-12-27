@@ -1310,7 +1310,9 @@
     }));
     const currentId=getLeaderboardPlayerId();
     const board=$('#leaderboard-screen'),boardRows=$('#leaderboard-list'),podium=$('#leaderboard-podium'),status=$('#leaderboard-status');
-    const syncLeaderboardActions=()=>{const joined=localStorage.getItem('mls-leaderboard-joined')==='1',join=$('#leaderboard-join'),leave=$('#leaderboard-leave');if(join)join.hidden=joined;if(leave)leave.hidden=!joined;};
+    let leaderboardJoined=false;
+    const syncLeaderboardActions=()=>{const join=$('#leaderboard-join'),leave=$('#leaderboard-leave'),joined=leaderboardJoined;if(join)join.hidden=joined;if(leave)leave.hidden=!joined;const joinedNote=$('#leaderboard-joined-note');if(joinedNote)joinedNote.hidden=!joined;};
+    const setLeaderboardJoined=joined=>{leaderboardJoined=!!joined;if(leaderboardJoined)localStorage.setItem('mls-leaderboard-joined','1');else localStorage.removeItem('mls-leaderboard-joined');syncLeaderboardActions();};
     const renderEmptyBoard=()=>{podium.replaceChildren();boardRows.replaceChildren();const empty=document.createElement('div');empty.className='leaderboard-empty';const title=document.createElement('strong');title.textContent='No players yet.';const sub=document.createElement('span');sub.textContent='Be the first to join.';empty.append(title,sub);podium.appendChild(empty);status.textContent='No players yet. Be the first to join.';syncLeaderboardActions();};
     const initials=name=>Array.from(String(name||'P').trim()||'P')[0].toUpperCase();
     const weekLabel=()=>{const now=new Date(),day=(now.getDay()+6)%7,start=new Date(now);start.setDate(now.getDate()-day);const end=new Date(start);end.setDate(start.getDate()+6);const fmt=d=>d.toLocaleDateString('en-IN',{month:'short',day:'numeric'});const date=$('#leaderboard-date');if(date)date.textContent='THIS WEEK  •  '+fmt(start)+' – '+fmt(end);};
@@ -1351,9 +1353,12 @@
       try{
         const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?select=id,name,instagram,avatar,xp,streak,day,week_xp,updated_at&limit=500',{headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey},signal:controller.signal});
         if(!response.ok)throw new Error('load');let rows=await response.json();if(request!==leaderboardRequest)return;
+        const ownRow=rows.some(row=>String(row.id)===String(currentId));
+        // Database presence is authoritative; stale local flags cannot keep a deleted player joined.
+        setLeaderboardJoined(ownRow);
         const unique=new Map();rows.forEach(row=>{const key=String(row.name||'').trim().toLowerCase(),old=unique.get(key);if(!old||String(row.updated_at||'')>String(old.updated_at||''))unique.set(key,row);});rows=Array.from(unique.values());
         const metric=tab==='xp'?'xp':tab==='week'?'week_xp':'streak';rows.sort((a,b)=>(Number(b[metric])||0)-(Number(a[metric])||0)||(Number(b.xp)||0)-(Number(a.xp)||0)||(Number(b.day)||0)-(Number(a.day)||0));
-        if(!rows.length){renderEmptyBoard();const joined=localStorage.getItem('mls-leaderboard-joined')==='1';if($('#leaderboard-join'))$('#leaderboard-join').hidden=joined;if($('#leaderboard-leave'))$('#leaderboard-leave').hidden=!joined;return;}renderBoardRows(rows);
+        if(!rows.length){setLeaderboardJoined(false);renderEmptyBoard();return;}renderBoardRows(rows);
       }catch(_){if(request===leaderboardRequest){renderEmptyBoard();status.textContent='Check internet and try again.';}}
       finally{clearTimeout(timer);}
     }
@@ -1366,11 +1371,11 @@
     $('#leaderboard-join')?.addEventListener('click',async()=>{
       const name=String(state?.account?.name||'').trim();if(!name){showToast('Sign in to join the leaderboard.');return;}
       const button=$('#leaderboard-join');if(button){button.disabled=true;button.textContent='Joining…';}
-      try{await upsertLeaderboardPlayer();localStorage.setItem('mls-leaderboard-joined','1');localStorage.removeItem('mls-leaderboard-hidden');showToast('You’re on the leaderboard.');await loadLeaderboard(document.querySelector('[data-board-tab].active')?.dataset.boardTab||'streak');}
+      try{await upsertLeaderboardPlayer();setLeaderboardJoined(true);localStorage.removeItem('mls-leaderboard-hidden');showToast('You’re on the leaderboard.');await loadLeaderboard(document.querySelector('[data-board-tab].active')?.dataset.boardTab||'streak');}
       catch(_){showToast('Check internet and try again.');}
       finally{if(button){button.disabled=false;button.innerHTML='♜ &nbsp; Join Leaderboard <span>›</span>';}}
     });
-    $('#leaderboard-leave')?.addEventListener('click',async()=>{if(!confirm('Leave the leaderboard? Your entry will be deleted.'))return;const button=$('#leaderboard-leave');if(button)button.disabled=true;try{const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?id=eq.'+encodeURIComponent(getLeaderboardPlayerId()),{method:'DELETE',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,Prefer:'return=minimal'}});if(!response.ok)throw Error('delete');localStorage.removeItem('mls-leaderboard-joined');localStorage.removeItem('mls-leaderboard-hidden');showToast('You left the leaderboard.');await loadLeaderboard(document.querySelector('[data-board-tab].active')?.dataset.boardTab||'streak');}catch(_){showToast('Check internet and try again.');}finally{if(button)button.disabled=false;}});
+    $('#leaderboard-leave')?.addEventListener('click',async()=>{if(!confirm('Leave the leaderboard? Your entry will be deleted.'))return;const button=$('#leaderboard-leave');if(button)button.disabled=true;try{const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?id=eq.'+encodeURIComponent(getLeaderboardPlayerId()),{method:'DELETE',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,Prefer:'return=minimal'}});if(!response.ok)throw Error('delete');setLeaderboardJoined(false);localStorage.removeItem('mls-leaderboard-hidden');showToast('You left the leaderboard.');await loadLeaderboard(document.querySelector('[data-board-tab].active')?.dataset.boardTab||'streak');}catch(_){showToast('Check internet and try again.');}finally{if(button)button.disabled=false;}});
   }
 
 
