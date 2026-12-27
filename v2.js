@@ -454,7 +454,7 @@
     });
   }
   function initTimer(){const display=$('.timer-display'),toggle=$('#timer-toggle'),reset=$('#timer-reset');if(!display||!toggle||!reset)return;let remaining=1500,running=false,interval=null;const render=()=>{display.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');toggle.textContent=running?'Pause':'Start focus';};const stop=()=>{running=false;if(interval!==null)clearInterval(interval);interval=null;render();};toggle.addEventListener('click',()=>{if(running){stop();return;}if(remaining<=0)remaining=1500;running=true;render();interval=setInterval(()=>{remaining=Math.max(0,remaining-1);render();if(remaining===0){stop();showToast('Focus session complete.');}},1000);});reset.addEventListener('click',()=>{stop();remaining=1500;render();});$$('.timer-presets [data-minutes]').forEach(btn=>btn.addEventListener('click',()=>{stop();remaining=Number(btn.dataset.minutes)*60;$$('.timer-presets button').forEach(b=>b.classList.toggle('selected',b===btn));render();}));render();}
-  function initThemes(){const key='my-life-system-theme',valid=['green','blue','purple','yellow'],colors={green:'#65d6a0',blue:'#8292ff',purple:'#bd91ff',yellow:'#e7c45f'};let selected='blue';try{const saved=localStorage.getItem(key);if(valid.includes(saved))selected=saved;}catch(_){}const apply=name=>{selected=name;document.body.dataset.theme=name;const meta=$('meta[name="theme-color"]');if(meta)meta.setAttribute('content',colors[name]);$$('.theme-swatch').forEach(btn=>btn.classList.toggle('is-selected',btn.classList.contains('theme-'+name)));try{localStorage.setItem(key,name);}catch(_){}};$$('.theme-swatch').forEach(btn=>btn.addEventListener('click',()=>{const name=valid.find(n=>btn.classList.contains('theme-'+n));if(name)apply(name);}));apply(selected);}
+  function initThemes(){const key='my-life-system-theme',valid=['green','blue','purple','yellow'],colors={green:'#65d6a0',blue:'#8292ff',purple:'#bd91ff',yellow:'#e7c45f'};let selected='blue';try{const saved=localStorage.getItem(key);if(valid.includes(saved))selected=saved;}catch(_){}const apply=name=>{selected=name;document.body.dataset.theme=name;const meta=$('meta[name="theme-color"]');if(meta)meta.setAttribute('content',colors[name]);$('.theme-swatch').forEach(btn=>btn.classList.toggle('is-selected',btn.classList.contains('theme-'+name)));const summary=$('#profile-theme-summary');if(summary)summary.textContent=({green:'Green',blue:'Blue Violet',purple:'Purple',yellow:'Yellow'}[name]||name)+' · Selected theme';try{localStorage.setItem(key,name);}catch(_){}};$$('.theme-swatch').forEach(btn=>btn.addEventListener('click',()=>{const name=valid.find(n=>btn.classList.contains('theme-'+n));if(name)apply(name);}));apply(selected);}
   function launchConfetti(){
     let layer=$('.confetti-layer');
     if(!layer){layer=document.createElement('div');layer.className='confetti-layer';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer);}
@@ -1134,10 +1134,16 @@
   const LEADERBOARD_CONFIG={url:'',anonKey:''};
   function updateProfileIdentity(){
     if(!state)return;
-    const name=String(state.account?.name||'Player').trim()||'Player';
-    const title=$('#profile-name'),initial=$('#profile-photo-initial');
-    if(title)title.textContent=name;
-    if(initial)initial.textContent=Array.from(name)[0].toUpperCase();
+    const name=String(state.account?.name||'Player').trim()||'Player',xp=calculateXP(),level=calculateLevel();
+    const start=new Date((state.createdAt||todayKey())+'T00:00:00'),now=new Date(todayKey()+'T00:00:00');
+    const dayNumber=Math.min(365,Math.max(1,Math.floor((now-start)/86400000)+1));
+    const set=(id,value)=>{const node=$('#'+id);if(node)node.textContent=String(value);};
+    set('profile-name',name);set('profile-photo-initial',Array.from(name)[0].toUpperCase());set('profile-level',level.level);
+    set('profile-day-text','Day '+String(dayNumber).padStart(2,'0')+' - Beast Mode');set('profile-streak',calculateStreak());
+    set('profile-xp',xp.toLocaleString('en-IN'));set('profile-progress-label','Level '+level.level);set('profile-progress-value',level.progress);
+    const fill=$('#profile-progress-fill');if(fill)fill.style.width=level.progress+'%';
+    const instagram=$('#instagram-id-input'),summary=$('#profile-instagram-summary');
+    if(summary)summary.textContent=(instagram&&instagram.value.trim())||'Add your Instagram ID';
   }
   function initProfilePhoto(){
     const button=$('#profile-photo-button'),input=$('#profile-photo-input'),preview=$('#profile-photo-preview'),initial=$('#profile-photo-initial');
@@ -1157,6 +1163,11 @@
       };image.onerror=()=>URL.revokeObjectURL(url);image.src=url;
     });
     updateProfileIdentity();
+    $('#profile-settings-shortcut')?.addEventListener('click',()=>{const panel=$('#profile-theme-settings');if(panel)panel.hidden=!panel.hidden;});
+    $('#profile-theme-toggle')?.addEventListener('click',()=>{const panel=$('#profile-theme-settings');if(panel)panel.hidden=!panel.hidden;});
+    $('#profile-instagram-toggle')?.addEventListener('click',()=>{const panel=$('#profile-instagram-settings');if(panel)panel.hidden=!panel.hidden;});
+    const instagram=$('#instagram-id-input');
+    if(instagram){try{instagram.value=localStorage.getItem('my-life-system-instagram-id')||instagram.value;}catch(_){}const summary=$('#profile-instagram-summary');if(summary)summary.textContent=instagram.value.trim()||'Add your Instagram ID';instagram.addEventListener('input',()=>{if(summary)summary.textContent=instagram.value.trim()||'Add your Instagram ID';});instagram.addEventListener('change',()=>{try{localStorage.setItem('my-life-system-instagram-id',instagram.value.trim());}catch(_){}});}
   }
   function initFocusFullScreens(){
     const maths=$('#maths-game-screen'),music=$('#focus-music-screen'),audio=$('#focus-audio'),track=$('#music-track');
@@ -1259,41 +1270,64 @@
       else if(id==='leaderboard')$('#leaderboard-screen').hidden=true;
     }));
     const board=$('#leaderboard-screen'),boardRows=$('#leaderboard-list'),podium=$('#leaderboard-podium'),status=$('#leaderboard-status');
-    const escaped=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const renderEmptyBoard=()=>{
+      podium.replaceChildren();boardRows.replaceChildren();
+      const empty=document.createElement('div');empty.className='leaderboard-empty';
+      const title=document.createElement('strong');title.textContent='No players yet.';
+      const sub=document.createElement('span');sub.textContent='Be the first to join.';
+      empty.append(title,sub);podium.appendChild(empty);status.textContent='No players yet. Be the first to join.';
+    };
+    const initials=name=>Array.from(String(name||'P').trim()||'P')[0].toUpperCase();
+    const weekLabel=()=>{const now=new Date(),day=(now.getDay()+6)%7,start=new Date(now);start.setDate(now.getDate()-day);const end=new Date(start);end.setDate(start.getDate()+6);const fmt=d=>d.toLocaleDateString('en-IN',{month:'short',day:'numeric'});const date=$('#leaderboard-date');if(date)date.textContent='THIS WEEK  •  '+fmt(start)+' – '+fmt(end);};
+    const renderBoardRows=rows=>{
+      podium.replaceChildren();boardRows.replaceChildren();
+      rows.slice(0,3).forEach((row,index)=>{
+        const rank=index+1,item=document.createElement('article');item.className='podium-person rank-'+rank;
+        const crown=document.createElement('span');crown.className='podium-crown';crown.textContent=rank===1?'♛':String(rank);
+        const avatar=document.createElement('div');avatar.className='podium-avatar';avatar.textContent=initials(row.name);
+        const name=document.createElement('strong');name.textContent=String(row.name||'Player');
+        const level=document.createElement('small');level.className='podium-level';level.textContent='Level '+(Math.floor(Math.max(0,Number(row.xp)||0)/100)+1);
+        const streak=document.createElement('span');streak.className='podium-streak';streak.textContent='🔥 '+Number(row.streak||0)+' DAY STREAK';
+        const xp=document.createElement('span');xp.className='podium-xp';xp.textContent='ϟ '+Number(row.xp||0).toLocaleString('en-IN')+' XP';
+        const block=document.createElement('b');block.className='podium-block';block.innerHTML=rank+'<small>'+(rank===1?'ST':rank===2?'ND':'RD')+'</small>';
+        item.append(crown,avatar,name,level,streak,xp,block);podium.appendChild(item);
+      });
+      rows.slice(3).forEach((row,index)=>{
+        const item=document.createElement('article');item.className='leaderboard-row';
+        const rank=document.createElement('b');rank.className='leaderboard-rank';rank.textContent=String(index+4);
+        const avatar=document.createElement('span');avatar.className='leaderboard-avatar';avatar.textContent=initials(row.name);
+        const person=document.createElement('span');person.className='leaderboard-person';
+        const name=document.createElement('strong');name.textContent=String(row.name||'Player');
+        const level=document.createElement('small');level.textContent='Level '+(Math.floor(Math.max(0,Number(row.xp)||0)/100)+1);person.append(name,level);
+        const streak=document.createElement('span');streak.className='leaderboard-row-streak';streak.textContent='🔥 '+Number(row.streak||0);
+        const xp=document.createElement('b');xp.className='leaderboard-row-xp';xp.textContent='ϟ '+Number(row.xp||0).toLocaleString('en-IN')+' XP';
+        item.append(rank,avatar,person,streak,xp);boardRows.appendChild(item);
+      });
+    };
     async function loadLeaderboard(tab){
-      $('[data-board-tab]').forEach(b=>b.classList.toggle('active',b.dataset.boardTab===tab));
-      if(!LEADERBOARD_CONFIG.url||!LEADERBOARD_CONFIG.anonKey){status.textContent='No players yet. Be the first to join.';podium.replaceChildren();boardRows.replaceChildren();return;}
-      status.textContent='Loading real players…';podium.replaceChildren();boardRows.replaceChildren();
+      $$('[data-board-tab]').forEach(b=>b.classList.toggle('active',b.dataset.boardTab===tab));weekLabel();
+      if(!LEADERBOARD_CONFIG.url||!LEADERBOARD_CONFIG.anonKey){renderEmptyBoard();return;}
+      status.textContent='Loading players…';podium.replaceChildren();boardRows.replaceChildren();
       const order=tab==='xp'?'xp.desc,streak.desc,days.desc':tab==='week'?'days.desc,xp.desc,streak.desc':'streak.desc,xp.desc,days.desc';
       try{
         const url=LEADERBOARD_CONFIG.url.replace(/\/$/,'')+'/rest/v1/leaderboard_public?select=name,streak,xp,days&order='+encodeURIComponent(order)+'&limit=50';
         const response=await fetch(url,{headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey}});
-        if(!response.ok)throw new Error('Supabase returned '+response.status);
-        const rows=await response.json();status.textContent=rows.length?rows.length+' real players':'No players have joined yet.';
-        rows.forEach((row,index)=>{
-          const item=document.createElement('div');item.className='leaderboard-row';
-          item.innerHTML='<span>#'+(index+1)+'</span><strong>'+escaped(row.name)+'</strong><span>'+Number(row.streak||0)+' streak</span><span>'+Number(row.xp||0)+' XP</span><span>'+Number(row.days||0)+' days</span>';
-          boardRows.appendChild(item);
-        });
-        const podiumRows=rows.slice(0,3);
-        podium.innerHTML=podiumRows.map((row,index)=>'<div class="podium-person rank-'+(index+1)+'"><span>'+(index===0?'♛':'#'+(index+1))+'</span><strong>'+escaped(row.name)+'</strong><small>'+Number(row.streak||0)+' streak · '+Number(row.xp||0)+' XP</small></div>').join('');
-        if(tab==='week')status.textContent+=' · Weekly ranking needs a week-specific field in the public view.';
-      }catch(error){status.textContent='Could not load leaderboard: '+error.message;}
+        if(!response.ok)throw new Error('Leaderboard request failed');
+        const rows=await response.json();if(!Array.isArray(rows)||!rows.length){renderEmptyBoard();return;}
+        renderBoardRows(rows);status.textContent='';
+      }catch(error){renderEmptyBoard();status.textContent='Leaderboard is temporarily unavailable. Please try again.';}
     }
     $('#leaderboard-open')?.addEventListener('click',()=>{board.hidden=false;loadLeaderboard('streak');});
     $$('[data-board-tab]').forEach(button=>button.addEventListener('click',()=>loadLeaderboard(button.dataset.boardTab)));
     $('#leaderboard-join')?.addEventListener('click',async()=>{
-      const name=String(state?.account?.name||'').trim();
-      if(!name){status.textContent='Sign in to join the leaderboard.';return;}
-      if(!LEADERBOARD_CONFIG.url||!LEADERBOARD_CONFIG.anonKey){status.textContent='No players yet. Be the first to join. Leaderboard access is being set up.';return;}
+      const name=String(state?.account?.name||'').trim();if(!name){showToast('Sign in to join the leaderboard.');return;}
+      if(!LEADERBOARD_CONFIG.url||!LEADERBOARD_CONFIG.anonKey){showToast('Leaderboard connection is not ready yet.');return;}
       try{
         const response=await fetch(LEADERBOARD_CONFIG.url.replace(/\/$/,'')+'/rest/v1/leaderboard_players',{method:'POST',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name,streak:calculateStreak(),xp:calculateXP(),days:completedDays().length})});
-        if(!response.ok)throw new Error('Supabase returned '+response.status);
-        status.textContent='You joined the leaderboard.';loadLeaderboard('streak');
-      }catch(error){status.textContent='Join failed: '+error.message;}
+        if(!response.ok)throw new Error('Join request failed');showToast('You joined the leaderboard.');loadLeaderboard('streak');
+      }catch(error){showToast('Could not join right now. Please try again.');}
     });
-    $('#leaderboard-leave')?.addEventListener('click',()=>{localStorage.setItem('mls-leaderboard-hidden','1');podium.replaceChildren();boardRows.replaceChildren();status.textContent='Hidden on this device. Your server entry remains stored; removal needs a member identity and delete permission.';});
-  }
+    $('#leaderboard-leave')?.addEventListener('click',()=>{localStorage.setItem('mls-leaderboard-hidden','1');renderEmptyBoard();showToast('Leaderboard hidden on this device.');});
 
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
