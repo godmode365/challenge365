@@ -1096,9 +1096,7 @@
     return Math.max(0,total);
   }
   async function getLeaderboardAvatarData(){try{const db=await new Promise((resolve,reject)=>{const req=indexedDB.open('mls-profile-photo-v1',1);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});let blob=null;if(db.objectStoreNames.contains('photos'))blob=await new Promise((resolve,reject)=>{const req=db.transaction('photos','readonly').objectStore('photos').get('avatar');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();if(!blob){const img=$('#profile-photo-preview');if(img?.src?.startsWith('blob:'))blob=await(await fetch(img.src)).blob();}if(!blob)return '';const bitmap=await createImageBitmap(blob),canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const side=Math.min(bitmap.width,bitmap.height),sx=(bitmap.width-side)/2,sy=(bitmap.height-side)/2;canvas.getContext('2d').drawImage(bitmap,sx,sy,side,side,0,0,128,128);bitmap.close();return canvas.toDataURL('image/jpeg',.62);}catch(_){return '';}}
-  async function leaderboardPlayerPayload(){
-    return {id:getLeaderboardPlayerId(),name:String(state?.account?.name||'').trim(),instagram:getInstagramId(),avatar:await getLeaderboardAvatarData(),xp:calculateXP(),streak:calculateStreak(),day:leaderboardDayNumber(),week_xp:leaderboardWeekXP(),updated_at:new Date().toISOString()};
-  }
+  async function leaderboardPlayerPayload(){return {id:getLeaderboardPlayerId(),name:getDisplayName(),instagram:getInstagramId(),avatar:await getLeaderboardAvatarData(),xp:calculatePoints(),streak:calculateStreak(),day:leaderboardDayNumber(),week_xp:leaderboardWeekXP(),updated_at:new Date().toISOString()};}
   async function upsertLeaderboardPlayer(){
     if(!state||!String(state.account?.name||'').trim())return false;
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
@@ -1107,42 +1105,20 @@
       if(!response.ok)throw new Error('sync');leaderboardLastSyncAt=Date.now();return true;
     }finally{clearTimeout(timer);}
   }
-  function updateProfileIdentity(){
-    if(!state)return;
-    const name=String(state.account?.name||'Player').trim()||'Player',dayNumber=leaderboardDayNumber();
-    const set=(id,value)=>{const node=$('#'+id);if(node)node.textContent=String(value);};
-    set('profile-name',name);set('profile-top-name',name);set('profile-photo-initial',Array.from(name)[0].toUpperCase());set('profile-day-pill',String(dayNumber).padStart(2,'0'));
-    const instagram=$('#instagram-id-input'),value=(instagram&&instagram.value.trim())||getInstagramId(),summary=$('#profile-instagram-summary'),rowSummary=$('#profile-instagram-row-summary');
-    if(summary)summary.textContent=value||'Add your Instagram ID';if(rowSummary)rowSummary.textContent=value||'Add ID';
-  }
+  const DISPLAY_NAME_KEY='mls-display-name-v1';
+  function getDisplayName(){try{return String(localStorage.getItem(DISPLAY_NAME_KEY)||state?.account?.name||'Player').trim()||'Player';}catch(_){return String(state?.account?.name||'Player').trim()||'Player';}}
+  function updateProfileIdentity(){if(!state)return;const name=getDisplayName(),day=leaderboardDayNumber();const set=(id,v)=>{const n=$('#'+id);if(n)n.textContent=String(v);};set('profile-name',name);set('profile-photo-initial',Array.from(name)[0].toUpperCase());set('brand-avatar-initial',Array.from(name)[0].toUpperCase());set('profile-day-text','Day '+day+' of becoming more consistent.');}
   function initProfilePhoto(){
-    const button=$('#profile-photo-button'),edit=$('#profile-edit-button'),input=$('#profile-photo-input'),preview=$('#profile-photo-preview'),initial=$('#profile-photo-initial');
-    if(!button||!input||!preview||!initial)return;
-    const dbOpen=()=>new Promise((resolve,reject)=>{const req=indexedDB.open('mls-profile-photo-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('photos');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
-    const show=blob=>{if(!blob)return;const url=URL.createObjectURL(blob);preview.onload=()=>URL.revokeObjectURL(url);preview.src=url;preview.hidden=false;initial.hidden=true;};
-    dbOpen().then(db=>{const tx=db.transaction('photos','readonly'),req=tx.objectStore('photos').get('avatar');req.onsuccess=()=>show(req.result);}).catch(()=>{});
-    button.addEventListener('click',()=>input.click());edit?.addEventListener('click',()=>input.click());
-    input.addEventListener('change',()=>{
-      const file=input.files&&input.files[0];if(!file||!file.type.startsWith('image/'))return;
-      const image=new Image(),url=URL.createObjectURL(file);
-      image.onload=()=>{
-        const scale=Math.min(1,320/Math.max(image.width,image.height)),canvas=document.createElement('canvas');
-        canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
-        canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
-        canvas.toBlob(blob=>{URL.revokeObjectURL(url);if(!blob)return;dbOpen().then(db=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(blob,'avatar');tx.oncomplete=()=>{show(blob);if(localStorage.getItem('mls-leaderboard-joined')==='1')upsertLeaderboardPlayer().catch(()=>{});};}).catch(()=>showToast('Photo could not be saved on this device.'));},'image/jpeg',.66);
-      };image.onerror=()=>URL.revokeObjectURL(url);image.src=url;
-    });
-    updateProfileIdentity();
-    const themePanel=$('#profile-theme-settings'),instagramPanel=$('#profile-instagram-settings');
-    const togglePanel=panel=>{if(panel)panel.hidden=!panel.hidden;};
-    $('#profile-theme-toggle')?.addEventListener('click',()=>togglePanel(themePanel));
-    $('#profile-theme-close')?.addEventListener('click',()=>{if(themePanel)themePanel.hidden=true;});
-    $('#profile-instagram-toggle')?.addEventListener('click',()=>togglePanel(instagramPanel));
-    const instagram=$('#instagram-id-input'),summary=$('#profile-instagram-summary'),rowSummary=$('#profile-instagram-row-summary');
-    const renderInstagram=()=>{const value=instagram?normalizeInstagramId(instagram.value):getInstagramId();if(summary)summary.textContent=value||'Add your Instagram ID';if(rowSummary)rowSummary.textContent=value||'Save your Instagram username';};
-    const saveInstagram=()=>{if(!instagram)return;const value=normalizeInstagramId(instagram.value);instagram.value=value;try{localStorage.setItem(INSTAGRAM_ID_KEY,value);localStorage.setItem('my-life-system-instagram-id',value);}catch(_){showToast('Instagram ID could not be saved on this device.');}renderInstagram();if(localStorage.getItem('mls-leaderboard-joined')==='1')upsertLeaderboardPlayer().catch(()=>{});};
-    if(instagram){instagram.value=getInstagramId();renderInstagram();instagram.addEventListener('input',renderInstagram);instagram.addEventListener('change',saveInstagram);instagram.addEventListener('blur',saveInstagram);instagram.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();saveInstagram();instagram.blur();}});}
-    $('#instagram-save-button')?.addEventListener('click',()=>{saveInstagram();if(instagramPanel)instagramPanel.hidden=true;showToast('Instagram ID saved.');});
+    const avatar=$('#profile-account-avatar'),input=$('#profile-photo-input'),preview=$('#profile-photo-preview'),initial=$('#profile-photo-initial'),editor=$('#profile-name-editor'),nameInput=$('#profile-display-name-input');if(!avatar||!input||!preview||!initial)return;
+    const dbOpen=()=>new Promise((resolve,reject)=>{const req=indexedDB.open('mls-profile-photo-v1',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('photos'))req.result.createObjectStore('photos');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+    const show=blob=>{const hi=$('#brand-avatar-image'),hm=$('#brand-avatar-initial');if(!blob){preview.hidden=true;preview.removeAttribute('src');initial.hidden=false;if(hi){hi.hidden=true;hi.removeAttribute('src');}if(hm)hm.hidden=false;return;}const u=URL.createObjectURL(blob);preview.onload=()=>URL.revokeObjectURL(u);preview.src=u;preview.hidden=false;initial.hidden=true;if(hi){const hu=URL.createObjectURL(blob);hi.onload=()=>URL.revokeObjectURL(hu);hi.src=hu;hi.hidden=false;if(hm)hm.hidden=true;}};
+    dbOpen().then(db=>{const req=db.transaction('photos','readonly').objectStore('photos').get('avatar');req.onsuccess=()=>show(req.result||null);}).catch(()=>{});
+    if(nameInput)nameInput.value=getDisplayName();
+    $('#profile-name-edit')?.addEventListener('click',()=>{if(editor)editor.hidden=!editor.hidden;if(nameInput)nameInput.value=getDisplayName();});
+    $('#profile-name-save')?.addEventListener('click',()=>{const v=String(nameInput?.value||'').trim().replace(/\s+/g,' ').slice(0,32);if(!v){showToast('Enter a display name.');return;}try{localStorage.setItem(DISPLAY_NAME_KEY,v);}catch(_){}updateProfileIdentity();if(editor)editor.hidden=true;if(localStorage.getItem('mls-leaderboard-joined')==='1')upsertLeaderboardPlayer().catch(()=>{});showToast('Display name saved.');});
+    const choose=()=>input.click();$('#profile-photo-change')?.addEventListener('click',choose);avatar.addEventListener('click',choose);
+    input.addEventListener('change',()=>{const file=input.files&&input.files[0];if(!file||!file.type.startsWith('image/'))return;const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const scale=Math.min(1,320/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);cv.toBlob(blob=>{URL.revokeObjectURL(url);if(!blob)return;dbOpen().then(db=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(blob,'avatar');tx.oncomplete=()=>{show(blob);if(localStorage.getItem('mls-leaderboard-joined')==='1')upsertLeaderboardPlayer().catch(()=>{});};tx.onerror=()=>showToast('Photo could not be saved.');}).catch(()=>showToast('Photo could not be saved.'));},'image/jpeg',.72);};img.onerror=()=>URL.revokeObjectURL(url);img.src=url;});
+    updateProfileIdentity();const instagram=$('#instagram-id-input');if(instagram){instagram.value=getInstagramId();const save=()=>{const v=normalizeInstagramId(instagram.value);instagram.value=v;try{localStorage.setItem(INSTAGRAM_ID_KEY,v);localStorage.setItem('my-life-system-instagram-id',v);}catch(_){}if(localStorage.getItem('mls-leaderboard-joined')==='1')upsertLeaderboardPlayer().catch(()=>{});};instagram.addEventListener('change',save);instagram.addEventListener('blur',save);}
   }
   function initFocusFullScreens(){
     const maths=$('#maths-game-screen'),music=$('#focus-music-screen'),audio=$('#focus-audio'),track=$('#music-track');
@@ -1250,73 +1226,29 @@
 
 
   function initLeaderboard(){
-    const currentId=getLeaderboardPlayerId();
-    const board=$('#leaderboard-screen'),boardRows=$('#leaderboard-list'),status=$('#leaderboard-status');
-    let leaderboardJoined=false,leaderboardRequest=0;
-    const syncLeaderboardActions=()=>{const join=$('#leaderboard-join'),leave=$('#leaderboard-leave');if(join)join.hidden=leaderboardJoined;if(leave)leave.hidden=!leaderboardJoined;if(status&&leaderboardJoined)status.textContent='You are in the leaderboard.';};
-    const setLeaderboardJoined=value=>{leaderboardJoined=!!value;if(leaderboardJoined)localStorage.setItem('mls-leaderboard-joined','1');else localStorage.removeItem('mls-leaderboard-joined');syncLeaderboardActions();};
-    const initials=name=>Array.from(String(name||'P').trim()||'P')[0].toUpperCase();
-    const renderEmptyBoard=message=>{boardRows.replaceChildren();status.textContent=message||'No players yet. Be the first to join.';setLeaderboardJoined(false);};
-    const starsFor=points=>Math.max(0,Math.min(5,points>=90?5:points>=70?4:points>=50?3:points>=30?2:points>0?1:0));
-    const renderBoardRows=rows=>{
-      boardRows.replaceChildren();
-      rows.forEach((row,index)=>{
-        const points=Math.max(0,Number(row.xp)||0),rank=index+1,item=document.createElement('article');
-        item.className='leaderboard-v3-row'+(String(row.id)===String(currentId)?' is-current-player':'');
-        const place=document.createElement('b');place.className='leaderboard-v3-rank';place.textContent=rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':String(rank);
-        const avatar=document.createElement('span');avatar.className='leaderboard-v3-avatar';
-        if(row.avatar){const img=document.createElement('img');img.src=row.avatar;img.alt='';img.loading='lazy';avatar.appendChild(img);}else avatar.textContent=initials(row.name);
-        const person=document.createElement('span');person.className='leaderboard-v3-person';
-        const name=document.createElement('strong');name.textContent=String(row.name||'Player');
-        const instagram=document.createElement('small');instagram.textContent='◎ '+String(row.instagram||'');
-        const day=document.createElement('small');day.textContent='▦ Day '+Number(row.day||1);
-        person.append(name,instagram,day);
-        const rating=document.createElement('span');rating.className='leaderboard-v3-stars';rating.textContent='★'.repeat(starsFor(points))+'☆'.repeat(5-starsFor(points));
-        const score=document.createElement('b');score.className='leaderboard-v3-points';score.textContent=points.toLocaleString('en-IN')+'\nPoints';
-        item.append(place,avatar,person,rating,score);boardRows.appendChild(item);
-      });
-      status.textContent='';
-    };
-    async function loadLeaderboard(){
-      status.textContent='Loading players…';
-      const request=++leaderboardRequest,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);
-      try{
-        const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?select=id,name,instagram,avatar,xp,day,updated_at&limit=500',{headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey},signal:controller.signal});
-        if(!response.ok)throw new Error('load');
-        const result=await response.json();if(request!==leaderboardRequest)return;
-        const rows=Array.isArray(result)?result:[];
-        const ownRow=rows.some(row=>String(row.id)===String(currentId));setLeaderboardJoined(ownRow);
-        rows.sort((a,b)=>(Number(b.xp)||0)-(Number(a.xp)||0)||(Number(b.day)||0)-(Number(a.day)||0));
-        if(!rows.length){renderEmptyBoard('No players yet. Be the first to join.');return;}
-        renderBoardRows(rows);
-      }catch(_){if(request===leaderboardRequest){if(leaderboardJoined){status.textContent='Could not refresh players. Your entry is saved.';syncLeaderboardActions();}else renderEmptyBoard('Could not load players. You can still join.');}}
-      finally{clearTimeout(timer);}
-    }
-    document.addEventListener('click',event=>{if(event.target.closest('#leaderboard-open')){event.preventDefault();board.hidden=false;loadLeaderboard();}if(event.target.closest('[data-close-focus="leaderboard"]')){board.hidden=true;}});
-    $('#leaderboard-join')?.addEventListener('click',async()=>{
-      const name=String(state?.account?.name||'').trim();if(!name){showToast('Please sign in first.');return;}
-      const button=$('#leaderboard-join');if(button){button.disabled=true;button.textContent='Joining…';}
-      try{await upsertLeaderboardPlayer();setLeaderboardJoined(true);status.textContent='You are in the leaderboard.';await loadLeaderboard();}catch(_){setLeaderboardJoined(false);showToast('Could not join. Check your connection.');}
-      finally{if(button){button.disabled=false;button.textContent='Join Leaderboard　→';}}
-    });
-    $('#leaderboard-leave')?.addEventListener('click',async()=>{
-      if(!confirm('Leave the leaderboard? Your entry will be deleted.'))return;
-      const button=$('#leaderboard-leave');if(button)button.disabled=true;
-      try{
-        const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?id=eq.'+encodeURIComponent(getLeaderboardPlayerId()),{method:'DELETE',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,Prefer:'return=minimal'}});
-        if(!response.ok)throw Error('delete');setLeaderboardJoined(false);renderEmptyBoard('You left the leaderboard.');await loadLeaderboard();
-      }catch(_){showToast('Could not leave. Check your connection.');}
-      finally{if(button)button.disabled=false;}
-    });
+    const board=$('#leaderboard-screen'),list=$('#leaderboard-list'),status=$('#leaderboard-status');let joined=false,seq=0,own=null;
+    const norm=v=>String(v||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+    const ids=[norm(getLeaderboardPlayerId())],names=[norm(state?.account?.name),norm(getDisplayName())].filter(Boolean);
+    const match=rows=>rows.find(r=>ids.includes(norm(r.id))||(norm(r.name)&&names.includes(norm(r.name))))||null;
+    const actions=()=>{const jn=$('#leaderboard-join'),lv=$('#leaderboard-leave');if(jn)jn.hidden=joined;if(lv)lv.hidden=!joined;if(joined)status.textContent='You are in the leaderboard.';};
+    const setJoined=v=>{joined=!!v;try{if(joined)localStorage.setItem('mls-leaderboard-joined','1');else localStorage.removeItem('mls-leaderboard-joined');}catch(_){}actions();};
+    const empty=m=>{list.replaceChildren();own=null;setJoined(false);status.textContent=m;};
+    const stars=n=>Math.max(0,Math.min(5,n>=90?5:n>=70?4:n>=50?3:n>=30?2:n>0?1:0));
+    const render=rows=>{list.replaceChildren();rows.forEach((r,i)=>{const pts=Math.max(0,Number(r.xp)||0),item=document.createElement('article');item.className='leaderboard-v3-row'+(match([r])?' is-current-player':'');const rank=document.createElement('b');rank.className='leaderboard-v3-rank';rank.textContent=i===0?'🥇':i===1?'🥈':i===2?'🥉':String(i+1);const av=document.createElement('span');av.className='leaderboard-v3-avatar';if(r.avatar){const im=document.createElement('img');im.src=r.avatar;im.alt='';im.loading='lazy';av.appendChild(im);}else av.textContent=Array.from(String(r.name||'P'))[0].toUpperCase();const person=document.createElement('span');person.className='leaderboard-v3-person';const nm=document.createElement('strong');nm.textContent=r.name||'Player';const ig=document.createElement('small');ig.textContent='◎ '+String(r.instagram||'');const dy=document.createElement('small');dy.textContent='▦ Day '+Number(r.day||1);person.append(nm,ig,dy);const st=document.createElement('span');st.className='leaderboard-v3-stars';st.textContent='★'.repeat(stars(pts))+'☆'.repeat(5-stars(pts));const sc=document.createElement('b');sc.className='leaderboard-v3-points';sc.textContent=pts.toLocaleString('en-IN')+'\nPoints';item.append(rank,av,person,st,sc);list.appendChild(item);});status.textContent=joined?'You are in the leaderboard.':'';};
+    async function load(){status.textContent='Loading players…';const n=++seq,ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6500);try{const res=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?select=id,name,instagram,avatar,xp,day,updated_at&limit=500',{headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey},signal:ctl.signal});if(!res.ok)throw Error('fetch');const data=await res.json();if(n!==seq)return;const rows=Array.isArray(data)?data:[];rows.sort((a,b)=>(Number(b.xp)||0)-(Number(a.xp)||0)||(Number(b.day)||0)-(Number(a.day)||0));own=match(rows);setJoined(!!own);if(!rows.length){empty('No players yet. Be the first to join.');return;}render(rows);}catch(_){if(n===seq)empty('Could not load players. You can still join.');}finally{clearTimeout(timer);}}
+    document.addEventListener('click',e=>{if(e.target.closest('#leaderboard-open')){e.preventDefault();board.hidden=false;setJoined(false);load();}if(e.target.closest('[data-close-focus="leaderboard"]'))board.hidden=true;});
+    $('#leaderboard-join')?.addEventListener('click',async()=>{const btn=$('#leaderboard-join');if(btn){btn.disabled=true;btn.textContent='Joining…';}try{await upsertLeaderboardPlayer();own={id:getLeaderboardPlayerId(),name:getDisplayName()};setJoined(true);await load();}catch(_){setJoined(false);showToast('Could not join. Check your connection.');}finally{if(btn){btn.disabled=false;btn.textContent='Join Leaderboard　→';actions();}}});
+    $('#leaderboard-leave')?.addEventListener('click',async()=>{if(!confirm('Leave the leaderboard? Your entry will be deleted.'))return;const btn=$('#leaderboard-leave'),id=own?.id||getLeaderboardPlayerId();if(btn)btn.disabled=true;try{const res=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,Prefer:'return=minimal'}});if(!res.ok)throw Error('delete');own=null;setJoined(false);$('#leaderboard-join').hidden=false;$('#leaderboard-leave').hidden=true;await load();}catch(_){showToast('Could not leave. Check your connection.');}finally{if(btn)btn.disabled=false;}});
   }
 
   function initBackupRestore(){
-    const toggle=$('#profile-backup-toggle'),panel=$('#profile-backup-panel'),exportButton=$('#backup-export-button'),importButton=$('#backup-import-button'),fileInput=$('#backup-import-file');
+    const toggle=$('#profile-backup-toggle'),panel=$('#profile-backup-panel'),exp=$('#backup-export-button')||$('#backup-button'),imp=$('#backup-import-button')||$('#restore-button'),file=$('#backup-import-file')||$('#restore-file');
     toggle?.addEventListener('click',()=>{if(panel)panel.hidden=!panel.hidden;});
-    exportButton?.addEventListener('click',()=>{try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)throw new Error('empty');const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='challenge365-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('Backup exported.');}catch(_){showToast('Backup could not be exported.');}});
-    importButton?.addEventListener('click',()=>fileInput?.click());
-    fileInput?.addEventListener('change',async()=>{const file=fileInput.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text()),next=normalizeAppState(parsed);if(!next)throw new Error('invalid');if(!confirm('Restore this backup? Current saved progress will be replaced.'))return;state=next;saveAppState();updateDashboard();renderProgress();showPage('home');showToast('Backup restored.');}catch(_){showToast('This backup file is not valid.');}finally{fileInput.value='';}});
+    exp?.addEventListener('click',()=>{try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)throw Error('empty');const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-life-system-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('Backup downloaded.');}catch(_){showToast('Backup could not be exported.');}});
+    imp?.addEventListener('click',()=>file?.click());
+    file?.addEventListener('change',async()=>{const f=file.files?.[0];if(!f)return;try{const parsed=JSON.parse(await f.text()),next=normalizeAppState(parsed);if(!next)throw Error('invalid');if(!confirm('Restore this backup? Current saved progress will be replaced.'))return;state=next;saveAppState();updateDashboard();renderProgress();updateProfileIdentity();showPage('home');showToast('Backup restored.');}catch(_){showToast('This backup file is not valid.');}finally{file.value='';}});
   }
+
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
     document.documentElement.dataset.v2Initialized = 'true';

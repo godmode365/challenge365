@@ -10,13 +10,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="v2.css?v=53">
+  <link rel="stylesheet" href="v2.css?v=54">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
     <header class="topbar">
       <a class="brand" href="#home" aria-label="MY LIFE SYSTEM home">
-        <span class="brand-mark">M</span>
+        <span class="brand-mark" id="brand-avatar-mark"><span id="brand-avatar-initial">M</span><img id="brand-avatar-image" alt="" hidden></span>
         <span class="brand-copy"><strong>MY LIFE SYSTEM</strong><small>365 DAYS · BUILD YOURSELF</small></span>
       </a>
       <div class="topbar-right">
@@ -109,20 +109,14 @@
         </div>
       </section>
 
-      <section class="page profile-v53" id="page-profile" data-page="profile" aria-labelledby="profile-title" hidden>
-<header class="profile-v53-top"><h1 id="profile-title"><span id="profile-top-name">Player</span></h1><span class="profile-v53-day">▦ DAY <strong id="profile-day-pill">01</strong></span></header>
-<div class="profile-v53-identity"><button class="profile-photo-button profile-v53-photo" id="profile-photo-button" type="button" aria-label="Change profile photo"><span class="profile-photo-initial" id="profile-photo-initial">P</span><img id="profile-photo-preview" alt="Profile photo" hidden><span class="profile-photo-edit" aria-hidden="true">◎</span></button><div class="profile-v53-copy"><h2 id="profile-name">Player</h2><p class="profile-v3-instagram">◎ <span id="profile-instagram-summary">Add your Instagram ID</span></p><p class="profile-v53-bio">No excuses.<br>Just progress.</p></div></div>
-<input id="profile-photo-input" type="file" accept="image/*" hidden><button class="profile-v53-edit" id="profile-edit-button" type="button">Edit Profile</button>
-<section class="profile-v53-settings" aria-label="Settings"><p class="profile-v53-label">SETTINGS</p><div class="profile-v53-list">
-<button class="profile-setting-row" id="profile-theme-toggle" type="button"><span class="profile-setting-icon">◉</span><span class="profile-setting-copy"><strong>Theme</strong></span><span class="profile-v53-swatches" aria-hidden="true"><i class="theme-dot theme-green"></i><i class="theme-dot theme-purple"></i><i class="theme-dot theme-blue"></i><i class="theme-dot theme-yellow"></i><i class="theme-dot theme-pink"></i></span><b>›</b></button>
-<div class="profile-setting-detail profile-v53-detail" id="profile-theme-settings" hidden><p id="profile-theme-summary">Choose your accent color</p><div class="theme-options"><button class="theme-swatch theme-green" type="button" aria-label="Green theme"></button><button class="theme-swatch theme-purple" type="button" aria-label="Purple theme"></button><button class="theme-swatch theme-blue" type="button" aria-label="Blue theme"></button><button class="theme-swatch theme-yellow" type="button" aria-label="Yellow theme"></button><button class="theme-swatch theme-pink" type="button" aria-label="Pink theme"></button></div></div>
-<button class="profile-setting-row" id="profile-instagram-toggle" type="button"><span class="profile-setting-icon">◎</span><span class="profile-setting-copy"><strong>Instagram ID</strong></span><small class="profile-v53-row-value" id="profile-instagram-row-summary">Add ID</small><b>›</b></button>
-<div class="profile-setting-detail profile-v53-detail" id="profile-instagram-settings" hidden><label for="instagram-id-input">Instagram ID</label><input id="instagram-id-input" class="instagram-id-input" type="text" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@your_username"><button type="button" class="profile-detail-save" id="instagram-save-button">Save Instagram ID</button></div>
-<button class="profile-setting-row" id="profile-backup-toggle" type="button"><span class="profile-setting-icon">☁</span><span class="profile-setting-copy"><strong>Backup &amp; Restore</strong></span><b>›</b></button>
-<div class="profile-setting-detail profile-v53-detail" id="profile-backup-panel" hidden><button type="button" id="backup-export-button">Export Backup</button><button type="button" id="backup-import-button">Restore Backup</button><input type="file" id="backup-import-file" accept="application/json,.json" hidden></div>
-<button class="profile-setting-row" id="share-app-button" type="button"><span class="profile-setting-icon">↥</span><span class="profile-setting-copy"><strong>Share App</strong></span><b>›</b></button>
-<button class="profile-setting-row" id="poster-button" type="button"><span class="profile-setting-icon">▧</span><span class="profile-setting-copy"><strong>Share Poster</strong></span><b>›</b></button>
-<button class="profile-setting-row profile-logout-row" id="logout-button" type="button"><span class="profile-setting-icon">⇥</span><span class="profile-setting-copy"><strong>Logout</strong></span><b>›</b></button></div></section><small class="profile-build-version">v53</small></section>
+      <section class="page" id="page-profile" data-page="profile" aria-labelledby="profile-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">YOUR SPACE</p><h1>Your <span>Profile</span></h1></div><span class="date-label">SETTINGS</span></div>
+        <article class="profile-card"><div class="avatar-mark profile-main-avatar" id="profile-account-avatar"><span id="profile-photo-initial">M</span><img id="profile-photo-preview" alt="" hidden></div><div class="profile-account-copy"><span class="mini-label">YOUR ACCOUNT</span><h2 class="profile-display-name"><span id="profile-name">My Journey</span><button type="button" id="profile-name-edit" class="profile-name-pencil" aria-label="Edit display name">✎</button></h2><p id="profile-day-text">Day 1 of becoming more consistent.</p><div id="profile-name-editor" class="profile-name-editor" hidden><label for="profile-display-name-input">Display name</label><input id="profile-display-name-input" maxlength="32" type="text" autocomplete="nickname"><div><button type="button" id="profile-name-save">Save name</button><button type="button" id="profile-photo-change">Change photo</button></div></div><input id="profile-photo-input" type="file" accept="image/*" hidden></div></article>
+        <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Choose a theme</h2></div></div><div class="theme-options"><button class="theme-swatch theme-green" type="button" aria-label="Green theme"></button><button class="theme-swatch theme-blue is-selected" type="button" aria-label="Blue theme"></button><button class="theme-swatch theme-purple" type="button" aria-label="Purple theme"></button><button class="theme-swatch theme-yellow" type="button" aria-label="Yellow theme"></button></div><p class="settings-hint">Default theme: blue-violet</p></article>
+        <article class="settings-card instagram-id-card"><div class="section-heading"><div><p class="eyebrow">POSTER SETTINGS</p><h2>Instagram ID</h2></div></div><label class="instagram-id-label" for="instagram-id-input">Your Instagram username</label><input id="instagram-id-input" class="instagram-id-input" type="text" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@itz_vicky_empire"><p class="settings-hint">This ID appears on your progress poster.</p></article>
+        <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">KEEP YOUR DATA SAFE</p><h2>Backup & Restore</h2></div></div><div class="settings-actions"><button class="settings-action" id="backup-button" type="button"><span>⇧</span><strong>Backup data</strong><small>Download a copy of your progress</small></button><button class="settings-action" id="restore-button" type="button"><span>⇩</span><strong>Restore data</strong><small>Choose and confirm a backup</small></button><input id="restore-file" type="file" accept="application/json,.json" hidden></div></article>
+        <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>More tools</h2></div></div><button class="settings-link settings-link-button" id="install-button" type="button">＋ <span><strong>Install App</strong><small>Add this tracker to your device</small></span><b>›</b></button><button class="settings-link settings-link-button" id="share-app-button" type="button">↗ <span><strong>Share App</strong><small>Send this app to your friends</small></span><b>›</b></button><button class="settings-link settings-link-button" id="poster-button" type="button">↗ <span><strong>Share poster</strong><small>Create a 9:16 progress story</small></span><b>›</b></button><button class="settings-link settings-link-button" id="logout-button" type="button">🔒 <span><strong>Logout</strong><small>Sign out safely; keep your data</small></span><b>›</b></button></article>
+      </section><small class="profile-build-version">v53</small></section>
     </main>
 
     <nav class="bottom-nav" aria-label="Main navigation">
@@ -141,6 +135,6 @@
   </section>
 
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=53" defer></script>
+  <script src="v2.js?v=54" defer></script>
 </body>
 </html>
