@@ -9,17 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=55">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
     <header class="topbar">
       <a class="brand" href="#home" aria-label="MY LIFE SYSTEM home">
-        <span class="brand-mark">M</span>
+        <span class="brand-mark" id="brand-avatar-mark"><span id="brand-avatar-initial">M</span><img id="brand-avatar-image" alt="" hidden></span>
         <span class="brand-copy"><strong>MY LIFE SYSTEM</strong><small>365 DAYS · BUILD YOURSELF</small></span>
       </a>
       <div class="topbar-right">
-        <span class="day-chip"><span class="status-dot"></span> DAY <strong>01</strong></span>
+        <span class="day-chip"><span class="status-dot"></span> DAY <strong>01</strong></span><button class="icon-button leaderboard-home-button" id="leaderboard-open" type="button" aria-label="Open leaderboard" title="Leaderboard">♛</button>
         <button class="icon-button profile-shortcut" type="button" aria-label="Open profile">✦</button>
       </div>
     </header>
@@ -124,40 +124,13 @@
         </div>
       </section>
 
-      <section class="page profile-page" id="page-profile" data-page="profile" aria-labelledby="profile-title" hidden>
-        <div class="profile-page-heading">
-          <div><p class="profile-space-label">YOUR SPACE</p><h1 id="profile-title">Your <span>Profile</span></h1></div>
-          <button class="profile-bell-button" id="profile-chat-open" type="button" aria-label="Friends chat">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i></i>
-          </button>
-        </div>
-        <article class="profile-identity-card">
-          <button class="profile-photo-button" id="profile-photo-button" type="button" aria-label="Change profile photo">
-            <span class="profile-photo-initial" id="profile-photo-initial">P</span>
-            <img id="profile-photo-preview" alt="Profile photo" hidden>
-            <span class="profile-photo-edit" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></svg></span>
-          </button>
-          <input id="profile-photo-input" type="file" accept="image/*" hidden>
-          <div class="profile-identity-copy">
-            <h2 id="profile-name">Player</h2>
-            <p id="profile-instagram-summary">Add your Instagram ID</p>
-          </div>
-          <span class="profile-day-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1.3 3.2 5 4.2 5 8a5 5 0 0 1-10 0c0-1.6.7-3 2-4.5.1 2 1 2.7 2 3.2C12 7.2 12 5 12 3Z"/></svg><span id="profile-day-pill">DAY 01</span></span>
-        </article>
-        <div class="profile-section-heading"><span>GENERAL</span><i></i></div>
-        <article class="profile-settings-list" aria-label="Profile settings">
-          <button class="profile-setting-row" id="profile-theme-toggle" type="button"><span class="profile-setting-icon"><svg viewBox="0 0 24 24"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13ZM16 3v4M14 5h4"/></svg></span><span class="profile-setting-copy"><strong>Theme</strong><small>Dark mode &amp; appearance</small></span><b class="profile-setting-chevron">›</b></button>
-          <div class="profile-setting-detail" id="profile-theme-settings" hidden><p id="profile-theme-summary">Choose your accent color</p><div class="theme-options"><button class="theme-swatch theme-green" type="button" aria-label="Green theme"></button><button class="theme-swatch theme-blue" type="button" aria-label="Blue theme"></button><button class="theme-swatch theme-purple" type="button" aria-label="Purple theme"></button><button class="theme-swatch theme-yellow" type="button" aria-label="Yellow theme"></button></div></div>
-          <button class="profile-setting-row" id="backup-button" type="button"><span class="profile-setting-icon"><svg viewBox="0 0 24 24"><path d="M7 18H5a3 3 0 0 1-.3-6A7 7 0 0 1 18 9a4 4 0 0 1 1 8h-2M12 22V12m-4 4 4-4 4 4"/></svg></span><span class="profile-setting-copy"><strong>Backup Export</strong><small>Save your data securely</small></span><b class="profile-setting-chevron">›</b></button>
-          <button class="profile-setting-row" id="install-button" type="button"><span class="profile-setting-icon"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4M12 6v8m-3-3 3 3 3-3"/></svg></span><span class="profile-setting-copy"><strong>Install App</strong><small>Add to home screen</small></span><b class="profile-setting-chevron">›</b></button>
-          <button class="profile-setting-row" id="profile-instagram-toggle" type="button"><span class="profile-setting-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span><span class="profile-setting-copy"><strong>Instagram</strong><small>Save your Instagram username</small></span><b class="profile-setting-chevron">›</b></button>
-          <div class="profile-setting-detail" id="profile-instagram-settings" hidden><label for="instagram-id-input">Instagram ID</label><input id="instagram-id-input" class="instagram-id-input" type="text" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@your_username"><p class="settings-hint">Saved on this device and used on your poster.</p></div>
-          <button class="profile-setting-row" id="restore-button" type="button"><span class="profile-setting-icon"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8m0-5v5h5M12 7v5l4 2"/></svg></span><span class="profile-setting-copy"><strong>Restore Backup</strong><small>Restore from previous backup</small></span><b class="profile-setting-chevron">›</b></button>
-          <input id="restore-file" type="file" accept="application/json,.json" hidden>
-          <button class="profile-setting-row profile-logout-row" id="logout-button" type="button"><span class="profile-setting-icon"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span><span class="profile-setting-copy"><strong>Logout</strong><small>Sign out of your account</small></span><b class="profile-setting-chevron">›</b></button>
-          <button class="profile-setting-row" id="share-app-button" type="button"><span class="profile-setting-icon"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 9 6.6 4.4"/></svg></span><span class="profile-setting-copy"><strong>Share App</strong><small>Invite friends to join</small></span><b class="profile-setting-chevron">›</b></button>
-          <button class="profile-setting-row" id="poster-button" type="button"><span class="profile-setting-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></span><span class="profile-setting-copy"><strong>Share Poster</strong><small>Create &amp; share your poster</small></span><b class="profile-setting-chevron">›</b></button>
-        </article>
+      <section class="page" id="page-profile" data-page="profile" aria-labelledby="profile-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">YOUR SPACE</p><h1>Your <span>Profile</span></h1></div><span class="date-label">SETTINGS</span></div>
+        <article class="profile-card"><div class="avatar-mark profile-main-avatar" id="profile-account-avatar"><span id="profile-photo-initial">M</span><img id="profile-photo-preview" alt="" hidden></div><div class="profile-account-copy"><span class="mini-label">YOUR ACCOUNT</span><h2 class="profile-display-name"><span id="profile-name">My Journey</span><button type="button" id="profile-name-edit" class="profile-name-pencil" aria-label="Edit display name">✎</button></h2><p id="profile-day-text">Day 1 of becoming more consistent.</p><div id="profile-name-editor" class="profile-name-editor" hidden><label for="profile-display-name-input">Display name</label><input id="profile-display-name-input" maxlength="32" type="text" autocomplete="nickname"><div><button type="button" id="profile-name-save">Save name</button><button type="button" id="profile-photo-change">Change photo</button></div></div><input id="profile-photo-input" type="file" accept="image/*" hidden></div></article>
+        <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Choose a theme</h2></div></div><div class="theme-options"><button class="theme-swatch theme-green" type="button" aria-label="Green theme"></button><button class="theme-swatch theme-blue is-selected" type="button" aria-label="Blue theme"></button><button class="theme-swatch theme-purple" type="button" aria-label="Purple theme"></button><button class="theme-swatch theme-yellow" type="button" aria-label="Yellow theme"></button></div><p class="settings-hint">Default theme: blue-violet</p></article>
+        <article class="settings-card instagram-id-card"><div class="section-heading"><div><p class="eyebrow">POSTER SETTINGS</p><h2>Instagram ID</h2></div></div><label class="instagram-id-label" for="instagram-id-input">Your Instagram username</label><input id="instagram-id-input" class="instagram-id-input" type="text" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@itz_vicky_empire"><p class="settings-hint">This ID appears on your progress poster.</p></article>
+        <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">KEEP YOUR DATA SAFE</p><h2>Backup & Restore</h2></div></div><div class="settings-actions"><button class="settings-action" id="backup-button" type="button"><span>⇧</span><strong>Backup data</strong><small>Download a copy of your progress</small></button><button class="settings-action" id="restore-button" type="button"><span>⇩</span><strong>Restore data</strong><small>Choose and confirm a backup</small></button><input id="restore-file" type="file" accept="application/json,.json" hidden></div></article>
+        <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>More tools</h2></div></div><button class="settings-link settings-link-button" id="install-button" type="button">＋ <span><strong>Install App</strong><small>Add this tracker to your device</small></span><b>›</b></button><button class="settings-link settings-link-button" id="share-app-button" type="button">↗ <span><strong>Share App</strong><small>Send this app to your friends</small></span><b>›</b></button><button class="settings-link settings-link-button" id="poster-button" type="button">↗ <span><strong>Share poster</strong><small>Create a 9:16 progress story</small></span><b>›</b></button><button class="settings-link settings-link-button" id="logout-button" type="button">🔒 <span><strong>Logout</strong><small>Sign out safely; keep your data</small></span><b>›</b></button></article>
       </section>
     </main>
 
@@ -168,8 +141,6 @@
       <a class="nav-item" href="#focus" data-nav="focus"><span>◉</span><small>Focus</small></a>
       <a class="nav-item" href="#profile" data-nav="profile"><span>♙</span><small>Profile</small></a>
     </nav>
-
-  <section class="profile-chat-overlay" id="profile-chat-screen" hidden aria-label="Friends chat"><button class="profile-chat-close" id="profile-chat-close" type="button" aria-label="Back to profile">×</button><div><span class="profile-chat-mark">✦</span><h2>Friends Chat</h2><p>Friends Chat coming soon</p></div></section>
   </div>
 
   <section class="screen-overlay intro-overlay" id="intro-screen" aria-label="Introduction video screen">
@@ -265,7 +236,14 @@
   <section class="poster-loading-overlay" id="poster-loading" aria-label="Poster loading" hidden><div class="poster-loading-panel"><p class="poster-loading-title">FOCUS ENERGY</p><strong class="poster-loading-number" id="poster-loading-count">0</strong><span class="poster-loading-total">/ 100</span><div class="poster-loading-track"><div class="poster-loading-bar" id="poster-loading-bar"></div></div><p class="poster-loading-energy" id="poster-loading-energy">TICK TICK TICK</p></div></section>
   <section class="poster-overlay" id="poster-screen" aria-label="Progress poster preview" hidden><div class="poster-panel"><button type="button" id="poster-close" aria-label="Close poster">×</button><canvas id="progress-poster" width="1080" height="1920"></canvas><div class="poster-actions"><button type="button" id="poster-download">Download poster</button><button type="button" id="poster-share">Share poster</button></div></div></section>
   <div class="image-viewer" id="image-viewer" aria-label="Expanded image view"><button type="button" aria-label="Close image">×</button><div class="viewer-content"></div></div>
+  <section class="leaderboard-overlay" id="leaderboard-screen" hidden aria-label="Leaderboard">
+    <button class="leaderboard-close" type="button" data-close-focus="leaderboard" aria-label="Close leaderboard">×</button>
+    <header class="leaderboard-heading"><h1>LEADERBOARD</h1><p>Points for completing each day</p></header>
+    <div id="leaderboard-status" role="status" aria-live="polite"></div>
+    <div class="leaderboard-list" id="leaderboard-list"></div>
+    <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
+  </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=30" defer></script>
+  <script src="v2.js?v=55" defer></script>
 </body>
 </html>
