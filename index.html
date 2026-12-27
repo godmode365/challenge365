@@ -130,7 +130,7 @@
         <div class="profile-page-heading">
           <div><p class="profile-space-label">YOUR SPACE</p><h1 id="profile-title">Your <span>Profile</span></h1></div>
           <button class="profile-bell-button" id="profile-chat-open" type="button" aria-label="Friends chat">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i></i>
+            <span class="unread-badge" id="profile-bell-unread" hidden></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i></i>
           </button>
         </div>
         <article class="profile-identity-card">
@@ -165,7 +165,7 @@
       <a class="nav-item" href="#tasks" data-nav="tasks"><span>☷</span><small>Tasks</small></a>
       <a class="nav-item" href="#progress" data-nav="progress"><span>▥</span><small>Progress</small></a>
       <a class="nav-item" href="#focus" data-nav="focus"><span>◉</span><small>Focus</small></a>
-      <a class="nav-item" href="#profile" data-nav="profile"><span>♙</span><small>Profile</small></a>
+      <a class="nav-item" href="#profile" data-nav="profile"><span class="profile-nav-icon">♙</span><small>Profile</small><i class="unread-badge nav-unread-badge" id="profile-nav-unread" hidden></i></a>
     </nav>
     <section class="profile-chat-overlay" id="profile-chat-screen" hidden aria-label="Friends chat">
   <header class="friends-chat-top"><button class="friends-chat-back" id="friends-chat-back" type="button" aria-label="Back">‹</button><div><span class="friends-chat-brand-dot">✦</span><div><strong>Friends Chat</strong><small>Connect with your friends</small></div></div><button class="profile-chat-close" id="profile-chat-close" type="button" aria-label="Close chat">×</button></header>
@@ -175,7 +175,7 @@
       <div class="friends-thread-heading"><span class="friends-avatar" id="friends-thread-avatar">F</span><div><strong id="friends-thread-name">Friend</strong><small id="friends-thread-instagram"></small></div></div>
       <p class="friends-chat-status" id="friends-thread-status" role="status"></p>
       <div class="friends-message-list chat2-messages" id="friends-message-list" aria-live="polite"></div>
-      <form class="friends-compose chat2-composer" id="friends-compose"><input id="friends-message-input" type="text" maxlength="2000" autocomplete="off" placeholder="Type a message…" aria-label="Message"><button id="friends-send-button" type="submit">Send</button></form>
+      <form class="friends-compose chat2-composer" id="friends-compose" autocomplete="off"><input id="friends-message-input" type="text" name="chatmessage" maxlength="2000" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" inputmode="text" data-lpignore="true" data-form-type="other" placeholder="Type a message…" aria-label="Message"><button id="friends-send-button" type="submit">Send</button></form>
     </section>
   </main>
 </section>
