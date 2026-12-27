@@ -9,17 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=58">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
     <header class="topbar">
       <a class="brand" href="#home" aria-label="MY LIFE SYSTEM home">
-        <span class="brand-mark">M</span>
+        <span class="brand-mark" id="brand-avatar-mark"><span id="brand-avatar-initial">M</span><img id="brand-avatar-image" alt="" hidden></span>
         <span class="brand-copy"><strong>MY LIFE SYSTEM</strong><small>365 DAYS · BUILD YOURSELF</small></span>
       </a>
       <div class="topbar-right">
-        <span class="day-chip"><span class="status-dot"></span> DAY <strong>01</strong></span>
+        <span class="day-chip"><span class="status-dot"></span> DAY <strong>01</strong></span><button class="icon-button leaderboard-home-button" id="leaderboard-open" type="button" aria-label="Open leaderboard" title="Leaderboard">♛</button>
         <button class="icon-button profile-shortcut" type="button" aria-label="Open profile">✦</button>
       </div>
     </header>
@@ -126,7 +126,7 @@
 
       <section class="page" id="page-profile" data-page="profile" aria-labelledby="profile-title" hidden>
         <div class="page-heading"><div><p class="eyebrow">YOUR SPACE</p><h1>Your <span>Profile</span></h1></div><span class="date-label">SETTINGS</span></div>
-        <article class="profile-card"><div class="avatar-mark">M</div><div><span class="mini-label">YOUR ACCOUNT</span><h2>My Journey</h2><p id="profile-day-text">Day 1 of becoming more consistent.</p></div></article>
+        <article class="profile-card"><div class="avatar-mark profile-main-avatar" id="profile-account-avatar"><span id="profile-photo-initial">M</span><img id="profile-photo-preview" alt="" hidden></div><div class="profile-account-copy"><span class="mini-label">YOUR ACCOUNT</span><h2 class="profile-display-name"><span id="profile-name">My Journey</span><button type="button" id="profile-name-edit" class="profile-name-pencil" aria-label="Edit display name">✎</button></h2><p id="profile-day-text">Day 1 of becoming more consistent.</p><div id="profile-name-editor" class="profile-name-editor" hidden><label for="profile-display-name-input">Display name</label><input id="profile-display-name-input" maxlength="32" type="text" autocomplete="nickname"><div><button type="button" id="profile-name-save">Save name</button><button type="button" id="profile-photo-change">Change photo</button></div></div><input id="profile-photo-input" type="file" accept="image/*" hidden></div></article>
         <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Choose a theme</h2></div></div><div class="theme-options"><button class="theme-swatch theme-green" type="button" aria-label="Green theme"></button><button class="theme-swatch theme-blue is-selected" type="button" aria-label="Blue theme"></button><button class="theme-swatch theme-purple" type="button" aria-label="Purple theme"></button><button class="theme-swatch theme-yellow" type="button" aria-label="Yellow theme"></button></div><p class="settings-hint">Default theme: blue-violet</p></article>
         <article class="settings-card instagram-id-card"><div class="section-heading"><div><p class="eyebrow">POSTER SETTINGS</p><h2>Instagram ID</h2></div></div><label class="instagram-id-label" for="instagram-id-input">Your Instagram username</label><input id="instagram-id-input" class="instagram-id-input" type="text" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@itz_vicky_empire"><p class="settings-hint">This ID appears on your progress poster.</p></article>
         <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">KEEP YOUR DATA SAFE</p><h2>Backup & Restore</h2></div></div><div class="settings-actions"><button class="settings-action" id="backup-button" type="button"><span>⇧</span><strong>Backup data</strong><small>Download a copy of your progress</small></button><button class="settings-action" id="restore-button" type="button"><span>⇩</span><strong>Restore data</strong><small>Choose and confirm a backup</small></button><input id="restore-file" type="file" accept="application/json,.json" hidden></div></article>
@@ -197,7 +197,9 @@
         <div class="secret-video-list" aria-label="Private videos">
           <article class="secret-video-card"><h3>Keep Working</h3><button type="button" data-secret-play="keep">Play</button><video data-secret-video="keep" data-video-src="keep-working-discipline.mp4" preload="none" playsinline></video></article>
           <article class="secret-video-card"><h3>Devil Dialogue</h3><button type="button" data-secret-play="devil">Play</button><video data-secret-video="devil" data-video-src="devil-dialogue.mp4" preload="none" playsinline></video></article>
-          <article class="secret-video-card"><h3>Award Chief Guest</h3><button type="button" data-secret-play="award">Play</button><video data-secret-video="award" data-video-src="award-chief-guest.mp4" preload="none" playsinline></video></article>
+          <article class="secret-video-card secret-video-new"><div class="secret-video-thumb" aria-hidden="true">▶</div><h3>Limiting Yourself — Dhanush</h3><button type="button" data-secret-play="limiting">Play</button><video data-secret-video="limiting" data-video-src="videos/nottherealyeash_20261227_194317532.mp4" preload="none" playsinline></video></article>
+<article class="secret-video-card secret-video-new"><div class="secret-video-thumb" aria-hidden="true">▶</div><h3>Jeyichidu Thothudaadha</h3><button type="button" data-secret-play="jeyichidu">Play</button><video data-secret-video="jeyichidu" data-video-src="videos/cooleditz_r_20261227_195935314.mp4" preload="none" playsinline></video></article>
+<article class="secret-video-card secret-video-new"><div class="secret-video-thumb" aria-hidden="true">▶</div><h3>Award Video — Annual Ceremony</h3><button type="button" data-secret-play="award">Play</button><video data-secret-video="award" data-video-src="videos/arul_prakash_16_20261227_195558103.mp4" preload="none" playsinline></video></article>
           <article class="secret-video-card"><h3>Spider-Man Never Give Up</h3><button type="button" data-secret-play="spiderman">Play</button><video data-secret-video="spiderman" data-video-src="spiderman-never-give-up.mp4" preload="none" playsinline></video></article>
         </div>
       </div>
@@ -236,7 +238,14 @@
   <section class="poster-loading-overlay" id="poster-loading" aria-label="Poster loading" hidden><div class="poster-loading-panel"><p class="poster-loading-title">FOCUS ENERGY</p><strong class="poster-loading-number" id="poster-loading-count">0</strong><span class="poster-loading-total">/ 100</span><div class="poster-loading-track"><div class="poster-loading-bar" id="poster-loading-bar"></div></div><p class="poster-loading-energy" id="poster-loading-energy">TICK TICK TICK</p></div></section>
   <section class="poster-overlay" id="poster-screen" aria-label="Progress poster preview" hidden><div class="poster-panel"><button type="button" id="poster-close" aria-label="Close poster">×</button><canvas id="progress-poster" width="1080" height="1920"></canvas><div class="poster-actions"><button type="button" id="poster-download">Download poster</button><button type="button" id="poster-share">Share poster</button></div></div></section>
   <div class="image-viewer" id="image-viewer" aria-label="Expanded image view"><button type="button" aria-label="Close image">×</button><div class="viewer-content"></div></div>
+  <section class="leaderboard-overlay" id="leaderboard-screen" hidden aria-label="Leaderboard">
+    <button class="leaderboard-close" type="button" data-close-focus="leaderboard" aria-label="Close leaderboard">×</button>
+    <header class="leaderboard-heading"><h1>LEADERBOARD</h1><p>Points for completing each day</p></header>
+    <div id="leaderboard-status" role="status" aria-live="polite"></div>
+    <div class="leaderboard-list" id="leaderboard-list"></div>
+    <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
+  </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=30" defer></script>
+  <script src="v2.js?v=58" defer></script>
 </body>
 </html>
