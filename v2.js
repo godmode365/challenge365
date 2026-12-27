@@ -79,6 +79,7 @@
     if (!state) return;
     try { state.xpHistory=state.xpHistory||{};state.xpHistory[todayKey()]=Math.max(0,Number(state.totalXP)||0);localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }
     catch (_) { showToast('Could not save on this device.'); }
+    scheduleLeaderboardSync();
   }
   function getDay() {
     const key = todayKey();
@@ -1135,7 +1136,37 @@
     });
   }
 
-  const LEADERBOARD_CONFIG={url:'',anonKey:''};
+  const LEADERBOARD_CONFIG={url:'https://zqohovwxmedccjqdsdeb.supabase.co',anonKey:'sb_publishable_M7BhEy6SjLQsiYphU32WpA_imK4D69Y'};
+  const LEADERBOARD_ID_KEY='mls-leaderboard-player-id-v1';
+  let leaderboardSyncTimer=null,leaderboardSyncInFlight=false,leaderboardLastSyncAt=0;
+  function getLeaderboardPlayerId(){
+    const existing=state?.account?.id||state?.account?.userId||state?.userId;
+    if(existing)return String(existing);
+    try{let id=localStorage.getItem(LEADERBOARD_ID_KEY);if(!id){id=window.crypto?.randomUUID?crypto.randomUUID():'mls-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,14);localStorage.setItem(LEADERBOARD_ID_KEY,id);}return id;}
+    catch(_){return 'mls-'+String(state?.account?.name||'player').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,24);}
+  }
+  function leaderboardDayNumber(){
+    const start=new Date((state?.createdAt||todayKey())+'T00:00:00'),now=new Date(todayKey()+'T00:00:00');
+    return Math.min(365,Math.max(1,Math.floor((now-start)/86400000)+1));
+  }
+  function leaderboardWeekXP(){
+    let total=0;const today=new Date(todayKey()+'T00:00:00');
+    for(let i=0;i<7;i++){const d=new Date(today);d.setDate(today.getDate()-i);const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')).join('-');const entry=state?.days?.[key];if(entry)total+=xpEarnedOn(entry);}
+    return Math.max(0,total);
+  }
+  function leaderboardPlayerPayload(){
+    return {id:getLeaderboardPlayerId(),name:String(state?.account?.name||'').trim(),instagram:getInstagramId(),xp:calculateXP(),streak:calculateStreak(),day:leaderboardDayNumber(),week_xp:leaderboardWeekXP(),updated_at:new Date().toISOString()};
+  }
+  async function upsertLeaderboardPlayer(){
+    if(!state||!String(state.account?.name||'').trim())return false;
+    const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?on_conflict=id',{method:'POST',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(leaderboardPlayerPayload())});
+    if(!response.ok)throw new Error('sync');leaderboardLastSyncAt=Date.now();return true;
+  }
+  function scheduleLeaderboardSync(){
+    if(!state||localStorage.getItem('mls-leaderboard-joined')!=='1')return;
+    if(leaderboardSyncTimer)clearTimeout(leaderboardSyncTimer);
+    leaderboardSyncTimer=setTimeout(async()=>{if(leaderboardSyncInFlight||Date.now()-leaderboardLastSyncAt<5000)return;leaderboardSyncInFlight=true;try{await upsertLeaderboardPlayer();}catch(_){}finally{leaderboardSyncInFlight=false;}},1800);
+  }
   function updateProfileIdentity(){
     if(!state)return;
     const name=String(state.account?.name||'Player').trim()||'Player',xp=calculateXP(),level=calculateLevel();
@@ -1159,16 +1190,10 @@
     input.addEventListener('change',()=>{
       const file=input.files&&input.files[0];if(!file||!file.type.startsWith('image/'))return;
       const image=new Image(),url=URL.createObjectURL(file);
-      image.onload=()=>{
-        const scale=Math.min(1,320/Math.max(image.width,image.height)),canvas=document.createElement('canvas');
-        canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
-        canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
-        canvas.toBlob(blob=>{URL.revokeObjectURL(url);if(!blob)return;dbOpen().then(db=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(blob,'avatar');tx.oncomplete=()=>show(blob);}).catch(()=>showToast('Photo could not be saved on this device.'));},'image/jpeg',.66);
-      };image.onerror=()=>URL.revokeObjectURL(url);image.src=url;
+      image.onload=()=>{const scale=Math.min(1,320/Math.max(image.width,image.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);canvas.toBlob(blob=>{URL.revokeObjectURL(url);if(!blob)return;dbOpen().then(db=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(blob,'avatar');tx.oncomplete=()=>show(blob);}).catch(()=>showToast('Photo could not be saved on this device.'));},'image/jpeg',.66);};image.onerror=()=>URL.revokeObjectURL(url);image.src=url;
     });
     updateProfileIdentity();
-    const themePanel=$('#profile-theme-settings'),instagramPanel=$('#profile-instagram-settings');
-    const togglePanel=panel=>{if(panel)panel.hidden=!panel.hidden;};
+    const themePanel=$('#profile-theme-settings'),instagramPanel=$('#profile-instagram-settings'),togglePanel=panel=>{if(panel)panel.hidden=!panel.hidden;};
     $('#profile-theme-toggle')?.addEventListener('click',()=>togglePanel(themePanel));
     $('#profile-theme-close')?.addEventListener('click',()=>{if(themePanel)themePanel.hidden=true;});
     $('#profile-instagram-toggle')?.addEventListener('click',()=>togglePanel(instagramPanel));
@@ -1188,157 +1213,66 @@
       if(vv){maths.style.setProperty('--math-visible-height',Math.round(vv.height)+'px');maths.classList.toggle('keyboard-open',document.activeElement===entry);}
       else maths.classList.toggle('keyboard-open',document.activeElement===entry);
     };
-    entry?.addEventListener('focus',syncMathViewport);
-    entry?.addEventListener('blur',()=>{maths.classList.remove('keyboard-open');});
-    window.visualViewport?.addEventListener('resize',syncMathViewport);
-    window.visualViewport?.addEventListener('scroll',syncMathViewport);
-    const names=['Track 1','Track 2','Beast Mode','Rise Again','No Excuses','Stay Hard'];
-    const stopMath=()=>{active=false;if(mathTimer){clearInterval(mathTimer);mathTimer=null;}if(answerTimeout){clearTimeout(answerTimeout);answerTimeout=null;}if(entry)entry.disabled=false;};
-    const updateClock=()=>{if(time)time.textContent=String(remaining);if(ring)ring.style.strokeDashoffset=String(276.46*(1-remaining/60));};
-    const makeQuestion=()=>{
-      const x=2+Math.floor(Math.random()*28),y=2+Math.floor(Math.random()*20);answer=x+y;
-      if(question)question.textContent=x+' + '+y+' = ?';
-      if(entry){entry.value='';entry.disabled=false;}
-      if(submit)submit.disabled=false;
-      if(feedback)feedback.textContent='Type your answer and press Enter.';
-      const panel=maths.querySelector('.maths-game-panel');panel?.classList.remove('math-correct','math-wrong');
-      if(confetti)confetti.replaceChildren();
-      entry?.focus({preventScroll:true});
-    };
-    const finishMath=()=>{stopMath();if(feedback)feedback.textContent='Time up! Final score: '+score;if(submit)submit.hidden=true;const again=$('#maths-start');if(again){again.hidden=false;again.textContent='PLAY AGAIN';}};
-    const startMath=()=>{
-      stopMath();score=0;remaining=60;active=true;
-      if(scoreEl)scoreEl.textContent='0';if(bestEl)bestEl.textContent=String(best);
-      const again=$('#maths-start');if(again)again.hidden=true;if(submit)submit.hidden=false;
-      updateClock();makeQuestion();
-      mathTimer=setInterval(()=>{if(!active)return;remaining=Math.max(0,remaining-1);updateClock();if(remaining===0)finishMath();},1000);
-    };
-    const answerMath=()=>{
-      if(!active||!entry||entry.disabled)return;
-      const raw=entry.value.trim();if(raw===''){entry.focus();return;}
-      const good=Number(raw)===answer,panel=maths.querySelector('.maths-game-panel');
-      entry.disabled=true;if(submit)submit.disabled=true;
-      if(good){
-        score++;if(scoreEl)scoreEl.textContent=String(score);
-        if(score>best){best=score;localStorage.setItem('mls-maths-best',String(best));if(bestEl)bestEl.textContent=String(best);}
-        panel?.classList.remove('math-wrong');panel?.classList.add('math-correct');
-        if(feedback)feedback.textContent='Correct! +1 point';
-        if(confetti){const bits=Array.from({length:14},(_,i)=>{const bit=document.createElement('i');bit.style.setProperty('--i',String(i));return bit;});confetti.replaceChildren(...bits);}
-      }else{
-        panel?.classList.remove('math-correct');panel?.classList.add('math-wrong');
-        if(feedback)feedback.textContent='Correct answer: '+answer;
-      }
-      answerTimeout=setTimeout(()=>{answerTimeout=null;if(active)makeQuestion();},1000);
-    };
-    $('#open-maths')?.addEventListener('click',()=>{maths.hidden=false;startMath();});
-    form?.addEventListener('submit',event=>{event.preventDefault();answerMath();});
-    $('#maths-start')?.addEventListener('click',()=>{startMath();});
-    const updateTrackTitle=()=>{if(title)title.textContent=names[track.selectedIndex]||'Focus Music';};
-    let musicRequest=0;
-    const playSelectedTrack=async()=>{
-      const request=++musicRequest;
-      audio.pause();audio.removeAttribute('src');audio.preload='none';
-      if(progress)progress.value='0';
-      const elapsedNode=$('#music-elapsed'),remainingNode=$('#music-remaining');
-      if(elapsedNode)elapsedNode.textContent='00:00';if(remainingNode)remainingNode.textContent='--:--';
-      updateTrackTitle();
-      audio.src=track.value;audio.load();
-      try{await audio.play();if(request===musicRequest&&play)play.textContent='Ⅱ';}
-      catch(_){if(request===musicRequest&&play)play.textContent='▶';showToast('This track could not play on this device.');}
-    };
-    const changeTrack=step=>{
-      track.selectedIndex=(track.selectedIndex+step+track.options.length)%track.options.length;
-      playSelectedTrack();
-    };
-    track.addEventListener('change',()=>playSelectedTrack());
-    $('#open-music')?.addEventListener('click',()=>{music.hidden=false;updateTrackTitle();if(play)play.textContent=audio.paused?'▶':'Ⅱ';});
-    $('#music-prev')?.addEventListener('click',()=>changeTrack(-1));
-    $('#music-next')?.addEventListener('click',()=>changeTrack(1));
-    play?.addEventListener('click',async()=>{
-      if(!audio.paused){audio.pause();play.textContent='▶';return;}
-      if(!audio.getAttribute('src')){audio.src=track.value;audio.preload='none';audio.load();}
-      try{await audio.play();play.textContent='Ⅱ';}catch(_){play.textContent='▶';showToast('This track could not play on this device.');}
-    });
-    audio.preload='none';
-    audio.addEventListener('timeupdate',()=>{
-      if(!audio.duration)return;
-      if(progress)progress.value=String(Math.round(audio.currentTime/audio.duration*1000));
-      const elapsed=new Date(audio.currentTime*1000).toISOString().slice(14,19);
-      const remainingText='-'+new Date(Math.max(0,audio.duration-audio.currentTime)*1000).toISOString().slice(14,19);
-      const elapsedNode=$('#music-elapsed'),remainingNode=$('#music-remaining');
-      if(elapsedNode)elapsedNode.textContent=elapsed;if(remainingNode)remainingNode.textContent=remainingText;
-    });
-    progress?.addEventListener('input',()=>{if(audio.duration)audio.currentTime=Number(progress.value)/1000*audio.duration;});
-    audio.addEventListener('ended',()=>{changeTrack(1);});
-    audio.addEventListener('play',()=>{if(play)play.textContent='Ⅱ';});
-    audio.addEventListener('pause',()=>{if(play)play.textContent='▶';});
-    $$('[data-close-focus]').forEach(button=>button.addEventListener('click',()=>{
-      const id=button.dataset.closeFocus;
-      if(id==='maths'){stopMath();maths.hidden=true;maths.classList.remove('keyboard-open');entry?.blur();if(submit)submit.hidden=false;const panel=maths.querySelector('.maths-game-panel');panel?.classList.remove('math-correct','math-wrong');}
-      else if(id==='music'){musicRequest++;audio.pause();audio.currentTime=0;audio.removeAttribute('src');audio.load();if(play)play.textContent='▶';music.hidden=true;}
-      else if(id==='leaderboard')$('#leaderboard-screen').hidden=true;
-    }));
+    const currentId=getLeaderboardPlayerId();
     const board=$('#leaderboard-screen'),boardRows=$('#leaderboard-list'),podium=$('#leaderboard-podium'),status=$('#leaderboard-status');
-    const renderEmptyBoard=()=>{
-      podium.replaceChildren();boardRows.replaceChildren();
-      const empty=document.createElement('div');empty.className='leaderboard-empty';
-      const title=document.createElement('strong');title.textContent='No players yet.';
-      const sub=document.createElement('span');sub.textContent='Be the first to join.';
-      empty.append(title,sub);podium.appendChild(empty);status.textContent='No players yet. Be the first to join.';
-    };
+    const renderEmptyBoard=()=>{podium.replaceChildren();boardRows.replaceChildren();const empty=document.createElement('div');empty.className='leaderboard-empty';const title=document.createElement('strong');title.textContent='No players yet.';const sub=document.createElement('span');sub.textContent='Be the first to join.';empty.append(title,sub);podium.appendChild(empty);status.textContent='No players yet. Be the first to join.';};
     const initials=name=>Array.from(String(name||'P').trim()||'P')[0].toUpperCase();
     const weekLabel=()=>{const now=new Date(),day=(now.getDay()+6)%7,start=new Date(now);start.setDate(now.getDate()-day);const end=new Date(start);end.setDate(start.getDate()+6);const fmt=d=>d.toLocaleDateString('en-IN',{month:'short',day:'numeric'});const date=$('#leaderboard-date');if(date)date.textContent='THIS WEEK  •  '+fmt(start)+' – '+fmt(end);};
     const renderBoardRows=rows=>{
       podium.replaceChildren();boardRows.replaceChildren();
       rows.slice(0,3).forEach((row,index)=>{
-        const rank=index+1,item=document.createElement('article');item.className='podium-person rank-'+rank;
+        const rank=index+1,item=document.createElement('article');item.className='podium-person rank-'+rank+(row.id===currentId?' is-current-player':'');
         const crown=document.createElement('span');crown.className='podium-crown';crown.textContent=rank===1?'♛':String(rank);
         const avatar=document.createElement('div');avatar.className='podium-avatar';avatar.textContent=initials(row.name);
         const name=document.createElement('strong');name.textContent=String(row.name||'Player');
-        const level=document.createElement('small');level.className='podium-level';level.textContent='Level '+(Math.floor(Math.max(0,Number(row.xp)||0)/100)+1);
+        const level=document.createElement('small');level.className='podium-level';level.textContent='Day '+Number(row.day||1);
         const streak=document.createElement('span');streak.className='podium-streak';streak.textContent='🔥 '+Number(row.streak||0)+' DAY STREAK';
         const xp=document.createElement('span');xp.className='podium-xp';xp.textContent='ϟ '+Number(row.xp||0).toLocaleString('en-IN')+' XP';
         const block=document.createElement('b');block.className='podium-block';block.innerHTML=rank+'<small>'+(rank===1?'ST':rank===2?'ND':'RD')+'</small>';
         item.append(crown,avatar,name,level,streak,xp,block);podium.appendChild(item);
       });
       rows.slice(3).forEach((row,index)=>{
-        const item=document.createElement('article');item.className='leaderboard-row';
+        const item=document.createElement('article');item.className='leaderboard-row'+(row.id===currentId?' is-current-player':'');
         const rank=document.createElement('b');rank.className='leaderboard-rank';rank.textContent=String(index+4);
         const avatar=document.createElement('span');avatar.className='leaderboard-avatar';avatar.textContent=initials(row.name);
         const person=document.createElement('span');person.className='leaderboard-person';
         const name=document.createElement('strong');name.textContent=String(row.name||'Player');
-        const level=document.createElement('small');level.textContent='Level '+(Math.floor(Math.max(0,Number(row.xp)||0)/100)+1);person.append(name,level);
+        const level=document.createElement('small');level.textContent='Day '+Number(row.day||1);person.append(name,level);
         const streak=document.createElement('span');streak.className='leaderboard-row-streak';streak.textContent='🔥 '+Number(row.streak||0);
         const xp=document.createElement('b');xp.className='leaderboard-row-xp';xp.textContent='ϟ '+Number(row.xp||0).toLocaleString('en-IN')+' XP';
         item.append(rank,avatar,person,streak,xp);boardRows.appendChild(item);
       });
+      status.textContent=rows.some(row=>row.id===currentId)?'You’re on the leaderboard':'';
     };
+    let requestId=0;
     async function loadLeaderboard(tab){
-      $$('[data-board-tab]').forEach(b=>b.classList.toggle('active',b.dataset.boardTab===tab));weekLabel();
-      if(!LEADERBOARD_CONFIG.url||!LEADERBOARD_CONFIG.anonKey){renderEmptyBoard();return;}
+      $$('[data-board-tab]').forEach(b=>b.classList.toggle('active',b.dataset.boardTab===tab));weekLabel();const request=++requestId;
       status.textContent='Loading players…';podium.replaceChildren();boardRows.replaceChildren();
-      const order=tab==='xp'?'xp.desc,streak.desc,days.desc':tab==='week'?'days.desc,xp.desc,streak.desc':'streak.desc,xp.desc,days.desc';
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
       try{
-        const url=LEADERBOARD_CONFIG.url.replace(/\/$/,'')+'/rest/v1/leaderboard_public?select=name,streak,xp,days&order='+encodeURIComponent(order)+'&limit=50';
-        const response=await fetch(url,{headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey}});
-        if(!response.ok)throw new Error('Leaderboard request failed');
-        const rows=await response.json();if(!Array.isArray(rows)||!rows.length){renderEmptyBoard();return;}
-        renderBoardRows(rows);status.textContent='';
-      }catch(error){renderEmptyBoard();status.textContent='Leaderboard is temporarily unavailable. Please try again.';}
+        const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?select=id,name,instagram,xp,streak,day,week_xp,updated_at&limit=500',{headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey},signal:controller.signal});
+        if(!response.ok)throw new Error('load');const rows=await response.json();if(request!==requestId)return;
+        const metric=tab==='xp'?'xp':tab==='week'?'week_xp':'streak';
+        rows.sort((a,b)=>(Number(b[metric])||0)-(Number(a[metric])||0)||(Number(b.xp)||0)-(Number(a.xp)||0)||(Number(b.day)||0)-(Number(a.day)||0));
+        if(!rows.length){renderEmptyBoard();return;}renderBoardRows(rows);
+      }catch(_){if(request===requestId){renderEmptyBoard();status.textContent='Check internet and try again.';}}
+      finally{clearTimeout(timer);}
     }
-    $('#leaderboard-open')?.addEventListener('click',()=>{board.hidden=false;loadLeaderboard('streak');});
+    $('#leaderboard-open')?.addEventListener('click',async()=>{
+      board.hidden=false;
+      if(localStorage.getItem('mls-leaderboard-joined')==='1'){try{await upsertLeaderboardPlayer();}catch(_){status.textContent='Check internet and try again.';}}
+      loadLeaderboard('streak');
+    });
     $$('[data-board-tab]').forEach(button=>button.addEventListener('click',()=>loadLeaderboard(button.dataset.boardTab)));
     $('#leaderboard-join')?.addEventListener('click',async()=>{
       const name=String(state?.account?.name||'').trim();if(!name){showToast('Sign in to join the leaderboard.');return;}
-      if(!LEADERBOARD_CONFIG.url||!LEADERBOARD_CONFIG.anonKey){showToast('Leaderboard connection is not ready yet.');return;}
-      try{
-        const response=await fetch(LEADERBOARD_CONFIG.url.replace(/\/$/,'')+'/rest/v1/leaderboard_players',{method:'POST',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name,streak:calculateStreak(),xp:calculateXP(),days:completedDays().length})});
-        if(!response.ok)throw new Error('Join request failed');showToast('You joined the leaderboard.');loadLeaderboard('streak');
-      }catch(error){showToast('Could not join right now. Please try again.');}
+      const button=$('#leaderboard-join');if(button){button.disabled=true;button.textContent='Joining…';}
+      try{await upsertLeaderboardPlayer();localStorage.setItem('mls-leaderboard-joined','1');localStorage.removeItem('mls-leaderboard-hidden');showToast('You’re on the leaderboard.');await loadLeaderboard(document.querySelector('[data-board-tab].active')?.dataset.boardTab||'streak');}
+      catch(_){showToast('Check internet and try again.');}
+      finally{if(button){button.disabled=false;button.innerHTML='♜ &nbsp; Join Leaderboard <span>›</span>';}}
     });
-    $('#leaderboard-leave')?.addEventListener('click',()=>{localStorage.setItem('mls-leaderboard-hidden','1');renderEmptyBoard();showToast('Leaderboard hidden on this device.');});
+    $('#leaderboard-leave')?.addEventListener('click',()=>{localStorage.setItem('mls-leaderboard-hidden','1');showToast('Leaderboard hidden on this device.');});
   }
-
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
     document.documentElement.dataset.v2Initialized = 'true';
