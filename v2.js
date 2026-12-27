@@ -45,7 +45,7 @@
     return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   };
   const makeDay = () => ({tasks:Array(12).fill(false),earnedTasks:Array(12).fill(false),water:0,earnedWater:0,completed:false,completedPercentage:null,closed:false});
-  const freshState = (name,password) => ({account:{name,password},remember:true,createdAt:todayKey(),totalXP:0,streak:0,lastPerfectDay:'',days:{[todayKey()]:makeDay()}});
+  const freshState = (name,password) => ({account:{name,password},remember:true,createdAt:todayKey(),totalPoints:0,streak:0,lastPerfectDay:'',days:{[todayKey()]:makeDay()}});
   function normalizeArray(value) {
     if (Array.isArray(value)) return value;
     if (value == null) return [];
@@ -77,7 +77,7 @@
   }
   function saveAppState() {
     if (!state) return;
-    try { state.xpHistory=state.xpHistory||{};state.xpHistory[todayKey()]=Math.max(0,Number(state.totalXP)||0);localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }
+    try { state.pointsHistory=state.xpHistory||{};state.xpHistory[todayKey()]=Math.max(0,Number(state.totalXP)||0);localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }
     catch (_) { showToast('Could not save on this device.'); }
 
   }
@@ -149,10 +149,11 @@
       if (page) showPage(page);
     });
   }
-  function calculateScore() { return Math.round(getDay().tasks.filter(Boolean).length/12*100); }
+  function calculateScore() { return calculateTodayPoints(); }
   function taskPoints(index){return index<4?9:8;}
   function calculateTodayPoints(day=getDay()){return Math.min(100,(Array.isArray(day.earnedTasks)?day.earnedTasks.reduce((sum,done,index)=>sum+(done?taskPoints(index):0),0):0));}
   function calculatePoints() { return Math.max(0,Number(state.totalXP)||0); }
+  function calculateXP(){return calculatePoints();}
   function calculateLevel() {
     const xp = calculatePoints();
     return {level:Math.floor(xp/100)+1,progress:xp%100};
@@ -187,7 +188,7 @@
   }
   function updateDashboard() {
     if (!state) return;
-    const score = calculateScore(), xp = calculateXP(), level = calculateLevel();
+    const score = calculateTodayPoints(), points = calculatePoints();
     const scoreCard = $('.score-card');
     if (scoreCard) {
       const value = $('.stat-value',scoreCard), meter = $('.meter span',scoreCard);
@@ -267,7 +268,7 @@
     day.tasks[index] = !wasDone;
     const justCompleted = !wasDone && day.tasks.every(Boolean);
     if (!wasDone) {
-      if (!day.earnedTasks[index]) { day.earnedTasks[index] = true; state.totalXP = calculateXP()+10; }
+      if (!day.earnedTasks[index]) { day.earnedTasks[index] = true; state.totalXP = calculatePoints()+taskPoints(index); }
       speakCompletion();
     }
     updatePerfectDay();
@@ -283,7 +284,7 @@
     if (index < day.water) { day.water = index; }
     else if (index === day.water && day.water < 8) {
       day.water += 1;
-      if (day.earnedWater < day.water) { day.earnedWater += 1; state.totalXP = calculateXP()+1; }
+      if (day.earnedWater < day.water) { day.earnedWater += 1; }
       speakCompletion();
     } else return;
     updateDashboard(); saveAppState();
@@ -448,7 +449,7 @@
     });
   }
   function initTimer(){const display=$('.timer-display'),toggle=$('#timer-toggle'),reset=$('#timer-reset');if(!display||!toggle||!reset)return;let remaining=1500,running=false,interval=null;const render=()=>{display.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');toggle.textContent=running?'Pause':'Start focus';};const stop=()=>{running=false;if(interval!==null)clearInterval(interval);interval=null;render();};toggle.addEventListener('click',()=>{if(running){stop();return;}if(remaining<=0)remaining=1500;running=true;render();interval=setInterval(()=>{remaining=Math.max(0,remaining-1);render();if(remaining===0){stop();showToast('Focus session complete.');}},1000);});reset.addEventListener('click',()=>{stop();remaining=1500;render();});$$('.timer-presets [data-minutes]').forEach(btn=>btn.addEventListener('click',()=>{stop();remaining=Number(btn.dataset.minutes)*60;$$('.timer-presets button').forEach(b=>b.classList.toggle('selected',b===btn));render();}));render();}
-  function initThemes(){const key='my-life-system-theme',valid=['green','blue','purple','yellow'],colors={green:'#65d6a0',blue:'#8292ff',purple:'#bd91ff',yellow:'#e7c45f'};let selected='blue';try{const saved=localStorage.getItem(key);if(valid.includes(saved))selected=saved;}catch(_){}const apply=name=>{selected=name;document.body.dataset.theme=name;const meta=$('meta[name="theme-color"]');if(meta)meta.setAttribute('content',colors[name]);$('.theme-swatch').forEach(btn=>btn.classList.toggle('is-selected',btn.classList.contains('theme-'+name)));const summary=$('#profile-theme-summary');if(summary)summary.textContent=({green:'Green',blue:'Blue Violet',purple:'Purple',yellow:'Yellow'}[name]||name)+' · Selected theme';try{localStorage.setItem(key,name);}catch(_){}};$$('.theme-swatch').forEach(btn=>btn.addEventListener('click',()=>{const name=valid.find(n=>btn.classList.contains('theme-'+n));if(name)apply(name);}));apply(selected);}
+  function initThemes(){const key='my-life-system-theme',valid=['green','blue','purple','yellow','pink'],colors={green:'#65d6a0',blue:'#8292ff',purple:'#bd91ff',yellow:'#e7c45f',pink:'#f28ac7'};let selected='blue';try{const saved=localStorage.getItem(key);if(valid.includes(saved))selected=saved;}catch(_){}const apply=name=>{selected=name;document.body.dataset.theme=name;const meta=$('meta[name="theme-color"]');if(meta)meta.setAttribute('content',colors[name]);$('.theme-swatch').forEach(btn=>btn.classList.toggle('is-selected',btn.classList.contains('theme-'+name)));const summary=$('#profile-theme-summary');if(summary)summary.textContent=({green:'Green',blue:'Blue Violet',purple:'Purple',yellow:'Yellow'}[name]||name)+' · Selected theme';try{localStorage.setItem(key,name);}catch(_){}};$$('.theme-swatch').forEach(btn=>btn.addEventListener('click',()=>{const name=valid.find(n=>btn.classList.contains('theme-'+n));if(name)apply(name);}));apply(selected);}
   function launchConfetti(){
     let layer=$('.confetti-layer');
     if(!layer){layer=document.createElement('div');layer.className='confetti-layer';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer);}
@@ -595,7 +596,7 @@
     const canvas=$('#progress-poster'),screen=$('#poster-screen'),ctx=canvas&&canvas.getContext('2d');
     if(!canvas||!screen||!ctx||!state)return;
     const W=1080,H=1920,day=Math.max(1,Math.min(365,dayIndex(todayKey()))),tasks=getDay().tasks.slice(0,12),
-      done=tasks.filter(Boolean).length,score=Math.round(done/12*100),xp=calculateXP(),level=calculateLevel().level,streak=calculateStreak(),
+      done=tasks.filter(Boolean).length,score=Math.round(done/12*100),points=calculatePoints(),
       accent=getComputedStyle(document.body).getPropertyValue('--accent').trim()||'#8292ff',
       gold='#ffc64d',panel='#171e30',line='#35415e',muted='#a9b2c7',
       instagramId=getInstagramId(),
@@ -1030,7 +1031,7 @@
       setOverlay(screen,false);screen.hidden=true;play.hidden=true;showPage(returnPage||'tasks');
     };
     skip.onclick=finish;video.onended=finish;video.onerror=()=>{play.hidden=false;};video.ontimeupdate=()=>{if(percent<100&&video.duration&&video.currentTime>=video.duration*percent/100)finish();};
-    if(onPlaying)video.addEventListener('playing',onPlaying,{once:true});
+    if(typeof percent==='function'){video.addEventListener('playing',percent,{once:true});percent=100;}
     play.onclick=()=>{play.hidden=true;const attempt=video.play();if(attempt&&attempt.catch)attempt.catch(()=>{play.hidden=false;});};
     document.addEventListener('keydown',function escapeVideo(event){if(event.key==='Escape'&&!screen.hidden){document.removeEventListener('keydown',escapeVideo);finish();}});
     video.pause();video.preload='none';video.src=file;screen.hidden=false;setOverlay(screen,true);play.hidden=true;video.load();
@@ -1091,7 +1092,7 @@
   }
   function leaderboardWeekXP(){
     let total=0;const today=new Date(todayKey()+'T00:00:00');
-    for(let i=0;i<7;i++){const d=new Date(today);d.setDate(today.getDate()-i);const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');const entry=state?.days?.[key];if(entry)total+=xpEarnedOn(entry);}
+    for(let i=0;i<7;i++){const d=new Date(today);d.setDate(today.getDate()-i);const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');const entry=state?.days?.[key];if(entry)total+=pointsEarnedOn(entry);}
     return Math.max(0,total);
   }
   async function getLeaderboardAvatarData(){try{const db=await new Promise((resolve,reject)=>{const req=indexedDB.open('mls-profile-photo-v1',1);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});let blob=null;if(db.objectStoreNames.contains('photos'))blob=await new Promise((resolve,reject)=>{const req=db.transaction('photos','readonly').objectStore('photos').get('avatar');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();if(!blob){const img=$('#profile-photo-preview');if(img?.src?.startsWith('blob:'))blob=await(await fetch(img.src)).blob();}if(!blob)return '';const bitmap=await createImageBitmap(blob),canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const side=Math.min(bitmap.width,bitmap.height),sx=(bitmap.width-side)/2,sy=(bitmap.height-side)/2;canvas.getContext('2d').drawImage(bitmap,sx,sy,side,side,0,0,128,128);bitmap.close();return canvas.toDataURL('image/jpeg',.62);}catch(_){return '';}}
@@ -1336,7 +1337,6 @@
     safeInit('maths',initMaths);
     safeInit('share-app',initShareApp);
     safeInit('profile-photo',initProfilePhoto);
-    safeInit('backup-restore',initBackupRestore);
     safeInit('backup-restore',initBackupRestore);
     safeInit('focus-full-screens',initFocusFullScreens);
     safeInit('secret',initSecret);
