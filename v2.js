@@ -481,7 +481,7 @@
     let answer=0,solved=false,streak=0,remaining=25,timer=null;
     const renderStats=()=>{timerLabel.textContent='Time: '+remaining+'s';streakLabel.textContent='Streak: '+streak;};
     const stopTimer=()=>{if(timer){clearInterval(timer);timer=null;}};
-    const startTimer=()=>{stopTimer();remaining=25;renderStats();timer=setInterval(()=>{remaining=Math.max(0,remaining-1);renderStats();if(!remaining){stopTimer();if(!solved){feedback.textContent='Time up. Answer: '+answer;streak=0;renderStats();a.disabled=true;}}},1000);};
+    const startTimer=()=>{stopTimer();remaining=25;renderStats();if(overlay.hidden)return;timer=setInterval(()=>{remaining=Math.max(0,remaining-1);renderStats();if(!remaining){stopTimer();if(!solved){feedback.textContent='Time up. Answer: '+answer;streak=0;renderStats();a.disabled=true;}}},1000);};
     const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
     const makeQuestion=()=>{const level=calculateLevel().level,kind=rand(0,Math.min(4,level>=5?4:3));let x,y,op;
       if(kind===0){x=rand(12,99);y=rand(2,9);op='×';answer=x*y;}
@@ -489,9 +489,9 @@
       else if(kind===2){x=rand(300,999);y=rand(100,Math.min(299,x));op='−';answer=x-y;}
       else if(kind===3){y=rand(2,12);x=y*rand(3,18);op='÷';answer=x/y;}
       else{x=rand(10,99);y=rand(2,9);const z=rand(10,99);op='× then +';answer=x*y+z;q.textContent=x+' × '+y+' + '+z+' = ?';}
-      if(kind!==4)q.textContent=x+' '+op+' '+y+' = ?';solved=false;a.disabled=false;a.value='';feedback.textContent='Solve before the timer ends.';startTimer();a.focus();};
+      if(kind!==4)q.textContent=x+' '+op+' '+y+' = ?';solved=false;a.disabled=false;a.value='';feedback.textContent='Solve before the timer ends.';startTimer();};
     const closeGame=()=>{stopTimer();overlay.hidden=true;document.body.classList.remove('maths-fullscreen-open');if(placeholder.parentNode)placeholder.parentNode.insertBefore(card,placeholder);};
-    open.addEventListener('click',()=>{overlay.hidden=false;document.body.classList.add('maths-fullscreen-open');overlay.appendChild(card);makeQuestion();});
+    open.addEventListener('click',()=>{overlay.hidden=false;document.body.classList.add('maths-fullscreen-open');overlay.appendChild(card);makeQuestion();a.focus();});
     close.addEventListener('click',closeGame);
     check.addEventListener('click',()=>{if(!a.value||solved||a.disabled)return;if(Number(a.value)===answer){solved=true;stopTimer();streak++;state.totalXP=(Number(state.totalXP)||0)+5;saveAppState();updateDashboard();feedback.textContent='Correct! +5 XP';renderStats();launchConfetti();}else{streak=0;card.classList.remove('maths-wrong');void card.offsetWidth;card.classList.add('maths-wrong');feedback.textContent='Not quite. Correct answer: '+answer;renderStats();}});
     nextBtn?.addEventListener('click',makeQuestion);a.addEventListener('keydown',event=>{if(event.key==='Enter')check.click();});
