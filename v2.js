@@ -1158,7 +1158,7 @@
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
     try{
       const payload=await leaderboardPlayerPayload();const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?on_conflict=id',{method:'POST',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(payload),signal:controller.signal});
-      if(!response.ok)throw new Error('sync');await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?name=eq.'+encodeURIComponent(payload.name)+'&id=neq.'+encodeURIComponent(payload.id),{method:'DELETE',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,Prefer:'return=minimal'}});leaderboardLastSyncAt=Date.now();return true;
+      if(!response.ok)throw new Error('sync');leaderboardLastSyncAt=Date.now();return true;
     }finally{clearTimeout(timer);}
   }
   function scheduleLeaderboardSync(){
