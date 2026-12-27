@@ -122,6 +122,7 @@
     const allowed = ['home','tasks','progress','focus','profile'];
     if (!allowed.includes(pageName)) pageName = 'home';
     activePage = pageName;
+    document.body.classList.toggle('profile-active',pageName==='profile');
     const completeButton=$('#complete-day-button');if(completeButton)completeButton.hidden=pageName!=='tasks';
     document.querySelectorAll('[data-page]').forEach(page => {
       const active = page.dataset.page === pageName;
@@ -140,6 +141,10 @@
       const nav = event.target.closest('[data-nav]');
       if (nav) { event.preventDefault(); showPage(nav.dataset.nav); return; }
       if (event.target.closest('.profile-shortcut')) showPage('profile');
+      if (event.target.closest('#profile-chat-open')) { const chat=$('#profile-chat-screen'); if(chat)chat.hidden=false; }
+      if (event.target.closest('#profile-chat-close')) { const chat=$('#profile-chat-screen'); if(chat)chat.hidden=true; showPage('profile'); }
+      if (event.target.closest('#profile-theme-toggle')) { const panel=$('#profile-theme-settings'); if(panel)panel.hidden=!panel.hidden; }
+      if (event.target.closest('#profile-instagram-toggle')) { const panel=$('#profile-instagram-settings'); if(panel)panel.hidden=!panel.hidden; }
     });
     window.addEventListener('hashchange',() => {
       const page = location.hash.replace('#','');
@@ -1139,7 +1144,7 @@
     const dayNumber=Math.min(365,Math.max(1,Math.floor((now-start)/86400000)+1));
     const set=(id,value)=>{const node=$('#'+id);if(node)node.textContent=String(value);};
     set('profile-name',name);set('profile-photo-initial',Array.from(name)[0].toUpperCase());set('profile-level',level.level);
-    set('profile-day-text','Day '+String(dayNumber).padStart(2,'0')+' - Beast Mode');set('profile-streak',calculateStreak());
+    set('profile-day-text','Day '+String(dayNumber).padStart(2,'0')+' - Beast Mode');set('profile-day-pill','DAY '+String(dayNumber).padStart(2,'0'));set('profile-streak',calculateStreak());
     set('profile-xp',xp.toLocaleString('en-IN'));set('profile-progress-label','Level '+level.level);set('profile-progress-value',level.progress);
     const fill=$('#profile-progress-fill');if(fill)fill.style.width=level.progress+'%';
     const instagram=$('#instagram-id-input'),summary=$('#profile-instagram-summary');
