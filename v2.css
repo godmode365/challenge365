@@ -402,3 +402,37 @@ img,video,canvas{max-width:100%}
 .leaderboard-actions button{flex:1;min-height:42px;border:1px solid #d1a3ff66;border-radius:10px;color:#fff;background:#5c2c91;font-weight:700}
 .leaderboard-privacy{color:#cbb9df;font-size:10px}
 @media(max-width:390px){.leaderboard-row{grid-template-columns:22px minmax(0,1fr) auto auto;}.leaderboard-row span:last-child{display:none}}
+
+
+/* v34: phone-first focus tools, profile polish and home leaderboard shortcut */
+.topbar-right{gap:9px}
+.leaderboard-home-button{width:38px;height:38px;flex:0 0 38px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:50%;color:var(--accent);background:var(--soft);font-size:20px;box-shadow:0 0 18px color-mix(in srgb,var(--accent) 16%,transparent)}
+.profile-card-focus{gap:17px;padding:21px}
+.profile-photo-button{width:88px;height:88px;flex-basis:88px;border:2px solid var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent),0 8px 22px #0005}
+.profile-photo-button i{right:2px;bottom:2px;width:27px;height:27px;border:2px solid var(--surface);font-size:15px}
+.profile-card-focus h2{margin:4px 0 5px;font-size:clamp(22px,6vw,27px);font-weight:800;letter-spacing:-.04em}
+.profile-card-focus p{font-size:11px;line-height:1.5;letter-spacing:.035em}
+.profile-photo-note{margin-top:7px;font-size:10px}
+.focus-game-overlay{background-position:0% 50%}
+.focus-music-overlay{background-position:100% 50%}
+.leaderboard-overlay{background-position:50% 50%}
+.math-answer-form{display:flex;gap:9px;width:min(100%,360px);margin:0 auto;align-items:stretch}
+.math-answer-form input{min-width:0;flex:1;height:60px;padding:0 15px;border:2px solid rgba(255,255,255,.18);border-radius:13px;color:#fff;background:#252944;font-size:16px!important;text-align:center;outline:none}
+.math-answer-form input:focus{border-color:#e9b84e;box-shadow:0 0 0 3px #e9b84e25}
+.math-answer-form button{min-width:92px;padding:0 14px;border:0;border-radius:13px;color:#17141b;background:#e8b449;font-size:12px;font-weight:900}
+.math-answer-form button:disabled{opacity:.55}
+.maths-game-panel{position:relative}
+.maths-game-panel.math-correct{animation:mathDrop .55s ease}
+.maths-game-panel.math-correct #maths-game-question{color:#a6ffb9;text-shadow:0 0 22px #39d86b99}
+.maths-game-panel.math-wrong{animation:mathShake .35s ease}
+.maths-game-panel.math-wrong #maths-game-question{color:#ff8c9a}
+@keyframes mathDrop{0%{transform:translateY(-24px);filter:brightness(1.8)}100%{transform:translateY(0);filter:brightness(1)}}
+@keyframes mathShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.maths-confetti{position:absolute;inset:12% 0 35%;overflow:hidden;pointer-events:none}
+.maths-confetti i{position:absolute;top:-12px;left:calc(6% + var(--i)*6.6%);width:7px;height:12px;border-radius:2px;background:hsl(calc(var(--i)*25),85%,65%);animation:mathConfetti .9s ease-out forwards;animation-delay:calc(var(--i)*.018s)}
+@keyframes mathConfetti{to{transform:translateY(250px) rotate(520deg);opacity:0}}
+.math-track-label{display:block;margin:14px 0 7px;color:#c8c6d9;font-size:10px;font-weight:800;letter-spacing:.16em;text-align:left}
+#focus-music-screen select{font-size:16px;min-height:48px}
+.music-cover{background:radial-gradient(circle at 25% 20%,#d9adff55,transparent 35%),radial-gradient(circle at 80% 75%,#ffb84d55,transparent 40%),linear-gradient(145deg,#252943,#4a345f)}
+.leaderboard-home-button:active{transform:scale(.94)}
+@media(max-width:390px){.topbar-right{gap:6px}.day-chip{padding:7px 9px}.leaderboard-home-button{width:35px;height:35px;flex-basis:35px}.profile-card-focus{gap:14px;padding:17px}.profile-photo-button{width:78px;height:78px;flex-basis:78px}.math-answer-form input{height:56px}}
