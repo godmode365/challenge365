@@ -142,8 +142,6 @@
       const nav = event.target.closest('[data-nav]');
       if (nav) { event.preventDefault(); showPage(nav.dataset.nav); return; }
       if (event.target.closest('.profile-shortcut')) showPage('profile');
-      if (event.target.closest('#profile-chat-open')) { const chat=$('#profile-chat-screen'); if(chat)chat.hidden=false; }
-      if (event.target.closest('#profile-chat-close')) { const chat=$('#profile-chat-screen'); if(chat)chat.hidden=true; showPage('profile'); }
     });
     window.addEventListener('hashchange',() => {
       const page = location.hash.replace('#','');
@@ -736,48 +734,6 @@
       }catch(error){if(error.name!=='AbortError')showToast('Share unavailable. Try Download poster.');}
     });
   }
-  function initBackupRestore(){
-    const input=$('#restore-file');
-    const backupKeys=['my-life-secret-pin-v1','my-life-instagram-id-v1','my-life-system-theme','my-life-intro-seen-date-v1'];
-    $('#backup-button')?.addEventListener('click',()=>{
-      if(!state)return;
-      const savedSettings={};
-      backupKeys.forEach(key=>{try{const value=localStorage.getItem(key);if(value!==null)savedSettings[key]=value;}catch(_){}});
-      const payload={format:'my-life-system-backup',version:2,exportedAt:new Date().toISOString(),state,localStorage:savedSettings};
-      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-      const url=URL.createObjectURL(blob),a=document.createElement('a');
-      a.href=url;a.download='my-life-system-backup.json';a.style.display='none';
-      document.body.appendChild(a);a.click();a.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),1000);
-      showToast('Backup downloaded.');
-    });
-    $('#restore-button')?.addEventListener('click',()=>{if(input){input.value='';input.click();}});
-    input?.addEventListener('change',async()=>{
-      const file=input.files?.[0];if(!file)return;
-      try{
-        const payload=JSON.parse(await file.text());
-        const restored=payload&&payload.format==='my-life-system-backup'?payload.state:payload;
-        const valid=restored&&restored.account&&typeof restored.account.name==='string'&&typeof restored.account.password==='string'&&restored.days&&typeof restored.days==='object'&&Number.isFinite(Number(restored.totalXP))&&Number(restored.totalXP)>=0&&typeof restored.createdAt==='string'&&Object.values(restored.days).every(day=>day&&Array.isArray(day.tasks)&&day.tasks.length===12&&day.tasks.every(value=>typeof value==='boolean')&&Array.isArray(day.earnedTasks)&&day.earnedTasks.length===12);
-        if(!valid){showToast('Invalid backup. Nothing changed.');return;}
-        if(!confirm('Restore this backup and replace saved progress and backed-up settings on this device? This cannot be undone.'))return;
-        state=restored;
-        saveAppState();
-        const settings=payload&&payload.format==='my-life-system-backup'&&payload.localStorage&&typeof payload.localStorage==='object'?payload.localStorage:{};
-        backupKeys.forEach(key=>{if(Object.prototype.hasOwnProperty.call(settings,key)&&typeof settings[key]==='string'){try{localStorage.setItem(key,settings[key]);}catch(_){}}});
-        const theme=localStorage.getItem('my-life-system-theme');
-        if(['green','blue','purple','yellow'].includes(theme||'')){
-          document.body.dataset.theme=theme;
-          const themeColors={green:'#65d6a0',blue:'#8292ff',purple:'#bd91ff',yellow:'#e7c45f'};const themeMeta=$('meta[name="theme-color"]');if(themeMeta)themeMeta.setAttribute('content',themeColors[theme]);
-          $$('.theme-swatch').forEach(button=>button.classList.toggle('is-selected',button.classList.contains('theme-'+theme)));
-        }
-        const instagram=$('#instagram-id-input');
-        if(instagram)instagram.value=localStorage.getItem('my-life-instagram-id-v1')||'@itz_vicky_empire';
-        refreshReview();updateDashboard();renderProgress();
-        showToast('Backup restored.');
-      }catch(_){showToast('Could not read backup. Nothing changed.');}
-      finally{input.value='';}
-    });
-  }
   function renderProgress(){renderCalendar();renderGraphs();renderBadges();}
   function initInstall() {
     installButton = $('#install-button');
@@ -1168,14 +1124,14 @@
   }
   function updateProfileIdentity(){
     if(!state)return;
-    const name=String(state.account?.name||'Player').trim()||'Player',xp=calculateXP(),level=calculateLevel();
-    const start=new Date((state.createdAt||todayKey())+'T00:00:00'),now=new Date(todayKey()+'T00:00:00');
-    const dayNumber=Math.min(365,Math.max(1,Math.floor((now-start)/86400000)+1));
+    const name=String(state.account?.name||'Player').trim()||'Player';
+    const dayNumber=leaderboardDayNumber();
     const set=(id,value)=>{const node=$('#'+id);if(node)node.textContent=String(value);};
-    set('profile-name',name);set('profile-photo-initial',Array.from(name)[0].toUpperCase());set('profile-level',level.level);
-    set('profile-day-text','Day '+String(dayNumber).padStart(2,'0')+' - Beast Mode');set('profile-day-pill','DAY '+String(dayNumber).padStart(2,'0'));set('profile-streak',calculateStreak());
-    set('profile-xp',xp.toLocaleString('en-IN'));set('profile-progress-label','Level '+level.level);set('profile-progress-value',level.progress);
-    const fill=$('#profile-progress-fill');if(fill)fill.style.width=level.progress+'%';
+    set('profile-name',name);set('profile-photo-initial',Array.from(name)[0].toUpperCase());
+    set('profile-day-pill','DAY '+String(dayNumber));
+    set('profile-xp',calculateXP().toLocaleString('en-IN'));
+    const completed=Object.values(state.days||{}).filter(day=>day&&day.tasks&&day.tasks.length===12&&day.tasks.every(Boolean)).length;
+    set('profile-day-completed',completed);
     const instagram=$('#instagram-id-input'),summary=$('#profile-instagram-summary');
     if(summary)summary.textContent=(instagram&&instagram.value.trim())||getInstagramId()||'Add your Instagram ID';
   }
@@ -1309,205 +1265,66 @@
       else if(id==='leaderboard')$('#leaderboard-screen').hidden=true;
     }));
     const currentId=getLeaderboardPlayerId();
-    const board=$('#leaderboard-screen'),boardRows=$('#leaderboard-list'),podium=$('#leaderboard-podium'),status=$('#leaderboard-status');
-    let leaderboardJoined=false;
-    const syncLeaderboardActions=()=>{const join=$('#leaderboard-join'),leave=$('#leaderboard-leave'),joined=leaderboardJoined;if(join)join.hidden=joined;if(leave)leave.hidden=!joined;const joinedNote=$('#leaderboard-joined-note');if(joinedNote)joinedNote.hidden=!joined;};
-    const setLeaderboardJoined=joined=>{leaderboardJoined=!!joined;if(leaderboardJoined)localStorage.setItem('mls-leaderboard-joined','1');else localStorage.removeItem('mls-leaderboard-joined');syncLeaderboardActions();};
-    const renderEmptyBoard=()=>{podium.replaceChildren();boardRows.replaceChildren();const empty=document.createElement('div');empty.className='leaderboard-empty';const title=document.createElement('strong');title.textContent='No players yet.';const sub=document.createElement('span');sub.textContent='Be the first to join.';empty.append(title,sub);podium.appendChild(empty);status.textContent='No players yet. Be the first to join.';syncLeaderboardActions();};
+    const board=$('#leaderboard-screen'),boardRows=$('#leaderboard-list'),status=$('#leaderboard-status');
+    let leaderboardJoined=false,leaderboardRequest=0;
+    const syncLeaderboardActions=()=>{const join=$('#leaderboard-join'),leave=$('#leaderboard-leave');if(join)join.hidden=leaderboardJoined;if(leave)leave.hidden=!leaderboardJoined;};
+    const setLeaderboardJoined=value=>{leaderboardJoined=!!value;if(leaderboardJoined)localStorage.setItem('mls-leaderboard-joined','1');else localStorage.removeItem('mls-leaderboard-joined');syncLeaderboardActions();};
     const initials=name=>Array.from(String(name||'P').trim()||'P')[0].toUpperCase();
-    const weekLabel=()=>{const now=new Date(),day=(now.getDay()+6)%7,start=new Date(now);start.setDate(now.getDate()-day);const end=new Date(start);end.setDate(start.getDate()+6);const fmt=d=>d.toLocaleDateString('en-IN',{month:'short',day:'numeric'});const date=$('#leaderboard-date');if(date)date.textContent='THIS WEEK  •  '+fmt(start)+' – '+fmt(end);};
+    const renderEmptyBoard=message=>{boardRows.replaceChildren();status.textContent=message||'No players yet. Be the first to join.';setLeaderboardJoined(false);};
+    const starsFor=points=>Math.max(0,Math.min(5,points>=90?5:points>=70?4:points>=50?3:points>=30?2:points>0?1:0));
     const renderBoardRows=rows=>{
-      podium.replaceChildren();boardRows.replaceChildren();
-      rows.slice(0,3).forEach((row,index)=>{
-        const rank=index+1,item=document.createElement('article');item.className='podium-person lb2-person rank-'+rank+(row.id===currentId?' is-current-player':'');
-        const crown=document.createElement('span');crown.className='podium-crown lb2-crown';crown.textContent=rank===1?'♛':'';crown.setAttribute('aria-hidden','true');
-        const avatar=document.createElement('div');avatar.className='podium-avatar lb2-avatar';if(row.avatar){const photo=document.createElement('img');photo.src=row.avatar;photo.alt='';photo.loading='lazy';avatar.appendChild(photo);}else avatar.textContent=initials(row.name);
-        const name=document.createElement('strong');name.textContent=String(row.name||'Player');name.className='lb2-name';
-        const instagram=document.createElement('small');instagram.className='podium-instagram lb2-instagram';instagram.textContent=row.instagram||'';
-        const level=document.createElement('small');level.className='podium-level lb2-day';level.textContent='Day '+Number(row.day||1);
-        const streak=document.createElement('span');streak.className='podium-streak lb2-streak';streak.textContent=Number(row.streak||0)+' day';
-        const xp=document.createElement('span');xp.className='podium-xp lb2-xp';xp.textContent=Number(row.xp||0).toLocaleString('en-IN')+' XP';
-        const block=document.createElement('b');block.className='podium-block lb2-rankbox';block.innerHTML=rank+'<small>'+(rank===1?'ST':rank===2?'ND':'RD')+'</small>';
-        item.append(crown,avatar,name,instagram,level,streak,xp,block);podium.appendChild(item);
-      });
-      rows.slice(3).forEach((row,index)=>{
-        const item=document.createElement('article');item.className='leaderboard-row lb2-row'+(row.id===currentId?' is-current-player':'');
-        const rank=document.createElement('b');rank.className='leaderboard-rank';rank.textContent=String(index+4);
-        const avatar=document.createElement('span');avatar.className='leaderboard-avatar lb2-list-avatar';if(row.avatar){const photo=document.createElement('img');photo.src=row.avatar;photo.alt='';photo.loading='lazy';avatar.appendChild(photo);}else avatar.textContent=initials(row.name);
-        const person=document.createElement('span');person.className='leaderboard-person';
+      boardRows.replaceChildren();
+      rows.forEach((row,index)=>{
+        const points=Math.max(0,Number(row.xp)||0),rank=index+1,item=document.createElement('article');
+        item.className='leaderboard-v3-row'+(String(row.id)===String(currentId)?' is-current-player':'');
+        const place=document.createElement('b');place.className='leaderboard-v3-rank';place.textContent=rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':String(rank);
+        const avatar=document.createElement('span');avatar.className='leaderboard-v3-avatar';
+        if(row.avatar){const img=document.createElement('img');img.src=row.avatar;img.alt='';img.loading='lazy';avatar.appendChild(img);}else avatar.textContent=initials(row.name);
+        const person=document.createElement('span');person.className='leaderboard-v3-person';
         const name=document.createElement('strong');name.textContent=String(row.name||'Player');
-        const instagram=document.createElement('small');instagram.className='leaderboard-instagram';instagram.textContent=row.instagram||'';
-        const level=document.createElement('small');level.textContent='Day '+Number(row.day||1);person.append(name,instagram,level);
-        const streak=document.createElement('span');streak.className='leaderboard-row-streak';streak.textContent='🔥 '+Number(row.streak||0);
-        const xp=document.createElement('b');xp.className='leaderboard-row-xp';xp.textContent='ϟ '+Number(row.xp||0).toLocaleString('en-IN')+' XP';
-        item.append(rank,avatar,person,streak,xp);boardRows.appendChild(item);
+        const instagram=document.createElement('small');instagram.textContent='◎ '+String(row.instagram||'');
+        const day=document.createElement('small');day.textContent='▦ Day '+Number(row.day||1);
+        person.append(name,instagram,day);
+        const rating=document.createElement('span');rating.className='leaderboard-v3-stars';rating.textContent='★'.repeat(starsFor(points))+'☆'.repeat(5-starsFor(points));
+        const score=document.createElement('b');score.className='leaderboard-v3-points';score.textContent=points.toLocaleString('en-IN')+'\nPoints';
+        item.append(place,avatar,person,rating,score);boardRows.appendChild(item);
       });
-      status.textContent=rows.some(row=>row.id===currentId)?'You’re on the leaderboard':'';syncLeaderboardActions();
+      status.textContent='';
     };
-    let leaderboardRequest=0;
-    async function loadLeaderboard(tab){
-      // Fail closed while the database is checked: a saved flag alone never proves membership.
-      setLeaderboardJoined(false);
-      $('[data-board-tab]').forEach(b=>b.classList.toggle('active',b.dataset.boardTab===tab));weekLabel();const request=++leaderboardRequest;
-      status.textContent='Loading players…';podium.replaceChildren();boardRows.replaceChildren();
-      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+    async function loadLeaderboard(){
+      setLeaderboardJoined(false);renderEmptyBoard('Loading players…');
+      const request=++leaderboardRequest,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);
       try{
-        const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?select=id,name,instagram,avatar,xp,streak,day,week_xp,updated_at&limit=500',{headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey},signal:controller.signal});
-        if(!response.ok)throw new Error('load');let rows=await response.json();if(request!==leaderboardRequest)return;
-        const ownRow=rows.some(row=>String(row.id)===String(currentId));
-        // Database presence is authoritative; stale local flags cannot keep a deleted player joined.
-        setLeaderboardJoined(ownRow);
-        const unique=new Map();rows.forEach(row=>{const key=String(row.name||'').trim().toLowerCase(),old=unique.get(key);if(!old||String(row.updated_at||'')>String(old.updated_at||''))unique.set(key,row);});rows=Array.from(unique.values());
-        const metric=tab==='xp'?'xp':tab==='week'?'week_xp':'streak';rows.sort((a,b)=>(Number(b[metric])||0)-(Number(a[metric])||0)||(Number(b.xp)||0)-(Number(a.xp)||0)||(Number(b.day)||0)-(Number(a.day)||0));
-        if(!rows.length){setLeaderboardJoined(false);renderEmptyBoard();return;}renderBoardRows(rows);
-      }catch(_){if(request===leaderboardRequest){setLeaderboardJoined(false);renderEmptyBoard();status.textContent='Check internet and try again.';}}
+        const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?select=id,name,instagram,avatar,xp,day,updated_at&limit=500',{headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey},signal:controller.signal});
+        if(!response.ok)throw new Error('load');
+        const result=await response.json();if(request!==leaderboardRequest)return;
+        const rows=Array.isArray(result)?result:[];
+        const ownRow=rows.some(row=>String(row.id)===String(currentId));setLeaderboardJoined(ownRow);
+        rows.sort((a,b)=>(Number(b.xp)||0)-(Number(a.xp)||0)||(Number(b.day)||0)-(Number(a.day)||0));
+        if(!rows.length){renderEmptyBoard('No players yet. Be the first to join.');return;}
+        renderBoardRows(rows);
+      }catch(_){if(request===leaderboardRequest)renderEmptyBoard('Could not load players. You can still join.');}
       finally{clearTimeout(timer);}
     }
-    $('#leaderboard-open')?.addEventListener('click',()=>{
-      board.hidden=false;
-      setLeaderboardJoined(false);
-      loadLeaderboard('streak');
-    });
-    $$('[data-board-tab]').forEach(button=>button.addEventListener('click',()=>loadLeaderboard(button.dataset.boardTab)));
+    $('#leaderboard-open')?.addEventListener('click',()=>{board.hidden=false;loadLeaderboard();});
     $('#leaderboard-join')?.addEventListener('click',async()=>{
-      const name=String(state?.account?.name||'').trim();if(!name){showToast('Sign in to join the leaderboard.');return;}
+      const name=String(state?.account?.name||'').trim();if(!name){showToast('Please sign in first.');return;}
       const button=$('#leaderboard-join');if(button){button.disabled=true;button.textContent='Joining…';}
-      try{await upsertLeaderboardPlayer();setLeaderboardJoined(true);localStorage.removeItem('mls-leaderboard-hidden');showToast('You’re on the leaderboard.');await loadLeaderboard(document.querySelector('[data-board-tab].active')?.dataset.boardTab||'streak');}
-      catch(_){showToast('Check internet and try again.');}
-      finally{if(button){button.disabled=false;button.innerHTML='♜ &nbsp; Join Leaderboard <span>›</span>';}}
+      try{await upsertLeaderboardPlayer();setLeaderboardJoined(true);await loadLeaderboard();}catch(_){setLeaderboardJoined(false);showToast('Could not join. Check your connection.');}
+      finally{if(button){button.disabled=false;button.textContent='Join Leaderboard　→';}}
     });
-    $('#leaderboard-leave')?.addEventListener('click',async()=>{if(!confirm('Leave the leaderboard? Your entry will be deleted.'))return;const button=$('#leaderboard-leave');if(button)button.disabled=true;try{const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?id=eq.'+encodeURIComponent(getLeaderboardPlayerId()),{method:'DELETE',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,Prefer:'return=minimal'}});if(!response.ok)throw Error('delete');setLeaderboardJoined(false);localStorage.removeItem('mls-leaderboard-hidden');showToast('You left the leaderboard.');await loadLeaderboard(document.querySelector('[data-board-tab].active')?.dataset.boardTab||'streak');}catch(_){showToast('Check internet and try again.');}finally{if(button)button.disabled=false;}});
+    $('#leaderboard-leave')?.addEventListener('click',async()=>{
+      if(!confirm('Leave the leaderboard? Your entry will be deleted.'))return;
+      const button=$('#leaderboard-leave');if(button)button.disabled=true;
+      try{
+        const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?id=eq.'+encodeURIComponent(getLeaderboardPlayerId()),{method:'DELETE',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,Prefer:'return=minimal'}});
+        if(!response.ok)throw Error('delete');setLeaderboardJoined(false);renderEmptyBoard('You left the leaderboard.');await loadLeaderboard();
+      }catch(_){showToast('Could not leave. Check your connection.');}
+      finally{if(button)button.disabled=false;}
+    });
+
   }
 
-
-  function initFriendsChat(){
-    const screen=$('#profile-chat-screen'),listView=$('#friends-list-view'),threadView=$('#friends-thread-view'),list=$('#friends-list'),listStatus=$('#friends-list-status'),threadStatus=$('#friends-thread-status'),messages=$('#friends-message-list'),input=$('#friends-message-input'),compose=$('#friends-compose');
-    if(!screen||!listView||!threadView||!list||!messages||!compose)return;
-    let selectedFriend=null,pollTimer=null,pollBusy=false,lastMessageKey='',nearBottom=true,requestSerial=0,unreadTimer=null,unreadBusy=false;const READ_KEY='mls-chat-last-read-v1',NOTIFIED_KEY='mls-chat-last-notified-v1';let unreadByFriend={};
-    const api=LEADERBOARD_CONFIG.url+'/rest/v1/';
-    const headers={apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey};
-    const me=()=>getLeaderboardPlayerId();
-    const myName=()=>String(state?.account?.name||'').trim()||'Player';
-    const setStatus=(el,value)=>{if(el)el.textContent=value||'';};
-    const readMap=()=>{try{return JSON.parse(localStorage.getItem(READ_KEY)||'{}')||{};}catch(_){return {};}};
-    const setBadge=(el,count)=>{if(!el)return;el.textContent=count>9?'9+':String(count);el.hidden=!count;};
-    const paintUnread=()=>{const total=Object.values(unreadByFriend).reduce((a,b)=>a+b,0);setBadge($('#profile-bell-unread'),total);setBadge($('#profile-nav-unread'),total);list.querySelectorAll('[data-friend-id]').forEach(row=>{const n=unreadByFriend[row.dataset.friendId]||0;let badge=row.querySelector('.chat2-unread-badge');if(n&&!badge){badge=document.createElement('i');badge.className='chat2-unread-badge';row.appendChild(badge);}if(badge){badge.textContent=n>9?'9+':String(n);badge.hidden=!n;}row.classList.toggle('chat2-has-unread',n>0);const preview=row.querySelector('.chat2-last-preview');if(preview){preview.textContent=n?String(n)+' unread message'+(n===1?'':'s'):'';preview.hidden=!n;}const name=row.querySelector('.friends-list-copy strong');if(name)name.style.fontWeight=n?'800':'';});};
-    const chatIsOpenFor=id=>!screen.hidden&&!threadView.hidden&&selectedFriend&&String(selectedFriend.id)===String(id);
-    async function refreshUnread(notify=true){
-      if(unreadBusy||document.visibilityState==='hidden'||localStorage.getItem('mls-leaderboard-joined')!=='1')return;
-      unreadBusy=true;
-      try{
-        const rows=await request('messages?select=id,sender_id,created_at&receiver_id=eq.'+encodeURIComponent(me())+'&order=created_at.desc&limit=1000');
-        const read=readMap(),counts={},newest={};
-        (Array.isArray(rows)?rows:[]).forEach(row=>{const sender=String(row.sender_id||'');if(!sender||sender===String(me())||chatIsOpenFor(sender))return;const stamp=Date.parse(row.created_at||'')||0;if(stamp<=(Date.parse(read[sender]||'')||0))return;counts[sender]=(counts[sender]||0)+1;if(!newest[sender]||stamp>(Date.parse(newest[sender].created_at)||0))newest[sender]=row;});
-        unreadByFriend=counts;paintUnread();
-        if(notify&&'Notification'in window&&Notification.permission==='granted'){
-          let seen={};try{seen=JSON.parse(localStorage.getItem(NOTIFIED_KEY)||'{}')||{};}catch(_){}
-          for(const id of Object.keys(newest)){const row=newest[id];if(seen[id]===String(row.id)||chatIsOpenFor(id))continue;try{const detail=await request('messages?select=id,sender_name,message&id=eq.'+encodeURIComponent(row.id)+'&limit=1');const item=Array.isArray(detail)?detail[0]:null;if(item)new Notification(String(item.sender_name||'New message'),{body:String(item.message||'').slice(0,120),tag:'mls-chat-'+id});seen[id]=String(row.id);}catch(_){}}
-          try{localStorage.setItem(NOTIFIED_KEY,JSON.stringify(seen));}catch(_){}
-        }
-      }catch(_){}
-      finally{unreadBusy=false;}
-    }
-    const markFriendRead=id=>{const read=readMap();read[String(id)]=new Date().toISOString();try{localStorage.setItem(READ_KEY,JSON.stringify(read));}catch(_){}delete unreadByFriend[String(id)];paintUnread();};
-    const stopPolling=()=>{if(pollTimer){clearInterval(pollTimer);pollTimer=null;}pollBusy=false;};
-    const close=()=>{stopPolling();requestSerial++;selectedFriend=null;input.blur();screen.hidden=true;listView.hidden=false;threadView.hidden=true;messages.replaceChildren();setStatus(listStatus,'');refreshUnread(false);};
-    const scrollIfNear=()=>{if(nearBottom)messages.scrollTop=messages.scrollHeight;};
-    messages.addEventListener('scroll',()=>{nearBottom=messages.scrollHeight-messages.scrollTop-messages.clientHeight<100;});
-    const timeLabel=value=>{const date=new Date(value);return Number.isNaN(date.getTime())?'':date.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});};
-    const avatar=(name)=>String(name||'P').trim().charAt(0).toUpperCase()||'P';
-    async function request(path,options={}){
-      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
-      try{const response=await fetch(api+path,{...options,headers:{...headers,...(options.headers||{})},signal:controller.signal});if(!response.ok)throw new Error('request');if(response.status===204)return null;const body=await response.text();if(!body)return null;try{return JSON.parse(body);}catch(_){return null;}}
-      finally{clearTimeout(timer);}
-    }
-    function showEmpty(text,join){
-      list.replaceChildren();const empty=document.createElement('div');empty.className='friends-list-empty';empty.textContent=text;list.appendChild(empty);
-      if(join){const button=document.createElement('button');button.className='friends-join-button';button.type='button';button.textContent='Open Leaderboard';button.addEventListener('click',()=>{close();$('#leaderboard-open')?.click();});list.appendChild(button);}
-    }
-    async function loadFriends(){
-      stopPolling();selectedFriend=null;listView.hidden=false;threadView.hidden=true;list.replaceChildren();setStatus(listStatus,'Loading friends…');
-      if(localStorage.getItem('mls-leaderboard-joined')!=='1'){setStatus(listStatus,'');showEmpty('Join Leaderboard first to chat with friends.',true);return;}
-      try{
-        let rows;try{rows=await request('players?select=id,name,instagram,avatar,streak,day&limit=250');}catch(_){rows=await request('players?select=id,name,instagram,streak,day&limit=250');}
-        const friends=(Array.isArray(rows)?rows:[]).filter(row=>String(row.id)!==String(me()));
-        setStatus(listStatus,'');
-        if(!friends.length){showEmpty('No friends yet. Share the app and ask your friend to join Leaderboard.',false);return;}
-        list.replaceChildren();
-        friends.forEach(friend=>{
-          const button=document.createElement('button');button.type='button';button.className='friends-list-row chat2-friend-row';button.dataset.friendId=String(friend.id);
-          const avatarEl=document.createElement('span');avatarEl.className='friends-avatar chat2-avatar';if(friend.avatar){const photo=document.createElement('img');photo.src=friend.avatar;photo.alt='';photo.loading='lazy';avatarEl.appendChild(photo);}else avatarEl.textContent=avatar(friend.name);
-          const copy=document.createElement('span');copy.className='friends-list-copy';
-          const name=document.createElement('strong');name.textContent=String(friend.name||'Player');
-          const detail=document.createElement('small');detail.textContent=[friend.instagram||'','Day '+Number(friend.day||1),Number(friend.streak||0)+' day streak'].filter(Boolean).join(' · ');
-          copy.append(name,detail);const preview=document.createElement('small');preview.className='chat2-last-preview';preview.hidden=true;copy.appendChild(preview);const arrow=document.createElement('span');arrow.className='friends-list-arrow';arrow.textContent='›';button.append(avatarEl,copy,arrow);const unreadCount=unreadByFriend[String(friend.id)]||0;if(unreadCount){const badge=document.createElement('i');badge.className='chat2-unread-badge';badge.textContent=unreadCount>9?'9+':String(unreadCount);button.appendChild(badge);preview.textContent=unreadCount+' unread message'+(unreadCount===1?'':'s');preview.hidden=false;name.style.fontWeight='800';}
-          button.addEventListener('click',()=>openThread(friend));list.appendChild(button);
-        });
-      }catch(_){setStatus(listStatus,'Check internet and try again.');showEmpty('Could not load friends. Reopen chat to retry.',false);}
-    }
-    function renderMessages(rows,force){
-      const wasNear=messages.scrollHeight-messages.scrollTop-messages.clientHeight<100;
-      const key=rows.map(row=>String(row.id||row.created_at)+':'+String(row.message)).join('|');
-      if(!force&&key===lastMessageKey)return;
-      lastMessageKey=key;messages.replaceChildren();
-      if(!rows.length){const empty=document.createElement('div');empty.className='friends-thread-empty';empty.textContent='Say hello to start chatting.';messages.appendChild(empty);}
-      rows.forEach(row=>{
-        const bubble=document.createElement('article');bubble.className='friends-message '+(String(row.sender_id)===String(me())?'mine':'theirs');
-        const body=document.createElement('div');body.textContent=String(row.message||'');const time=document.createElement('time');time.textContent=timeLabel(row.created_at);bubble.append(body,time);messages.appendChild(bubble);
-      });
-      nearBottom=wasNear||force;scrollIfNear();
-    }
-    async function fetchThread(serial,force=false){
-      if(!selectedFriend||serial!==requestSerial||pollBusy)return;
-      pollBusy=true;
-      try{
-        const mine=encodeURIComponent(me()),friend=encodeURIComponent(selectedFriend.id);
-        const filter='(and(sender_id.eq.'+mine+',receiver_id.eq.'+friend+'),and(sender_id.eq.'+friend+',receiver_id.eq.'+mine+'))';
-        const rows=await request('messages?select=id,sender_id,sender_name,receiver_id,message,created_at&or='+encodeURIComponent(filter)+'&order=created_at.asc&limit=500');
-        if(serial===requestSerial&&selectedFriend)renderMessages(Array.isArray(rows)?rows:[],force);
-        setStatus(threadStatus,'');
-      }catch(_){if(serial===requestSerial)setStatus(threadStatus,'Check internet and try again.');}
-      finally{pollBusy=false;}
-    }
-    function startPolling(serial){stopPolling();pollTimer=setInterval(()=>{if(screen.hidden||threadView.hidden||!selectedFriend){stopPolling();return;}fetchThread(serial);},3000);}
-    async function openThread(friend){
-      stopPolling();requestSerial++;const serial=requestSerial;selectedFriend=friend;markFriendRead(friend.id);lastMessageKey='';
-      listView.hidden=true;threadView.hidden=false;messages.replaceChildren();
-      const threadAvatar=$('#friends-thread-avatar');threadAvatar.className='friends-avatar chat2-avatar';threadAvatar.replaceChildren();if(friend.avatar){const photo=document.createElement('img');photo.src=friend.avatar;photo.alt='';threadAvatar.appendChild(photo);}else threadAvatar.textContent=avatar(friend.name);$('#friends-thread-name').textContent=String(friend.name||'Player');$('#friends-thread-instagram').textContent=friend.instagram?String(friend.instagram):'';
-      setStatus(threadStatus,'Loading messages…');nearBottom=true;
-      await fetchThread(serial,true);if(serial===requestSerial&&selectedFriend)startPolling(serial);
-    }
-    $('#profile-chat-open')?.addEventListener('click',()=>{screen.hidden=false;loadFriends();refreshUnread(false);});
-    const permissionButton=document.createElement('button');permissionButton.type='button';permissionButton.className='chat2-notification-permission';permissionButton.textContent='Turn on notifications';permissionButton.hidden=!('Notification'in window)||Notification.permission!=='default';permissionButton.addEventListener('click',async()=>{try{const result=await Notification.requestPermission();permissionButton.hidden=result!=='default';if(result==='granted')refreshUnread(false);}catch(_){permissionButton.hidden=true;}});
-    const chatTitle=$('#friends-list-view')?.querySelector('.friends-chat-section-title');if(chatTitle&&!permissionButton.isConnected)chatTitle.appendChild(permissionButton);
-    input.setAttribute('type','text');input.setAttribute('name','chatmessage');input.setAttribute('autocomplete','off');input.setAttribute('autocorrect','off');input.setAttribute('autocapitalize','sentences');input.setAttribute('spellcheck','false');input.setAttribute('inputmode','text');input.setAttribute('data-lpignore','true');input.setAttribute('data-form-type','other');
-    const startUnreadChecks=()=>{if(unreadTimer)clearInterval(unreadTimer);unreadTimer=setInterval(()=>{if(document.visibilityState==='visible')refreshUnread(true);},15000);};
-    const stopUnreadChecks=()=>{if(unreadTimer){clearInterval(unreadTimer);unreadTimer=null;}};
-    refreshUnread(false);if(document.visibilityState==='visible')startUnreadChecks();
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){refreshUnread(true);startUnreadChecks();}else stopUnreadChecks();});
-    window.addEventListener('focus',()=>{if(document.visibilityState==='visible')refreshUnread(true);});
-    $('#profile-chat-close')?.addEventListener('click',close);
-    $('#friends-chat-back')?.addEventListener('click',()=>{if(selectedFriend){stopPolling();requestSerial++;selectedFriend=null;messages.replaceChildren();threadView.hidden=true;listView.hidden=false;loadFriends();refreshUnread(false);}else close();});
-    $('#friends-retry')?.addEventListener('click',loadFriends);
-    compose.classList.add('chat2-composer');threadView.classList.add('chat2-thread');messages.classList.add('chat2-messages');input.classList.add('chat2-input');
-    compose.addEventListener('submit',async event=>{
-      event.preventDefault();const textValue=input.value.trim();if(!textValue||!selectedFriend)return;
-      const friend=selectedFriend,button=$('#friends-send-button');button.disabled=true;
-      const optimistic={id:'local-'+Date.now(),sender_id:me(),sender_name:myName(),receiver_id:friend.id,message:textValue,created_at:new Date().toISOString()};
-      const current=[...messages.querySelectorAll('.friends-message')].map(el=>({}));void current;
-      const bubble=document.createElement('article');bubble.className='friends-message mine';const body=document.createElement('div');body.textContent=textValue;const time=document.createElement('time');time.textContent=timeLabel(optimistic.created_at);bubble.append(body,time);
-      const empty=messages.querySelector('.friends-thread-empty');if(empty)empty.remove();messages.appendChild(bubble);messages.scrollTop=messages.scrollHeight;nearBottom=true;input.value='';
-      try{
-        await request('messages',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({sender_id:me(),sender_name:myName(),receiver_id:friend.id,message:textValue})});
-        lastMessageKey='';setStatus(threadStatus,'');const serial=requestSerial;await fetchThread(serial,true);
-      }catch(_){setStatus(threadStatus,'Message could not send. Check internet and try again.');}
-      finally{button.disabled=false;}
-    });
-    const syncViewport=()=>{if(!screen.hidden&&threadView&&!threadView.hidden){const vv=window.visualViewport;if(vv)screen.style.setProperty('--chat-visible-height',Math.round(vv.height)+'px');}};
-    window.visualViewport?.addEventListener('resize',syncViewport);
-    screen.addEventListener('transitionend',syncViewport);
-    window.addEventListener('pagehide',()=>{if(unreadTimer)clearInterval(unreadTimer);stopPolling();},{once:true});
-  }
 
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
@@ -1521,7 +1338,6 @@
     safeInit('complete-day',initCompleteDay);
     safeInit('calendar',initCalendar);
     safeInit('auth',initAuth);
-    safeInit('backup-restore',initBackupRestore);
     safeInit('logout',initLogout);
     safeInit('images',initImages);
     safeInit('timer',initTimer);
@@ -1529,7 +1345,6 @@
     safeInit('maths',initMaths);
     safeInit('share-app',initShareApp);
     safeInit('profile-photo',initProfilePhoto);
-    safeInit('friends-chat',initFriendsChat);
     safeInit('focus-full-screens',initFocusFullScreens);
     safeInit('secret',initSecret);
     safeInit('boss',initBoss);
