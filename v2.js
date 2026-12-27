@@ -1151,7 +1151,7 @@
   }
   function leaderboardWeekXP(){
     let total=0;const today=new Date(todayKey()+'T00:00:00');
-    for(let i=0;i<7;i++){const d=new Date(today);d.setDate(today.getDate()-i);const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')).join('-');const entry=state?.days?.[key];if(entry)total+=xpEarnedOn(entry);}
+    for(let i=0;i<7;i++){const d=new Date(today);d.setDate(today.getDate()-i);const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');const entry=state?.days?.[key];if(entry)total+=xpEarnedOn(entry);}
     return Math.max(0,total);
   }
   function leaderboardPlayerPayload(){
