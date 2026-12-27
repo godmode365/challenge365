@@ -202,7 +202,7 @@
     const foot = $$('.progress-foot span');
     if (foot[0]) foot[0].textContent = 'LEVEL '+String(level.level).padStart(2,'0');
     if (foot[1]) foot[1].textContent = 'LEVEL '+String(level.level+1).padStart(2,'0');
-    updateDayCounter(); updateTaskRows(); updateWaterUI(); updateTaskFocus(); renderProgress();
+    updateDayCounter(); updateTaskRows(); updateWaterUI(); updateTaskFocus(); renderProgress(); updateProfileIdentity();
   }
   function updateTaskRows() {
     const day = getDay(), rows = $$('.task-row',$('#daily-task-list')||document);
@@ -1130,6 +1130,91 @@
       document.dispatchEvent(new Event('app:logout'));
     });
   }
+
+  const LEADERBOARD_CONFIG={url:'',anonKey:''};
+  function updateProfileIdentity(){
+    if(!state)return;
+    const name=String(state.account?.name||'Player').trim()||'Player';
+    const title=$('#profile-name'),initial=$('#profile-photo-initial');
+    if(title)title.textContent=name;
+    if(initial)initial.textContent=Array.from(name)[0].toUpperCase();
+  }
+  function initProfilePhoto(){
+    const button=$('#profile-photo-button'),input=$('#profile-photo-input'),preview=$('#profile-photo-preview'),initial=$('#profile-photo-initial');
+    if(!button||!input||!preview||!initial)return;
+    const dbOpen=()=>new Promise((resolve,reject)=>{const req=indexedDB.open('mls-profile-photo-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('photos');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+    const show=blob=>{if(!blob)return;const url=URL.createObjectURL(blob);preview.onload=()=>URL.revokeObjectURL(url);preview.src=url;preview.hidden=false;initial.hidden=true;};
+    dbOpen().then(db=>{const tx=db.transaction('photos','readonly'),req=tx.objectStore('photos').get('avatar');req.onsuccess=()=>show(req.result);}).catch(()=>{});
+    button.addEventListener('click',()=>input.click());
+    input.addEventListener('change',()=>{
+      const file=input.files&&input.files[0];if(!file||!file.type.startsWith('image/'))return;
+      const image=new Image(),url=URL.createObjectURL(file);
+      image.onload=()=>{
+        const scale=Math.min(1,320/Math.max(image.width,image.height)),canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+        canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+        canvas.toBlob(blob=>{URL.revokeObjectURL(url);if(!blob)return;dbOpen().then(db=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(blob,'avatar');tx.oncomplete=()=>show(blob);}).catch(()=>showToast('Photo could not be saved on this device.'));},'image/jpeg',.66);
+      };image.onerror=()=>URL.revokeObjectURL(url);image.src=url;
+    });
+    updateProfileIdentity();
+  }
+  function initFocusFullScreens(){
+    const maths=$('#maths-game-screen'),music=$('#focus-music-screen'),audio=$('#focus-audio'),track=$('#music-track');
+    const close=id=>{const node=id==='maths'?maths:music;if(!node)return;node.hidden=true;if(id==='maths'){if(mathTimer)clearInterval(mathTimer);mathTimer=null;}else{audio?.pause();if(audio){audio.currentTime=0;}const p=$('#music-play-full');if(p)p.textContent='▶';}};
+    let mathTimer=null,remaining=60,score=0,best=Number(localStorage.getItem('mls-maths-best')||0),answer=0,active=false;
+    const ring=$('#maths-timer-ring'),time=$('#maths-time'),scoreEl=$('#maths-score'),bestEl=$('#maths-best'),question=$('#maths-game-question'),answers=$('#maths-answers button');
+    const makeQuestion=()=>{
+      const x=2+Math.floor(Math.random()*28),y=2+Math.floor(Math.random()*20);answer=x+y;
+      question.textContent=x+' + '+y+' = ?';
+      const choices=new Set([answer,Math.max(0,answer-1-Math.floor(Math.random()*4)),answer+2+Math.floor(Math.random()*5)]);
+      while(choices.size<3)choices.add(answer+choices.size+3);
+      const arr=Array.from(choices).sort(()=>Math.random()-.5);
+      answers.forEach((b,i)=>{b.textContent=arr[i];b.dataset.value=arr[i];b.disabled=false;b.className='';});
+      $('#maths-game-feedback').textContent='Choose the correct answer.';
+    };
+    const updateClock=()=>{if(time)time.textContent=remaining; if(ring)ring.style.strokeDashoffset=String(276.46*(1-remaining/60));};
+    const start=()=>{if(mathTimer)clearInterval(mathTimer);score=0;remaining=60;active=true;scoreEl.textContent='0';bestEl.textContent=best;$('#maths-start').hidden=true;updateClock();makeQuestion();mathTimer=setInterval(()=>{remaining--;updateClock();if(remaining<=0){clearInterval(mathTimer);mathTimer=null;active=false;$('#maths-start').hidden=false;$('#maths-start').textContent='PLAY AGAIN';$('#maths-game-feedback').textContent='Time up! Final score: '+score;}},1000);};
+    $('#open-maths')?.addEventListener('click',()=>{maths.hidden=false;start();});
+    $('#maths-start')?.addEventListener('click',start);
+    answers.forEach(b=>b.addEventListener('click',()=>{if(!active)return;const good=Number(b.dataset.value)===answer;answers.forEach(x=>{x.disabled=true;x.classList.toggle('correct',Number(x.dataset.value)===answer);if(x===b&&!good)x.classList.add('wrong');});if(good){score++;scoreEl.textContent=score;if(score>best){best=score;localStorage.setItem('mls-maths-best',String(best));bestEl.textContent=best;}}$('#maths-game-feedback').textContent=good?'Correct!':'Not quite — next one.';setTimeout(()=>{if(active)makeQuestion();},500);}));
+    $('#open-music')?.addEventListener('click',()=>{music.hidden=false;});
+    const title=$('#music-song-title'),progress=$('#music-progress'),play=$('#music-play-full');
+    const names=['Track 1','Track 2','Beast Mode','Rise Again','No Excuses','Stay Hard'];
+    const selectTrack=()=>{if(!track||!audio)return;audio.pause();audio.src=track.value;audio.load();if(title)title.textContent=names[track.selectedIndex]||'Focus Music';if(play)play.textContent='▶';};
+    track?.addEventListener('change',selectTrack);
+    $('#music-prev')?.addEventListener('click',()=>{if(!track)return;track.selectedIndex=(track.selectedIndex+track.options.length-1)%track.options.length;selectTrack();});
+    $('#music-next')?.addEventListener('click',()=>{if(!track)return;track.selectedIndex=(track.selectedIndex+1)%track.options.length;selectTrack();});
+    play?.addEventListener('click',async()=>{if(!audio||!track)return;if(!audio.src)selectTrack();if(audio.paused){try{await audio.play();play.textContent='Ⅱ';}catch(_){showToast('This track could not play.');}}else{audio.pause();play.textContent='▶';}});
+    audio?.addEventListener('timeupdate',()=>{if(!audio.duration)return;progress.value=Math.round(audio.currentTime/audio.duration*1000);$('#music-elapsed').textContent=new Date(audio.currentTime*1000).toISOString().slice(14,19);$('#music-remaining').textContent='-'+new Date((audio.duration-audio.currentTime)*1000).toISOString().slice(14,19);});
+    progress?.addEventListener('input',()=>{if(audio?.duration)audio.currentTime=Number(progress.value)/1000*audio.duration;});
+    audio?.addEventListener('ended',()=>{if(track){track.selectedIndex=(track.selectedIndex+1)%track.options.length;selectTrack();audio.play().catch(()=>{});}});
+    $('#leaderboard-open')?.addEventListener('click',()=>{const board=$('#leaderboard-screen');board.hidden=false;loadLeaderboard('streak');});
+    const boardRows=$('#leaderboard-list'),podium=$('#leaderboard-podium'),status=$('#leaderboard-status');
+    const escaped=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    async function loadLeaderboard(tab){
+      $('[data-board-tab]').forEach(b=>b.classList.toggle('active',b.dataset.boardTab===tab));
+      if(!LEADERBOARD_CONFIG.url||!LEADERBOARD_CONFIG.anonKey){status.textContent='Leaderboard connection not configured yet. Add your Supabase Project URL and anon public key to LEADERBOARD_CONFIG.';podium.innerHTML='';boardRows.innerHTML='';return;}
+      status.textContent='Loading real players…';podium.innerHTML='';boardRows.innerHTML='';
+      const order=tab==='xp'?'xp.desc,streak.desc,days.desc':tab==='week'?'days.desc,xp.desc,streak.desc':'streak.desc,xp.desc,days.desc';
+      try{
+        const url=LEADERBOARD_CONFIG.url.replace(/\/$/,'')+'/rest/v1/leaderboard_public?select=name,streak,xp,days&order='+encodeURIComponent(order)+'&limit=50';
+        const res=await fetch(url,{headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey}});
+        if(!res.ok)throw new Error('Supabase returned '+res.status);
+        const rows=await res.json();status.textContent=rows.length?rows.length+' players':'No players have joined yet.';
+        rows.forEach((r,i)=>{const item=document.createElement('div');item.className='leaderboard-row';item.innerHTML='<span>#'+(i+1)+'</span><strong>'+escaped(r.name)+'</strong><span>'+Number(r.streak||0)+' streak</span><span>'+Number(r.xp||0)+' XP</span><span>'+Number(r.days||0)+' days</span>';boardRows.appendChild(item);});
+        const top=rows.slice(0,3);podium.innerHTML=top.map((r,i)=>'<div class="podium-person rank-'+(i+1)+'"><span>'+(i===0?'♛':'')+'</span><strong>'+escaped(r.name)+'</strong><small>'+Number(r.streak||0)+' day streak</small></div>').join('');
+      }catch(e){status.textContent='Could not load leaderboard: '+e.message;}
+    }
+    $('[data-board-tab]').forEach(b=>b.addEventListener('click',()=>loadLeaderboard(b.dataset.boardTab)));
+    $('#leaderboard-join')?.addEventListener('click',async()=>{
+      const name=String(state?.account?.name||'').trim();if(!name){showToast('Login first to join.');return;}
+      if(!LEADERBOARD_CONFIG.url||!LEADERBOARD_CONFIG.anonKey){status.textContent='To enable Join, configure Supabase Project URL and anon public key. No sample players are shown.';return;}
+      try{const res=await fetch(LEADERBOARD_CONFIG.url.replace(/\/$/,'')+'/rest/v1/leaderboard_players',{method:'POST',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name,streak:calculateStreak(),xp:calculateXP(),days:completedDays().length})});if(!res.ok)throw new Error('Supabase returned '+res.status);status.textContent='You joined the leaderboard.';loadLeaderboard('streak');}catch(e){status.textContent='Join failed: '+e.message;}
+    });
+    $('#leaderboard-leave')?.addEventListener('click',()=>{localStorage.setItem('mls-leaderboard-hidden','1');podium.innerHTML='';boardRows.innerHTML='';status.textContent='Leaderboard hidden on this device. Your server entry is not deleted; use the Supabase project to remove it.';});
+    $('[data-close-focus]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.closeFocus;if(id==='leaderboard')$('#leaderboard-screen').hidden=true;else close(id);}));
+  }
+
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
     document.documentElement.dataset.v2Initialized = 'true';
@@ -1150,6 +1235,8 @@
     safeInit('maths',initMaths);
     safeInit('share-app',initShareApp);
     safeInit('music',initMusic);
+    safeInit('profile-photo',initProfilePhoto);
+    safeInit('focus-full-screens',initFocusFullScreens);
     safeInit('secret',initSecret);
     safeInit('boss',initBoss);
     safeInit('vault',initVault);
