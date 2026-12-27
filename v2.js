@@ -124,6 +124,7 @@
     if (!allowed.includes(pageName)) pageName = 'home';
     activePage = pageName;
     document.body.classList.toggle('profile-active',pageName==='profile');
+    const leaderboardScreen=$('#leaderboard-screen');if(leaderboardScreen)leaderboardScreen.hidden=true;
     const completeButton=$('#complete-day-button');if(completeButton)completeButton.hidden=pageName!=='tasks';
     document.querySelectorAll('[data-page]').forEach(page => {
       const active = page.dataset.page === pageName;
@@ -1264,6 +1265,12 @@
       else if(id==='music'){musicRequest++;audio.pause();audio.currentTime=0;audio.removeAttribute('src');audio.load();if(play)play.textContent='▶';music.hidden=true;}
       else if(id==='leaderboard')$('#leaderboard-screen').hidden=true;
     }));
+
+
+  }
+
+
+  function initLeaderboard(){
     const currentId=getLeaderboardPlayerId();
     const board=$('#leaderboard-screen'),boardRows=$('#leaderboard-list'),status=$('#leaderboard-status');
     let leaderboardJoined=false,leaderboardRequest=0;
@@ -1322,9 +1329,7 @@
       }catch(_){showToast('Could not leave. Check your connection.');}
       finally{if(button)button.disabled=false;}
     });
-
   }
-
 
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
@@ -1334,6 +1339,7 @@
     safeInit('intro',initIntro);
     safeInit('poster',initPoster);
     safeInit('navigation',initNavigation);
+    safeInit('leaderboard',initLeaderboard);
     safeInit('tasks',initTasks);
     safeInit('complete-day',initCompleteDay);
     safeInit('calendar',initCalendar);
