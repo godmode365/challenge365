@@ -1154,14 +1154,15 @@
     for(let i=0;i<7;i++){const d=new Date(today);d.setDate(today.getDate()-i);const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');const entry=state?.days?.[key];if(entry)total+=xpEarnedOn(entry);}
     return Math.max(0,total);
   }
-  function leaderboardPlayerPayload(){
-    return {id:getLeaderboardPlayerId(),name:String(state?.account?.name||'').trim(),instagram:getInstagramId(),xp:calculateXP(),streak:calculateStreak(),day:leaderboardDayNumber(),week_xp:leaderboardWeekXP(),updated_at:new Date().toISOString()};
+  async function getLeaderboardAvatarData(){try{const db=await new Promise((resolve,reject)=>{const req=indexedDB.open('mls-profile-photo-v1',1);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});const blob=await new Promise((resolve,reject)=>{const req=db.transaction('photos','readonly').objectStore('photos').get('avatar');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();if(!blob)return '';const bitmap=await createImageBitmap(blob),canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const side=Math.min(bitmap.width,bitmap.height),sx=(bitmap.width-side)/2,sy=(bitmap.height-side)/2;canvas.getContext('2d').drawImage(bitmap,sx,sy,side,side,0,0,128,128);bitmap.close();return canvas.toDataURL('image/jpeg',.58);}catch(_){return '';}}
+  async function leaderboardPlayerPayload(){
+    return {id:getLeaderboardPlayerId(),name:String(state?.account?.name||'').trim(),instagram:getInstagramId(),avatar:await getLeaderboardAvatarData(),xp:calculateXP(),streak:calculateStreak(),day:leaderboardDayNumber(),week_xp:leaderboardWeekXP(),updated_at:new Date().toISOString()};
   }
   async function upsertLeaderboardPlayer(){
     if(!state||!String(state.account?.name||'').trim())return false;
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
     try{
-      const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?on_conflict=id',{method:'POST',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(leaderboardPlayerPayload()),signal:controller.signal});
+      const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?on_conflict=id',{method:'POST',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(await leaderboardPlayerPayload()),signal:controller.signal});
       if(!response.ok)throw new Error('sync');leaderboardLastSyncAt=Date.now();return true;
     }finally{clearTimeout(timer);}
   }
@@ -1197,7 +1198,7 @@
         const scale=Math.min(1,320/Math.max(image.width,image.height)),canvas=document.createElement('canvas');
         canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
         canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
-        canvas.toBlob(blob=>{URL.revokeObjectURL(url);if(!blob)return;dbOpen().then(db=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(blob,'avatar');tx.oncomplete=()=>show(blob);}).catch(()=>showToast('Photo could not be saved on this device.'));},'image/jpeg',.66);
+        canvas.toBlob(blob=>{URL.revokeObjectURL(url);if(!blob)return;dbOpen().then(db=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(blob,'avatar');tx.oncomplete=()=>{show(blob);scheduleLeaderboardSync();};}).catch(()=>showToast('Photo could not be saved on this device.'));},'image/jpeg',.66);
       };image.onerror=()=>URL.revokeObjectURL(url);image.src=url;
     });
     updateProfileIdentity();
@@ -1322,26 +1323,28 @@
       rows.slice(0,3).forEach((row,index)=>{
         const rank=index+1,item=document.createElement('article');item.className='podium-person rank-'+rank+(row.id===currentId?' is-current-player':'');
         const crown=document.createElement('span');crown.className='podium-crown';crown.textContent=rank===1?'♛':String(rank);
-        const avatar=document.createElement('div');avatar.className='podium-avatar';avatar.textContent=initials(row.name);
+        const avatar=document.createElement('div');avatar.className='podium-avatar';if(row.avatar){const photo=document.createElement('img');photo.src=row.avatar;photo.alt='';photo.loading='lazy';avatar.appendChild(photo);}else avatar.textContent=initials(row.name);
         const name=document.createElement('strong');name.textContent=String(row.name||'Player');
+        const instagram=document.createElement('small');instagram.className='podium-instagram';instagram.textContent=row.instagram||'';
         const level=document.createElement('small');level.className='podium-level';level.textContent='Day '+Number(row.day||1);
         const streak=document.createElement('span');streak.className='podium-streak';streak.textContent='🔥 '+Number(row.streak||0)+' DAY STREAK';
         const xp=document.createElement('span');xp.className='podium-xp';xp.textContent='ϟ '+Number(row.xp||0).toLocaleString('en-IN')+' XP';
         const block=document.createElement('b');block.className='podium-block';block.innerHTML=rank+'<small>'+(rank===1?'ST':rank===2?'ND':'RD')+'</small>';
-        item.append(crown,avatar,name,level,streak,xp,block);podium.appendChild(item);
+        item.append(crown,avatar,name,instagram,level,streak,xp,block);podium.appendChild(item);
       });
       rows.slice(3).forEach((row,index)=>{
         const item=document.createElement('article');item.className='leaderboard-row'+(row.id===currentId?' is-current-player':'');
         const rank=document.createElement('b');rank.className='leaderboard-rank';rank.textContent=String(index+4);
-        const avatar=document.createElement('span');avatar.className='leaderboard-avatar';avatar.textContent=initials(row.name);
+        const avatar=document.createElement('span');avatar.className='leaderboard-avatar';if(row.avatar){const photo=document.createElement('img');photo.src=row.avatar;photo.alt='';photo.loading='lazy';avatar.appendChild(photo);}else avatar.textContent=initials(row.name);
         const person=document.createElement('span');person.className='leaderboard-person';
         const name=document.createElement('strong');name.textContent=String(row.name||'Player');
-        const level=document.createElement('small');level.textContent='Day '+Number(row.day||1);person.append(name,level);
+        const instagram=document.createElement('small');instagram.className='leaderboard-instagram';instagram.textContent=row.instagram||'';
+        const level=document.createElement('small');level.textContent='Day '+Number(row.day||1);person.append(name,instagram,level);
         const streak=document.createElement('span');streak.className='leaderboard-row-streak';streak.textContent='🔥 '+Number(row.streak||0);
         const xp=document.createElement('b');xp.className='leaderboard-row-xp';xp.textContent='ϟ '+Number(row.xp||0).toLocaleString('en-IN')+' XP';
         item.append(rank,avatar,person,streak,xp);boardRows.appendChild(item);
       });
-      status.textContent=rows.some(row=>row.id===currentId)?'You’re on the leaderboard':'';
+      status.textContent=rows.some(row=>row.id===currentId)?'You’re on the leaderboard':'';const joined=localStorage.getItem('mls-leaderboard-joined')==='1';const joinButton=$('#leaderboard-join'),leaveButton=$('#leaderboard-leave');if(joinButton)joinButton.hidden=joined;if(leaveButton)leaveButton.hidden=!joined;
     };
     let leaderboardRequest=0;
     async function loadLeaderboard(tab){
@@ -1349,11 +1352,11 @@
       status.textContent='Loading players…';podium.replaceChildren();boardRows.replaceChildren();
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
       try{
-        const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?select=id,name,instagram,xp,streak,day,week_xp,updated_at&limit=500',{headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey},signal:controller.signal});
+        const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?select=id,name,instagram,avatar,xp,streak,day,week_xp,updated_at&limit=500',{headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey},signal:controller.signal});
         if(!response.ok)throw new Error('load');const rows=await response.json();if(request!==leaderboardRequest)return;
         const metric=tab==='xp'?'xp':tab==='week'?'week_xp':'streak';
         rows.sort((a,b)=>(Number(b[metric])||0)-(Number(a[metric])||0)||(Number(b.xp)||0)-(Number(a.xp)||0)||(Number(b.day)||0)-(Number(a.day)||0));
-        if(!rows.length){renderEmptyBoard();return;}renderBoardRows(rows);
+        if(!rows.length){renderEmptyBoard();const joined=localStorage.getItem('mls-leaderboard-joined')==='1';if($('#leaderboard-join'))$('#leaderboard-join').hidden=joined;if($('#leaderboard-leave'))$('#leaderboard-leave').hidden=!joined;return;}renderBoardRows(rows);
       }catch(_){if(request===leaderboardRequest){renderEmptyBoard();status.textContent='Check internet and try again.';}}
       finally{clearTimeout(timer);}
     }
@@ -1402,17 +1405,17 @@
       stopPolling();selectedFriend=null;listView.hidden=false;threadView.hidden=true;list.replaceChildren();setStatus(listStatus,'Loading friends…');
       if(localStorage.getItem('mls-leaderboard-joined')!=='1'){setStatus(listStatus,'');showEmpty('Join Leaderboard first to chat with friends.',true);return;}
       try{
-        const rows=await request('players?select=id,name,instagram,streak,day&order=name.asc&limit=500');
+        const rows=await request('players?select=id,name,instagram,avatar,streak,day&order=name.asc&limit=500');
         const friends=(Array.isArray(rows)?rows:[]).filter(row=>String(row.id)!==String(me()));
         setStatus(listStatus,'');
         if(!friends.length){showEmpty('No friends yet. Share the app and ask your friend to join Leaderboard.',false);return;}
         list.replaceChildren();
         friends.forEach(friend=>{
           const button=document.createElement('button');button.type='button';button.className='friends-list-row';
-          const avatarEl=document.createElement('span');avatarEl.className='friends-avatar';avatarEl.textContent=avatar(friend.name);
+          const avatarEl=document.createElement('span');avatarEl.className='friends-avatar';if(friend.avatar){const photo=document.createElement('img');photo.src=friend.avatar;photo.alt='';photo.loading='lazy';avatarEl.appendChild(photo);}else avatarEl.textContent=avatar(friend.name);
           const copy=document.createElement('span');copy.className='friends-list-copy';
           const name=document.createElement('strong');name.textContent=String(friend.name||'Player');
-          const detail=document.createElement('small');detail.textContent=(friend.instagram?String(friend.instagram)+' · ':'')+'Day '+Number(friend.day||1)+' · '+Number(friend.streak||0)+' day streak';
+          const detail=document.createElement('small');detail.textContent=[friend.instagram||'','Day '+Number(friend.day||1),Number(friend.streak||0)+' day streak'].filter(Boolean).join(' · ');
           copy.append(name,detail);const arrow=document.createElement('span');arrow.className='friends-list-arrow';arrow.textContent='›';button.append(avatarEl,copy,arrow);
           button.addEventListener('click',()=>openThread(friend));list.appendChild(button);
         });
@@ -1446,7 +1449,7 @@
     async function openThread(friend){
       stopPolling();requestSerial++;const serial=requestSerial;selectedFriend=friend;lastMessageKey='';
       listView.hidden=true;threadView.hidden=false;messages.replaceChildren();
-      $('#friends-thread-avatar').textContent=avatar(friend.name);$('#friends-thread-name').textContent=String(friend.name||'Player');$('#friends-thread-instagram').textContent=friend.instagram?String(friend.instagram):'';
+      const threadAvatar=$('#friends-thread-avatar');threadAvatar.replaceChildren();if(friend.avatar){const photo=document.createElement('img');photo.src=friend.avatar;photo.alt='';threadAvatar.appendChild(photo);}else threadAvatar.textContent=avatar(friend.name);$('#friends-thread-name').textContent=String(friend.name||'Player');$('#friends-thread-instagram').textContent=friend.instagram?String(friend.instagram):'';
       setStatus(threadStatus,'Loading messages…');nearBottom=true;
       await fetchThread(serial,true);if(serial===requestSerial&&selectedFriend)startPolling(serial);
     }
