@@ -45,7 +45,7 @@
     return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   };
   const makeDay = () => ({tasks:Array(12).fill(false),earnedTasks:Array(12).fill(false),water:0,earnedWater:0,completed:false,completedPercentage:null,closed:false});
-  const freshState = (name,password) => ({account:{name,password},remember:true,createdAt:todayKey(),totalPoints:0,streak:0,lastPerfectDay:'',days:{[todayKey()]:makeDay()}});
+  const freshState = (name,password) => ({account:{name,password},remember:true,createdAt:todayKey(),totalXP:0,streak:0,lastPerfectDay:'',days:{[todayKey()]:makeDay()}});
   function normalizeArray(value) {
     if (Array.isArray(value)) return value;
     if (value == null) return [];
