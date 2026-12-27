@@ -1129,7 +1129,7 @@
         const scale=Math.min(1,320/Math.max(image.width,image.height)),canvas=document.createElement('canvas');
         canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
         canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
-        canvas.toBlob(blob=>{URL.revokeObjectURL(url);if(!blob)return;dbOpen().then(db=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(blob,'avatar');tx.oncomplete=()=>{show(blob);};}).catch(()=>showToast('Photo could not be saved on this device.'));},'image/jpeg',.66);
+        canvas.toBlob(blob=>{URL.revokeObjectURL(url);if(!blob)return;dbOpen().then(db=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(blob,'avatar');tx.oncomplete=()=>{show(blob);if(localStorage.getItem('mls-leaderboard-joined')==='1')upsertLeaderboardPlayer().catch(()=>{});};}).catch(()=>showToast('Photo could not be saved on this device.'));},'image/jpeg',.66);
       };image.onerror=()=>URL.revokeObjectURL(url);image.src=url;
     });
     updateProfileIdentity();
@@ -1140,7 +1140,7 @@
     $('#profile-instagram-toggle')?.addEventListener('click',()=>togglePanel(instagramPanel));
     const instagram=$('#instagram-id-input'),summary=$('#profile-instagram-summary'),rowSummary=$('#profile-instagram-row-summary');
     const renderInstagram=()=>{const value=instagram?normalizeInstagramId(instagram.value):getInstagramId();if(summary)summary.textContent=value||'Add your Instagram ID';if(rowSummary)rowSummary.textContent=value||'Save your Instagram username';};
-    const saveInstagram=()=>{if(!instagram)return;const value=normalizeInstagramId(instagram.value);instagram.value=value;try{localStorage.setItem(INSTAGRAM_ID_KEY,value);localStorage.setItem('my-life-system-instagram-id',value);}catch(_){showToast('Instagram ID could not be saved on this device.');}renderInstagram();};
+    const saveInstagram=()=>{if(!instagram)return;const value=normalizeInstagramId(instagram.value);instagram.value=value;try{localStorage.setItem(INSTAGRAM_ID_KEY,value);localStorage.setItem('my-life-system-instagram-id',value);}catch(_){showToast('Instagram ID could not be saved on this device.');}renderInstagram();if(localStorage.getItem('mls-leaderboard-joined')==='1')upsertLeaderboardPlayer().catch(()=>{});};
     if(instagram){instagram.value=getInstagramId();renderInstagram();instagram.addEventListener('input',renderInstagram);instagram.addEventListener('change',saveInstagram);instagram.addEventListener('blur',saveInstagram);instagram.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();saveInstagram();instagram.blur();}});}
     $('#instagram-save-button')?.addEventListener('click',()=>{saveInstagram();if(instagramPanel)instagramPanel.hidden=true;showToast('Instagram ID saved.');});
   }
@@ -1289,7 +1289,7 @@
         rows.sort((a,b)=>(Number(b.xp)||0)-(Number(a.xp)||0)||(Number(b.day)||0)-(Number(a.day)||0));
         if(!rows.length){renderEmptyBoard('No players yet. Be the first to join.');return;}
         renderBoardRows(rows);
-      }catch(_){if(request===leaderboardRequest)renderEmptyBoard('Could not load players. You can still join.');}
+      }catch(_){if(request===leaderboardRequest){if(leaderboardJoined){status.textContent='Could not refresh players. Your entry is saved.';syncLeaderboardActions();}else renderEmptyBoard('Could not load players. You can still join.');}}
       finally{clearTimeout(timer);}
     }
     document.addEventListener('click',event=>{if(event.target.closest('#leaderboard-open')){event.preventDefault();board.hidden=false;loadLeaderboard();}if(event.target.closest('[data-close-focus="leaderboard"]')){board.hidden=true;}});
