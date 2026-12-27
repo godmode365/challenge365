@@ -20,6 +20,7 @@
       </a>
       <div class="topbar-right">
         <span class="day-chip"><span class="status-dot"></span> DAY <strong>01</strong></span>
+        <button class="icon-button leaderboard-home-button" id="leaderboard-open" type="button" aria-label="Open leaderboard" title="Leaderboard">♛</button>
         <button class="icon-button profile-shortcut" type="button" aria-label="Open profile">✦</button>
       </div>
     </header>
@@ -110,7 +111,6 @@
         </div>
         <article class="calendar-card"><div class="section-heading"><div><p class="eyebrow">THE LONG GAME</p><h2>365-Day Calendar</h2></div><span class="subtle-note">DAY 1 — DAY 365</span></div><div class="calendar-grid" id="year-calendar" aria-label="Calendar from Day 1 to Day 365"></div><div class="calendar-legend"><span><i class="legend-dot empty"></i> Not started</span><span><i class="legend-dot done"></i> Completed</span></div></article>
         <button class="boss-launch-button" id="boss-launch" type="button">Enter Boss Challenge <span aria-hidden="true">↗</span></button>
-        <button class="leaderboard-launch-button" id="leaderboard-open" type="button"><span>♛</span><span><strong>Leaderboard</strong><small>See the community rankings</small></span><b>↗</b></button>
         <article class="badges-card"><div class="section-heading"><div><p class="eyebrow">MILESTONES</p><h2>Badges</h2></div><span class="subtle-note">EARN AS YOU GROW</span></div><div class="badge-grid"><div class="achievement" data-badge="1"><span>✦</span><strong>First Step</strong><small>1 completed day</small></div><div class="achievement" data-badge="7"><span>◇</span><strong>7-Day Focus</strong><small>7 completed days</small></div><div class="achievement" data-badge="30"><span>✧</span><strong>30-Day Rhythm</strong><small>30 completed days</small></div><div class="achievement" data-badge="100"><span>⬡</span><strong>100-Day Mark</strong><small>100 completed days</small></div></div></article>
         <article class="weekly-card"><p class="eyebrow">REFLECT & RESET</p><h2>Weekly Review</h2><p>Notice your wins, learn from the hard days, and choose one improvement for next week.</p><div class="review-lines"><label>Wins this week<textarea id="review-wins" rows="2" placeholder="What went well?"></textarea></label><label>What I learned<textarea id="review-learned" rows="2" placeholder="What did you learn?"></textarea></label><label>One focus for next week<textarea id="review-focus" rows="2" placeholder="What will you focus on?"></textarea></label></div></article>
       </section>
@@ -122,13 +122,12 @@
         <div class="focus-tools-grid">
           <button class="tool-card maths-card focus-launch-card" id="open-maths" type="button"><span class="tool-icon">∑</span><h2>Quick Maths</h2><p>Timed multiple-choice challenge.</p><strong>PLAY FULL SCREEN ↗</strong></button>
           <button class="tool-card music-card focus-launch-card" id="open-music" type="button"><span class="tool-icon">♫</span><h2>Focus Music</h2><p>Full-screen music player.</p><strong>OPEN PLAYER ↗</strong></button>
-          <div class="music-player" hidden><select id="music-track" aria-label="Choose focus music"><option value="AUD-20261223-WA0001.mp3">Track 1</option><option value="AUD-20261223-WA0002.mp3">Track 2</option><option value="motivation1.mp3">Beast Mode</option><option value="motivation2.mp3">Rise Again</option><option value="motivation3.mp3">No Excuses</option><option value="motivation4.mp3">Stay Hard</option></select><button class="secondary-button" id="music-toggle" type="button">Play music</button><audio id="focus-audio" preload="none"></audio></div>
         </div>
       </section>
 
       <section class="page" id="page-profile" data-page="profile" aria-labelledby="profile-title" hidden>
         <div class="page-heading"><div><p class="eyebrow">YOUR SPACE</p><h1>Your <span>Profile</span></h1></div><span class="date-label">SETTINGS</span></div>
-        <article class="profile-card profile-card-focus"><button class="profile-photo-button" id="profile-photo-button" type="button" aria-label="Set profile photo"><img id="profile-photo-preview" alt="" hidden><span id="profile-photo-initial">?</span><i aria-hidden="true">＋</i></button><input id="profile-photo-input" type="file" accept="image/*" hidden><div><span class="mini-label">YOUR ACCOUNT</span><h2 id="profile-name">Your Name</h2><p id="profile-day-text">Day 1 of becoming more consistent.</p><small class="profile-photo-note">Tap photo to change</small></div></article>
+        <article class="profile-card profile-card-focus"><button class="profile-photo-button" id="profile-photo-button" type="button" aria-label="Set or change profile photo"><img id="profile-photo-preview" alt="" hidden><span id="profile-photo-initial">?</span><i aria-hidden="true">✎</i></button><input id="profile-photo-input" type="file" accept="image/*" hidden><div><span class="mini-label">YOUR ACCOUNT</span><h2 id="profile-name">Your Name</h2><p id="profile-day-text">DAY 01 · BUILDING CONSISTENCY</p><small class="profile-photo-note">Tap photo to change</small></div></article>
         <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Choose a theme</h2></div></div><div class="theme-options"><button class="theme-swatch theme-green" type="button" aria-label="Green theme"></button><button class="theme-swatch theme-blue is-selected" type="button" aria-label="Blue theme"></button><button class="theme-swatch theme-purple" type="button" aria-label="Purple theme"></button><button class="theme-swatch theme-yellow" type="button" aria-label="Yellow theme"></button></div><p class="settings-hint">Default theme: blue-violet</p></article>
         <article class="settings-card instagram-id-card"><div class="section-heading"><div><p class="eyebrow">POSTER SETTINGS</p><h2>Instagram ID</h2></div></div><label class="instagram-id-label" for="instagram-id-input">Your Instagram username</label><input id="instagram-id-input" class="instagram-id-input" type="text" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@itz_vicky_empire"><p class="settings-hint">This ID appears on your progress poster.</p></article>
         <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">KEEP YOUR DATA SAFE</p><h2>Backup & Restore</h2></div></div><div class="settings-actions"><button class="settings-action" id="backup-button" type="button"><span>⇧</span><strong>Backup data</strong><small>Download a copy of your progress</small></button><button class="settings-action" id="restore-button" type="button"><span>⇩</span><strong>Restore data</strong><small>Choose and confirm a backup</small></button><input id="restore-file" type="file" accept="application/json,.json" hidden></div></article>
@@ -243,7 +242,7 @@
     <button class="focus-screen-close" type="button" data-close-focus="maths" aria-label="Exit Quick Maths">×</button>
     <div class="focus-game-panel maths-game-panel"><div class="focus-game-stats"><span>SCORE <b id="maths-score">0</b></span><span>BEST <b id="maths-best">0</b></span></div>
       <div class="maths-timer"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"></circle><circle id="maths-timer-ring" cx="50" cy="50" r="44"></circle></svg><strong id="maths-time">60</strong></div>
-      <p class="focus-game-kicker">QUICK MATHS</p><h2 id="maths-game-question">12 + 8 = ?</h2><div class="maths-answers" id="maths-answers"><button type="button"></button><button type="button"></button><button type="button"></button></div><p id="maths-game-feedback" aria-live="polite">Choose the correct answer.</p><button class="maths-start-button" id="maths-start" type="button">START GAME</button>
+      <p class="focus-game-kicker">QUICK MATHS</p><h2 id="maths-game-question">12 + 8 = ?</h2><form class="math-answer-form" id="math-answer-form"><input id="maths-answer-input" type="number" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" aria-label="Type your answer" placeholder="Your answer"><button type="submit" id="maths-submit">SUBMIT</button></form><div class="maths-confetti" id="maths-confetti" aria-hidden="true"></div><p id="maths-game-feedback" aria-live="polite">Type your answer and press Enter.</p><button class="maths-start-button" id="maths-start" type="button">START GAME</button>
     </div>
   </section>
   <section class="focus-music-overlay" id="focus-music-screen" hidden aria-label="Focus Music player">
@@ -251,7 +250,7 @@
     <div class="focus-music-panel"><div class="music-cover"><span>♫</span></div><p class="focus-game-kicker">FOCUS MUSIC</p><h2 id="music-song-title">Track 1</h2><p class="music-subtitle">Stay calm. Stay focused.</p>
       <input id="music-progress" class="music-progress" type="range" min="0" max="1000" value="0" aria-label="Music progress"><div class="music-times"><span id="music-elapsed">00:00</span><span id="music-remaining">--:--</span></div>
       <div class="music-controls"><button id="music-prev" type="button" aria-label="Previous track">◀</button><button id="music-play-full" type="button" aria-label="Play music">▶</button><button id="music-next" type="button" aria-label="Next track">▶|</button></div>
-      <select id="music-track" aria-label="Choose focus music"><option value="AUD-20261223-WA0001.mp3">Track 1</option><option value="AUD-20261223-WA0002.mp3">Track 2</option><option value="motivation1.mp3">Beast Mode</option><option value="motivation2.mp3">Rise Again</option><option value="motivation3.mp3">No Excuses</option><option value="motivation4.mp3">Stay Hard</option></select>
+      <label class="music-track-label" for="music-track">YOUR PLAYLIST</label><select id="music-track" aria-label="Choose focus music"><option value="AUD-20261223-WA0001.mp3">Track 1</option><option value="AUD-20261223-WA0002.mp3">Track 2</option><option value="motivation1.mp3">Beast Mode</option><option value="motivation2.mp3">Rise Again</option><option value="motivation3.mp3">No Excuses</option><option value="motivation4.mp3">Stay Hard</option></select>
       <audio id="focus-audio" preload="none"></audio>
     </div>
   </section>
@@ -265,6 +264,6 @@
   </section>
 
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=30" defer></script>
+  <script src="v2.js?v=34" defer></script>
 </body>
 </html>
