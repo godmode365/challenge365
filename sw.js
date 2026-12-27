@@ -1,4 +1,4 @@
-const CACHE_NAME="v39-profile-render-fix";
+const CACHE_NAME="v40-css-path-repair";
 const APP_SHELL=[
   "./index.html",
   "./v2.html",
