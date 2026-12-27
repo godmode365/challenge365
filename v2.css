@@ -756,3 +756,6 @@ body.profile-active .page-stage{padding-top:18px}
 .leaderboard-v3-actions #leaderboard-leave{background:transparent;border:0;color:var(--muted);font-size:13px}
 .leaderboard-v3 [hidden],.profile-v3 [hidden]{display:none!important}
 @media(max-width:390px){.leaderboard-v3-row{grid-template-columns:24px 40px minmax(76px,1fr) auto 55px;gap:6px;padding:8px 6px}.leaderboard-v3-avatar{width:39px;height:39px}.leaderboard-v3-person strong{font-size:12px}}
+
+/* Temporary v52 build marker */
+.profile-build-version{display:block;margin:18px auto 0;text-align:center;color:var(--muted);font-size:10px;letter-spacing:.12em}
