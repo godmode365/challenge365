@@ -608,3 +608,41 @@ body.profile-active .page-stage{padding-top:18px}
 .friends-compose button{height:44px;padding:0 17px;border:0;border-radius:22px;background:var(--accent);color:#101322;font-weight:800}
 @media(max-width:380px){.friends-list-view{padding:15px 12px}.friends-compose{padding-left:9px;padding-right:9px}.friends-compose button{padding:0 13px}}
 @media(orientation:portrait){.profile-chat-overlay{height:100dvh;min-height:100vh}.friends-chat-main{height:calc(100dvh - 74px)}}
+
+
+/* v44 compact leaderboard + fixed chat composer */
+.leaderboard-panel{width:min(100%,560px);max-width:100%;padding-left:14px;padding-right:14px;overflow-x:hidden;box-sizing:border-box}
+.leaderboard-podium{width:100%;max-width:100%;gap:7px;align-items:stretch;min-height:0;overflow:visible}
+.podium-person{position:relative;flex:1 1 0;min-width:0;width:0;padding:8px 4px 0;gap:5px;overflow:hidden}
+.podium-person.rank-1,.podium-person.rank-2,.podium-person.rank-3{min-height:0}
+.podium-avatar{position:relative;width:clamp(44px,13vw,66px);height:clamp(44px,13vw,66px);flex:none;font-size:20px;overflow:hidden}
+.podium-avatar img,.leaderboard-avatar img,.friends-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.podium-crown{position:static;display:block;height:18px;font-size:19px;line-height:18px}
+.rank-2 .podium-crown,.rank-3 .podium-crown{position:static;top:auto;font-size:14px}
+.podium-person>strong{display:block;width:100%;font-size:clamp(10px,3vw,13px);text-align:center}
+.podium-instagram,.leaderboard-instagram{display:block;max-width:100%;color:var(--muted);font-size:9px;line-height:1.2;overflow-wrap:anywhere;text-align:center}
+.podium-level{font-size:9px}
+.podium-streak,.podium-xp{display:block;width:100%;max-width:100%;box-sizing:border-box;padding:4px 3px;font-size:clamp(8px,2.4vw,10px);text-align:center;white-space:normal;overflow-wrap:anywhere}
+.podium-block,.rank-1 .podium-block{width:100%;min-height:48px;height:auto;margin-top:auto;padding:7px 2px;font-size:27px;box-sizing:border-box}
+.podium-block small{font-size:10px}
+.leaderboard-row{grid-template-columns:22px 38px minmax(0,1fr) auto auto;gap:6px;min-width:0;overflow:hidden}
+.leaderboard-avatar{width:38px;height:38px;display:grid;place-items:center;overflow:hidden;border-radius:50%;flex:none}
+.leaderboard-person{min-width:0}
+.leaderboard-person strong,.leaderboard-person small{display:block;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.leaderboard-instagram{text-align:left}
+.leaderboard-row-streak,.leaderboard-row-xp{font-size:10px;white-space:nowrap}
+.leaderboard-actions{flex-wrap:wrap}
+.leaderboard-actions button[hidden]{display:none!important}
+.leaderboard-panel,.leaderboard-overlay{max-width:100vw;overflow-x:hidden}
+.profile-chat-overlay{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;min-height:0;padding:calc(8px + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;overflow:hidden;box-sizing:border-box}
+.profile-chat-overlay[hidden]{display:none!important}
+.friends-chat-main{display:flex;flex:1 1 auto;min-height:0;height:auto;overflow:hidden}
+.friends-thread-view{display:flex;flex:1 1 auto;min-height:0;height:100%;padding:0;overflow:hidden}
+.friends-thread-view[hidden]{display:none!important}
+.friends-thread-view>.friends-chat-status{flex:none}
+.friends-message-list{flex:1 1 0;min-height:0;height:auto;overflow-y:auto;overscroll-behavior:contain}
+.friends-compose{position:relative;z-index:2;display:flex;flex:0 0 auto;width:100%;min-height:64px;box-sizing:border-box;padding:9px 12px max(9px,env(safe-area-inset-bottom));background:var(--surface)}
+.friends-compose input{min-width:0;width:0;flex:1 1 auto;font-size:16px}
+.friends-compose button{flex:0 0 auto}
+.friends-avatar{overflow:hidden}
+@media(max-width:390px){.leaderboard-podium{gap:5px}.podium-person{padding-left:3px;padding-right:3px}.leaderboard-row{grid-template-columns:20px 34px minmax(0,1fr) auto;gap:5px}.leaderboard-row-xp{display:none}}
