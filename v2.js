@@ -1160,59 +1160,113 @@
   }
   function initFocusFullScreens(){
     const maths=$('#maths-game-screen'),music=$('#focus-music-screen'),audio=$('#focus-audio'),track=$('#music-track');
-    const close=id=>{const node=id==='maths'?maths:music;if(!node)return;node.hidden=true;if(id==='maths'){if(mathTimer)clearInterval(mathTimer);mathTimer=null;}else{audio?.pause();if(audio){audio.currentTime=0;}const p=$('#music-play-full');if(p)p.textContent='▶';}};
-    let mathTimer=null,remaining=60,score=0,best=Number(localStorage.getItem('mls-maths-best')||0),answer=0,active=false;
-    const ring=$('#maths-timer-ring'),time=$('#maths-time'),scoreEl=$('#maths-score'),bestEl=$('#maths-best'),question=$('#maths-game-question'),answers=$('#maths-answers button');
+    if(!maths||!music||!audio||!track)return;
+    let mathTimer=null,answerTimeout=null,remaining=60,score=0,best=Number(localStorage.getItem('mls-maths-best')||0),answer=0,active=false;
+    const ring=$('#maths-timer-ring'),time=$('#maths-time'),scoreEl=$('#maths-score'),bestEl=$('#maths-best'),question=$('#maths-game-question'),entry=$('#maths-answer-input'),form=$('#math-answer-form'),submit=$('#maths-submit'),feedback=$('#maths-game-feedback'),confetti=$('#maths-confetti'),play=$('#music-play-full'),title=$('#music-song-title'),progress=$('#music-progress');
+    const names=['Track 1','Track 2','Beast Mode','Rise Again','No Excuses','Stay Hard'];
+    const stopMath=()=>{active=false;if(mathTimer){clearInterval(mathTimer);mathTimer=null;}if(answerTimeout){clearTimeout(answerTimeout);answerTimeout=null;}if(entry)entry.disabled=false;};
+    const updateClock=()=>{if(time)time.textContent=String(remaining);if(ring)ring.style.strokeDashoffset=String(276.46*(1-remaining/60));};
     const makeQuestion=()=>{
       const x=2+Math.floor(Math.random()*28),y=2+Math.floor(Math.random()*20);answer=x+y;
-      question.textContent=x+' + '+y+' = ?';
-      const choices=new Set([answer,Math.max(0,answer-1-Math.floor(Math.random()*4)),answer+2+Math.floor(Math.random()*5)]);
-      while(choices.size<3)choices.add(answer+choices.size+3);
-      const arr=Array.from(choices).sort(()=>Math.random()-.5);
-      answers.forEach((b,i)=>{b.textContent=arr[i];b.dataset.value=arr[i];b.disabled=false;b.className='';});
-      $('#maths-game-feedback').textContent='Choose the correct answer.';
+      if(question)question.textContent=x+' + '+y+' = ?';
+      if(entry){entry.value='';entry.disabled=false;}
+      if(submit)submit.disabled=false;
+      if(feedback)feedback.textContent='Type your answer and press Enter.';
+      const panel=maths.querySelector('.maths-game-panel');panel?.classList.remove('math-correct','math-wrong');
+      if(confetti)confetti.replaceChildren();
+      entry?.focus({preventScroll:true});
     };
-    const updateClock=()=>{if(time)time.textContent=remaining; if(ring)ring.style.strokeDashoffset=String(276.46*(1-remaining/60));};
-    const start=()=>{if(mathTimer)clearInterval(mathTimer);score=0;remaining=60;active=true;scoreEl.textContent='0';bestEl.textContent=best;$('#maths-start').hidden=true;updateClock();makeQuestion();mathTimer=setInterval(()=>{remaining--;updateClock();if(remaining<=0){clearInterval(mathTimer);mathTimer=null;active=false;$('#maths-start').hidden=false;$('#maths-start').textContent='PLAY AGAIN';$('#maths-game-feedback').textContent='Time up! Final score: '+score;}},1000);};
-    $('#open-maths')?.addEventListener('click',()=>{maths.hidden=false;start();});
-    $('#maths-start')?.addEventListener('click',start);
-    answers.forEach(b=>b.addEventListener('click',()=>{if(!active)return;const good=Number(b.dataset.value)===answer;answers.forEach(x=>{x.disabled=true;x.classList.toggle('correct',Number(x.dataset.value)===answer);if(x===b&&!good)x.classList.add('wrong');});if(good){score++;scoreEl.textContent=score;if(score>best){best=score;localStorage.setItem('mls-maths-best',String(best));bestEl.textContent=best;}}$('#maths-game-feedback').textContent=good?'Correct!':'Not quite — next one.';setTimeout(()=>{if(active)makeQuestion();},500);}));
-    $('#open-music')?.addEventListener('click',()=>{music.hidden=false;});
-    const title=$('#music-song-title'),progress=$('#music-progress'),play=$('#music-play-full');
-    const names=['Track 1','Track 2','Beast Mode','Rise Again','No Excuses','Stay Hard'];
-    const selectTrack=()=>{if(!track||!audio)return;audio.pause();audio.src=track.value;audio.load();if(title)title.textContent=names[track.selectedIndex]||'Focus Music';if(play)play.textContent='▶';};
-    track?.addEventListener('change',selectTrack);
-    $('#music-prev')?.addEventListener('click',()=>{if(!track)return;track.selectedIndex=(track.selectedIndex+track.options.length-1)%track.options.length;selectTrack();});
-    $('#music-next')?.addEventListener('click',()=>{if(!track)return;track.selectedIndex=(track.selectedIndex+1)%track.options.length;selectTrack();});
-    play?.addEventListener('click',async()=>{if(!audio||!track)return;if(!audio.src)selectTrack();if(audio.paused){try{await audio.play();play.textContent='Ⅱ';}catch(_){showToast('This track could not play.');}}else{audio.pause();play.textContent='▶';}});
-    audio?.addEventListener('timeupdate',()=>{if(!audio.duration)return;progress.value=Math.round(audio.currentTime/audio.duration*1000);$('#music-elapsed').textContent=new Date(audio.currentTime*1000).toISOString().slice(14,19);$('#music-remaining').textContent='-'+new Date((audio.duration-audio.currentTime)*1000).toISOString().slice(14,19);});
-    progress?.addEventListener('input',()=>{if(audio?.duration)audio.currentTime=Number(progress.value)/1000*audio.duration;});
-    audio?.addEventListener('ended',()=>{if(track){track.selectedIndex=(track.selectedIndex+1)%track.options.length;selectTrack();audio.play().catch(()=>{});}});
-    $('#leaderboard-open')?.addEventListener('click',()=>{const board=$('#leaderboard-screen');board.hidden=false;loadLeaderboard('streak');});
-    const boardRows=$('#leaderboard-list'),podium=$('#leaderboard-podium'),status=$('#leaderboard-status');
+    const finishMath=()=>{stopMath();if(feedback)feedback.textContent='Time up! Final score: '+score;if(submit)submit.hidden=true;const again=$('#maths-start');if(again){again.hidden=false;again.textContent='PLAY AGAIN';}};
+    const startMath=()=>{
+      stopMath();score=0;remaining=60;active=true;
+      if(scoreEl)scoreEl.textContent='0';if(bestEl)bestEl.textContent=String(best);
+      const again=$('#maths-start');if(again)again.hidden=true;if(submit)submit.hidden=false;
+      updateClock();makeQuestion();
+      mathTimer=setInterval(()=>{if(!active)return;remaining=Math.max(0,remaining-1);updateClock();if(remaining===0)finishMath();},1000);
+    };
+    const answerMath=()=>{
+      if(!active||!entry||entry.disabled)return;
+      const raw=entry.value.trim();if(raw===''){entry.focus();return;}
+      const good=Number(raw)===answer,panel=maths.querySelector('.maths-game-panel');
+      entry.disabled=true;if(submit)submit.disabled=true;
+      if(good){
+        score++;if(scoreEl)scoreEl.textContent=String(score);
+        if(score>best){best=score;localStorage.setItem('mls-maths-best',String(best));if(bestEl)bestEl.textContent=String(best);}
+        panel?.classList.remove('math-wrong');panel?.classList.add('math-correct');
+        if(feedback)feedback.textContent='Correct! +1 point';
+        if(confetti){const bits=Array.from({length:14},(_,i)=>{const bit=document.createElement('i');bit.style.setProperty('--i',String(i));return bit;});confetti.replaceChildren(...bits);}
+      }else{
+        panel?.classList.remove('math-correct');panel?.classList.add('math-wrong');
+        if(feedback)feedback.textContent='Correct answer: '+answer;
+      }
+      answerTimeout=setTimeout(()=>{answerTimeout=null;if(active)makeQuestion();},1000);
+    };
+    $('#open-maths')?.addEventListener('click',()=>{maths.hidden=false;startMath();});
+    form?.addEventListener('submit',event=>{event.preventDefault();answerMath();});
+    $('#maths-start')?.addEventListener('click',()=>{startMath();});
+    const updateTrackTitle=()=>{if(title)title.textContent=names[track.selectedIndex]||'Focus Music';};
+    const changeTrack=step=>{audio.pause();audio.removeAttribute('src');audio.load();track.selectedIndex=(track.selectedIndex+step+track.options.length)%track.options.length;updateTrackTitle();if(play)play.textContent='▶';if(progress)progress.value='0';};
+    track.addEventListener('change',()=>{audio.pause();audio.removeAttribute('src');audio.load();updateTrackTitle();if(play)play.textContent='▶';if(progress)progress.value='0';});
+    $('#open-music')?.addEventListener('click',()=>{music.hidden=false;updateTrackTitle();if(play)play.textContent='▶';});
+    $('#music-prev')?.addEventListener('click',()=>changeTrack(-1));
+    $('#music-next')?.addEventListener('click',()=>changeTrack(1));
+    play?.addEventListener('click',async()=>{
+      if(!audio.paused){audio.pause();play.textContent='▶';return;}
+      if(!audio.getAttribute('src')){audio.src=track.value;audio.preload='none';audio.load();}
+      try{await audio.play();play.textContent='Ⅱ';}catch(_){showToast('This track could not play on this device.');}
+    });
+    audio.preload='none';
+    audio.addEventListener('timeupdate',()=>{
+      if(!audio.duration)return;
+      if(progress)progress.value=String(Math.round(audio.currentTime/audio.duration*1000));
+      const elapsed=new Date(audio.currentTime*1000).toISOString().slice(14,19);
+      const remainingText='-'+new Date(Math.max(0,audio.duration-audio.currentTime)*1000).toISOString().slice(14,19);
+      const elapsedNode=$('#music-elapsed'),remainingNode=$('#music-remaining');
+      if(elapsedNode)elapsedNode.textContent=elapsed;if(remainingNode)remainingNode.textContent=remainingText;
+    });
+    progress?.addEventListener('input',()=>{if(audio.duration)audio.currentTime=Number(progress.value)/1000*audio.duration;});
+    audio.addEventListener('ended',()=>{audio.pause();if(play)play.textContent='▶';});
+    $$('[data-close-focus]').forEach(button=>button.addEventListener('click',()=>{
+      const id=button.dataset.closeFocus;
+      if(id==='maths'){stopMath();maths.hidden=true;if(submit)submit.hidden=false;const panel=maths.querySelector('.maths-game-panel');panel?.classList.remove('math-correct','math-wrong');}
+      else if(id==='music'){audio.pause();audio.currentTime=0;audio.removeAttribute('src');audio.load();if(play)play.textContent='▶';music.hidden=true;}
+      else if(id==='leaderboard')$('#leaderboard-screen').hidden=true;
+    }));
+    const board=$('#leaderboard-screen'),boardRows=$('#leaderboard-list'),podium=$('#leaderboard-podium'),status=$('#leaderboard-status');
     const escaped=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     async function loadLeaderboard(tab){
-      $('[data-board-tab]').forEach(b=>b.classList.toggle('active',b.dataset.boardTab===tab));
-      if(!LEADERBOARD_CONFIG.url||!LEADERBOARD_CONFIG.anonKey){status.textContent='Leaderboard connection not configured yet. Add your Supabase Project URL and anon public key to LEADERBOARD_CONFIG.';podium.innerHTML='';boardRows.innerHTML='';return;}
-      status.textContent='Loading real players…';podium.innerHTML='';boardRows.innerHTML='';
+      $$('[data-board-tab]').forEach(b=>b.classList.toggle('active',b.dataset.boardTab===tab));
+      if(!LEADERBOARD_CONFIG.url||!LEADERBOARD_CONFIG.anonKey){status.textContent='Leaderboard is ready for connection. Add your Supabase Project URL and anon public key. No demo players are displayed.';podium.replaceChildren();boardRows.replaceChildren();return;}
+      status.textContent='Loading real players…';podium.replaceChildren();boardRows.replaceChildren();
       const order=tab==='xp'?'xp.desc,streak.desc,days.desc':tab==='week'?'days.desc,xp.desc,streak.desc':'streak.desc,xp.desc,days.desc';
       try{
         const url=LEADERBOARD_CONFIG.url.replace(/\/$/,'')+'/rest/v1/leaderboard_public?select=name,streak,xp,days&order='+encodeURIComponent(order)+'&limit=50';
-        const res=await fetch(url,{headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey}});
-        if(!res.ok)throw new Error('Supabase returned '+res.status);
-        const rows=await res.json();status.textContent=rows.length?rows.length+' players':'No players have joined yet.';
-        rows.forEach((r,i)=>{const item=document.createElement('div');item.className='leaderboard-row';item.innerHTML='<span>#'+(i+1)+'</span><strong>'+escaped(r.name)+'</strong><span>'+Number(r.streak||0)+' streak</span><span>'+Number(r.xp||0)+' XP</span><span>'+Number(r.days||0)+' days</span>';boardRows.appendChild(item);});
-        const top=rows.slice(0,3);podium.innerHTML=top.map((r,i)=>'<div class="podium-person rank-'+(i+1)+'"><span>'+(i===0?'♛':'')+'</span><strong>'+escaped(r.name)+'</strong><small>'+Number(r.streak||0)+' day streak</small></div>').join('');
-      }catch(e){status.textContent='Could not load leaderboard: '+e.message;}
+        const response=await fetch(url,{headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey}});
+        if(!response.ok)throw new Error('Supabase returned '+response.status);
+        const rows=await response.json();status.textContent=rows.length?rows.length+' real players':'No players have joined yet.';
+        rows.forEach((row,index)=>{
+          const item=document.createElement('div');item.className='leaderboard-row';
+          item.innerHTML='<span>#'+(index+1)+'</span><strong>'+escaped(row.name)+'</strong><span>'+Number(row.streak||0)+' streak</span><span>'+Number(row.xp||0)+' XP</span><span>'+Number(row.days||0)+' days</span>';
+          boardRows.appendChild(item);
+        });
+        const podiumRows=rows.slice(0,3);
+        podium.innerHTML=podiumRows.map((row,index)=>'<div class="podium-person rank-'+(index+1)+'"><span>'+(index===0?'♛':'#'+(index+1))+'</span><strong>'+escaped(row.name)+'</strong><small>'+Number(row.streak||0)+' streak · '+Number(row.xp||0)+' XP</small></div>').join('');
+        if(tab==='week')status.textContent+=' · Weekly ranking needs a week-specific field in the public view.';
+      }catch(error){status.textContent='Could not load leaderboard: '+error.message;}
     }
-    $('[data-board-tab]').forEach(b=>b.addEventListener('click',()=>loadLeaderboard(b.dataset.boardTab)));
+    $('#leaderboard-open')?.addEventListener('click',()=>{board.hidden=false;loadLeaderboard('streak');});
+    $$('[data-board-tab]').forEach(button=>button.addEventListener('click',()=>loadLeaderboard(button.dataset.boardTab)));
     $('#leaderboard-join')?.addEventListener('click',async()=>{
-      const name=String(state?.account?.name||'').trim();if(!name){showToast('Login first to join.');return;}
-      if(!LEADERBOARD_CONFIG.url||!LEADERBOARD_CONFIG.anonKey){status.textContent='To enable Join, configure Supabase Project URL and anon public key. No sample players are shown.';return;}
-      try{const res=await fetch(LEADERBOARD_CONFIG.url.replace(/\/$/,'')+'/rest/v1/leaderboard_players',{method:'POST',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name,streak:calculateStreak(),xp:calculateXP(),days:completedDays().length})});if(!res.ok)throw new Error('Supabase returned '+res.status);status.textContent='You joined the leaderboard.';loadLeaderboard('streak');}catch(e){status.textContent='Join failed: '+e.message;}
+      const name=String(state?.account?.name||'').trim();
+      if(!name){status.textContent='Sign in to join the leaderboard.';return;}
+      if(!LEADERBOARD_CONFIG.url||!LEADERBOARD_CONFIG.anonKey){status.textContent='Join is ready but not connected. Add the Supabase Project URL and anon public key.';return;}
+      try{
+        const response=await fetch(LEADERBOARD_CONFIG.url.replace(/\/$/,'')+'/rest/v1/leaderboard_players',{method:'POST',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name,streak:calculateStreak(),xp:calculateXP(),days:completedDays().length})});
+        if(!response.ok)throw new Error('Supabase returned '+response.status);
+        status.textContent='You joined the leaderboard.';loadLeaderboard('streak');
+      }catch(error){status.textContent='Join failed: '+error.message;}
     });
-    $('#leaderboard-leave')?.addEventListener('click',()=>{localStorage.setItem('mls-leaderboard-hidden','1');podium.innerHTML='';boardRows.innerHTML='';status.textContent='Leaderboard hidden on this device. Your server entry is not deleted; use the Supabase project to remove it.';});
-    $('[data-close-focus]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.closeFocus;if(id==='leaderboard')$('#leaderboard-screen').hidden=true;else close(id);}));
+    $('#leaderboard-leave')?.addEventListener('click',()=>{localStorage.setItem('mls-leaderboard-hidden','1');podium.replaceChildren();boardRows.replaceChildren();status.textContent='Hidden on this device. Your server entry remains stored; removal needs a member identity and delete permission.';});
   }
 
   function initApp() {
@@ -1234,7 +1288,6 @@
     safeInit('themes',initThemes);
     safeInit('maths',initMaths);
     safeInit('share-app',initShareApp);
-    safeInit('music',initMusic);
     safeInit('profile-photo',initProfilePhoto);
     safeInit('focus-full-screens',initFocusFullScreens);
     safeInit('secret',initSecret);
