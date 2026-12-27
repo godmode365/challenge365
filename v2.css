@@ -700,3 +700,13 @@ body.profile-active .page-stage{padding-top:18px}
 .chat2-notification-permission{margin:8px 0;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:12px}
 .chat2-last-preview{display:block!important;font-weight:700!important;color:var(--accent)!important}
 #friends-message-input{font-size:16px!important}
+
+/* v48 unread indicators and autofill-safe composer */
+.profile-bell-button,.nav-item[data-nav="profile"]{position:relative!important}
+.unread-badge[hidden],.chat2-unread-badge[hidden],.chat2-last-preview[hidden]{display:none!important}
+.unread-badge{position:absolute!important;top:-4px!important;right:-4px!important;z-index:40!important;min-width:17px!important;height:17px!important;padding:0 4px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border:2px solid var(--surface,#111426)!important;border-radius:999px!important;background:#ed3548!important;color:#fff!important;font:700 10px/1 sans-serif!important;box-sizing:border-box!important;pointer-events:none!important}
+.nav-unread-badge{top:0!important;right:calc(50% - 22px)!important;min-width:9px!important;width:9px!important;height:9px!important;padding:0!important;border-width:1px!important}
+.chat2-friend-row{position:relative!important;padding-right:44px!important}
+.chat2-unread-badge{position:absolute!important;right:12px!important;top:50%!important;transform:translateY(-50%)!important;min-width:19px!important;height:19px!important;padding:0 5px!important;border-radius:999px!important;background:#ed3548!important;color:#fff!important;font:700 10px/19px sans-serif!important;text-align:center!important;font-style:normal!important}
+.chat2-last-preview{display:block!important;margin-top:3px!important;color:var(--accent)!important;font-size:10px!important;font-weight:800!important}
+#friends-message-input{font-size:16px!important;-webkit-text-size-adjust:100%!important}
