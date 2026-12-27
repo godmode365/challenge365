@@ -1,4 +1,4 @@
-const CACHE_NAME="v36-exact-board-profile";
+const CACHE_NAME="v37-nav-fix";
 const APP_SHELL=[
   "./index.html",
   "./v2.html",
