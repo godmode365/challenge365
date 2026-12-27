@@ -1385,22 +1385,22 @@
     const setStatus=(el,value)=>{if(el)el.textContent=value||'';};
     const readMap=()=>{try{return JSON.parse(localStorage.getItem(READ_KEY)||'{}')||{};}catch(_){return {};}};
     const setBadge=(el,count)=>{if(!el)return;el.textContent=count>9?'9+':String(count);el.hidden=!count;};
-    const paintUnread=()=>{const total=Object.values(unreadByFriend).reduce((a,b)=>a+b,0);setBadge($('#profile-bell-unread'),total);setBadge($('#profile-nav-unread'),total);list.querySelectorAll('[data-friend-id]').forEach(row=>{const n=unreadByFriend[row.dataset.friendId]||0;let badge=row.querySelector('.chat2-unread-badge');if(n&&!badge){badge=document.createElement('i');badge.className='chat2-unread-badge';row.appendChild(badge);}if(badge){badge.textContent=n>9?'9+':String(n);badge.hidden=!n;}});};
+    const paintUnread=()=>{const total=Object.values(unreadByFriend).reduce((a,b)=>a+b,0);setBadge($('#profile-bell-unread'),total);setBadge($('#profile-nav-unread'),total);list.querySelectorAll('[data-friend-id]').forEach(row=>{const n=unreadByFriend[row.dataset.friendId]||0;let badge=row.querySelector('.chat2-unread-badge');if(n&&!badge){badge=document.createElement('i');badge.className='chat2-unread-badge';row.appendChild(badge);}if(badge){badge.textContent=n>9?'9+':String(n);badge.hidden=!n;}row.classList.toggle('chat2-has-unread',n>0);const preview=row.querySelector('.chat2-last-preview');if(preview){preview.textContent=n?String(n)+' unread message'+(n===1?'':'s'):'';preview.hidden=!n;}const name=row.querySelector('.friends-list-copy strong');if(name)name.style.fontWeight=n?'800':'';});};
     const chatIsOpenFor=id=>!screen.hidden&&!threadView.hidden&&selectedFriend&&String(selectedFriend.id)===String(id);
     async function refreshUnread(notify=true){
       if(unreadBusy||document.visibilityState==='hidden'||localStorage.getItem('mls-leaderboard-joined')!=='1')return;
       unreadBusy=true;
       try{
-        const rows=await request('messages?select=id,sender_id,sender_name,message,created_at,receiver_id&receiver_id=eq.'+encodeURIComponent(me())+'&order=created_at.desc&limit=500');
+        const rows=await request('messages?select=id,sender_id,created_at&receiver_id=eq.'+encodeURIComponent(me())+'&order=created_at.desc&limit=1000');
         const read=readMap(),counts={},newest={};
         (Array.isArray(rows)?rows:[]).forEach(row=>{const sender=String(row.sender_id||'');if(!sender||sender===String(me())||chatIsOpenFor(sender))return;const stamp=Date.parse(row.created_at||'')||0;if(stamp<=(Date.parse(read[sender]||'')||0))return;counts[sender]=(counts[sender]||0)+1;if(!newest[sender]||stamp>(Date.parse(newest[sender].created_at)||0))newest[sender]=row;});
         unreadByFriend=counts;paintUnread();
         if(notify&&'Notification'in window&&Notification.permission==='granted'){
           let seen={};try{seen=JSON.parse(localStorage.getItem(NOTIFIED_KEY)||'{}')||{};}catch(_){}
-          Object.keys(newest).forEach(id=>{const row=newest[id];if(seen[id]===String(row.id))return;if(!chatIsOpenFor(id)){try{new Notification(String(row.sender_name||'New message'),{body:String(row.message||'').slice(0,120),tag:'mls-chat-'+id});}catch(_){}seen[id]=String(row.id);}});
+          for(const id of Object.keys(newest)){const row=newest[id];if(seen[id]===String(row.id)||chatIsOpenFor(id))continue;try{const detail=await request('messages?select=id,sender_name,message&id=eq.'+encodeURIComponent(row.id)+'&limit=1');const item=Array.isArray(detail)?detail[0]:null;if(item)new Notification(String(item.sender_name||'New message'),{body:String(item.message||'').slice(0,120),tag:'mls-chat-'+id});seen[id]=String(row.id);}catch(_){}}
           try{localStorage.setItem(NOTIFIED_KEY,JSON.stringify(seen));}catch(_){}
         }
-      }catch(_){/* unread indicator is best-effort; chat remains usable */}
+      }catch(_){}
       finally{unreadBusy=false;}
     }
     const markFriendRead=id=>{const read=readMap();read[String(id)]=new Date().toISOString();try{localStorage.setItem(READ_KEY,JSON.stringify(read));}catch(_){}delete unreadByFriend[String(id)];paintUnread();};
@@ -1434,7 +1434,7 @@
           const copy=document.createElement('span');copy.className='friends-list-copy';
           const name=document.createElement('strong');name.textContent=String(friend.name||'Player');
           const detail=document.createElement('small');detail.textContent=[friend.instagram||'','Day '+Number(friend.day||1),Number(friend.streak||0)+' day streak'].filter(Boolean).join(' · ');
-          copy.append(name,detail);const preview=document.createElement('small');preview.className='chat2-last-preview';preview.textContent=unreadByFriend[String(friend.id)]?'New message':'';if(preview.textContent)copy.appendChild(preview);const arrow=document.createElement('span');arrow.className='friends-list-arrow';arrow.textContent='›';button.append(avatarEl,copy,arrow);const unreadCount=unreadByFriend[String(friend.id)]||0;if(unreadCount){const badge=document.createElement('i');badge.className='chat2-unread-badge';badge.textContent=unreadCount>9?'9+':String(unreadCount);button.appendChild(badge);}
+          copy.append(name,detail);const preview=document.createElement('small');preview.className='chat2-last-preview';preview.hidden=true;copy.appendChild(preview);const arrow=document.createElement('span');arrow.className='friends-list-arrow';arrow.textContent='›';button.append(avatarEl,copy,arrow);const unreadCount=unreadByFriend[String(friend.id)]||0;if(unreadCount){const badge=document.createElement('i');badge.className='chat2-unread-badge';badge.textContent=unreadCount>9?'9+':String(unreadCount);button.appendChild(badge);preview.textContent=unreadCount+' unread message'+(unreadCount===1?'':'s');preview.hidden=false;name.style.fontWeight='800';}
           button.addEventListener('click',()=>openThread(friend));list.appendChild(button);
         });
       }catch(_){setStatus(listStatus,'Check internet and try again.');showEmpty('Could not load friends. Reopen chat to retry.',false);}
@@ -1475,11 +1475,13 @@
     const permissionButton=document.createElement('button');permissionButton.type='button';permissionButton.className='chat2-notification-permission';permissionButton.textContent='Turn on notifications';permissionButton.hidden=!('Notification'in window)||Notification.permission!=='default';permissionButton.addEventListener('click',async()=>{try{const result=await Notification.requestPermission();permissionButton.hidden=result!=='default';if(result==='granted')refreshUnread(false);}catch(_){permissionButton.hidden=true;}});
     const chatTitle=$('#friends-list-view')?.querySelector('.friends-chat-section-title');if(chatTitle&&!permissionButton.isConnected)chatTitle.appendChild(permissionButton);
     input.setAttribute('type','text');input.setAttribute('name','chatmessage');input.setAttribute('autocomplete','off');input.setAttribute('autocorrect','off');input.setAttribute('autocapitalize','sentences');input.setAttribute('spellcheck','false');input.setAttribute('inputmode','text');input.setAttribute('data-lpignore','true');input.setAttribute('data-form-type','other');
-    refreshUnread(false);unreadTimer=setInterval(()=>{if(document.visibilityState==='visible')refreshUnread(true);},15000);
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshUnread(true);});
-    window.addEventListener('focus',()=>refreshUnread(true));
+    const startUnreadChecks=()=>{if(unreadTimer)clearInterval(unreadTimer);unreadTimer=setInterval(()=>{if(document.visibilityState==='visible')refreshUnread(true);},15000);};
+    const stopUnreadChecks=()=>{if(unreadTimer){clearInterval(unreadTimer);unreadTimer=null;}};
+    refreshUnread(false);if(document.visibilityState==='visible')startUnreadChecks();
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){refreshUnread(true);startUnreadChecks();}else stopUnreadChecks();});
+    window.addEventListener('focus',()=>{if(document.visibilityState==='visible')refreshUnread(true);});
     $('#profile-chat-close')?.addEventListener('click',close);
-    $('#friends-chat-back')?.addEventListener('click',()=>{if(selectedFriend){stopPolling();requestSerial++;selectedFriend=null;messages.replaceChildren();threadView.hidden=true;listView.hidden=false;loadFriends();}else close();});
+    $('#friends-chat-back')?.addEventListener('click',()=>{if(selectedFriend){stopPolling();requestSerial++;selectedFriend=null;messages.replaceChildren();threadView.hidden=true;listView.hidden=false;loadFriends();refreshUnread(false);}else close();});
     $('#friends-retry')?.addEventListener('click',loadFriends);
     compose.classList.add('chat2-composer');threadView.classList.add('chat2-thread');messages.classList.add('chat2-messages');input.classList.add('chat2-input');
     compose.addEventListener('submit',async event=>{
