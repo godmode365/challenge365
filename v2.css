@@ -646,3 +646,26 @@ body.profile-active .page-stage{padding-top:18px}
 .friends-compose button{flex:0 0 auto}
 .friends-avatar{overflow:hidden}
 @media(max-width:390px){.leaderboard-podium{gap:5px}.podium-person{padding-left:3px;padding-right:3px}.leaderboard-row{grid-template-columns:20px 34px minmax(0,1fr) auto;gap:5px}.leaderboard-row-xp{display:none}}
+
+/* v45 isolated styles */
+#leaderboard-podium.lb2-podium{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important;padding:8px 2px 0!important}
+#leaderboard-podium .lb2-person{display:flex!important;flex-direction:column!important;align-items:center!important;gap:5px!important;min-width:0!important;width:100%!important;max-width:100%!important;min-height:0!important;height:auto!important;padding:8px 3px 6px!important;box-sizing:border-box!important;overflow:hidden!important}
+#leaderboard-podium .lb2-crown{position:static!important;display:block!important;height:16px!important;line-height:16px!important;font-size:16px!important}
+#leaderboard-podium .lb2-avatar{width:clamp(42px,14vw,64px)!important;height:clamp(42px,14vw,64px)!important;flex:none!important;overflow:hidden!important;border-radius:50%!important}
+#leaderboard-podium .lb2-avatar img,#leaderboard-list .lb2-list-avatar img,.chat2-avatar img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+#leaderboard-podium .lb2-name{display:block!important;width:100%!important;font-size:14px!important;line-height:1.2!important;text-align:center!important;overflow-wrap:anywhere!important}
+#leaderboard-podium .lb2-instagram{display:block!important;width:100%!important;font-size:11px!important;line-height:1.15!important;text-align:center!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+#leaderboard-podium .lb2-day{font-size:11px!important}
+#leaderboard-podium .lb2-streak,#leaderboard-podium .lb2-xp{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;padding:5px 2px!important;margin:0!important;box-sizing:border-box!important;border-radius:9px!important;font-size:12px!important;line-height:1.15!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+#leaderboard-podium .lb2-rankbox{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:100%!important;height:58px!important;min-height:58px!important;max-height:64px!important;margin:2px 0 0!important;padding:4px 2px!important;box-sizing:border-box!important;font-size:28px!important;line-height:1!important}
+#leaderboard-podium .lb2-rankbox small{font-size:11px!important}
+#leaderboard-list .lb2-row{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+#leaderboard-list .lb2-list-avatar{width:40px!important;height:40px!important;flex:none!important;overflow:hidden!important;border-radius:50%!important}
+#leaderboard-screen,#leaderboard-screen *{max-width:100%;box-sizing:border-box}#leaderboard-screen{overflow-x:hidden!important}
+.chat2-thread{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-width:0!important;min-height:0!important;height:100%!important;overflow:hidden!important;padding:0!important;gap:0!important}
+.chat2-messages{display:flex!important;flex:1 1 0!important;min-height:0!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;padding:14px 14px 24px!important;overscroll-behavior:contain!important}
+.chat2-composer{position:relative!important;z-index:9999!important;display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:8px!important;width:100%!important;min-height:66px!important;margin:0!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important;border-top:1px solid var(--line)!important;background:var(--surface)!important;visibility:visible!important;opacity:1!important}
+.chat2-composer[hidden]{display:none!important}
+.chat2-composer input{display:block!important;flex:1 1 auto!important;width:0!important;min-width:0!important;height:46px!important;padding:0 14px!important;font-size:16px!important;visibility:visible!important}
+.chat2-composer button{display:block!important;flex:0 0 auto!important;min-width:66px!important;height:46px!important;visibility:visible!important}
+@media(max-width:380px){#leaderboard-podium.lb2-podium{gap:5px!important;padding-left:0!important;padding-right:0!important}#leaderboard-podium .lb2-person{padding-left:2px!important;padding-right:2px!important}#leaderboard-podium .lb2-streak,#leaderboard-podium .lb2-xp{font-size:11px!important}}
