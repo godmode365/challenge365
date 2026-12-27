@@ -143,8 +143,6 @@
       if (event.target.closest('.profile-shortcut')) showPage('profile');
       if (event.target.closest('#profile-chat-open')) { const chat=$('#profile-chat-screen'); if(chat)chat.hidden=false; }
       if (event.target.closest('#profile-chat-close')) { const chat=$('#profile-chat-screen'); if(chat)chat.hidden=true; showPage('profile'); }
-      if (event.target.closest('#profile-theme-toggle')) { const panel=$('#profile-theme-settings'); if(panel)panel.hidden=!panel.hidden; }
-      if (event.target.closest('#profile-instagram-toggle')) { const panel=$('#profile-instagram-settings'); if(panel)panel.hidden=!panel.hidden; }
     });
     window.addEventListener('hashchange',() => {
       const page = location.hash.replace('#','');
@@ -659,15 +657,16 @@
   const INSTAGRAM_ID_KEY='my-life-instagram-id-v1';
   function normalizeInstagramId(value){
     const clean=String(value??'').trim().replace(/\s+/g,'');
-    if(!clean)return '@itz_vicky_empire';
+    if(!clean)return '';
     return clean.startsWith('@')?clean:'@'+clean;
   }
   function getInstagramId(){
     let saved='';
-    try{saved=localStorage.getItem(INSTAGRAM_ID_KEY)||'';}catch(_){}
-    const normalized=normalizeInstagramId(saved);
-    try{localStorage.setItem(INSTAGRAM_ID_KEY,normalized);}catch(_){}
-    return normalized;
+    try{
+      saved=localStorage.getItem(INSTAGRAM_ID_KEY)||localStorage.getItem('my-life-system-instagram-id')||'';
+      if(saved)localStorage.setItem(INSTAGRAM_ID_KEY,normalizeInstagramId(saved));
+    }catch(_){}
+    return normalizeInstagramId(saved);
   }
   function initPoster(){
     const instagramInput=$('#instagram-id-input');
@@ -1148,7 +1147,7 @@
     set('profile-xp',xp.toLocaleString('en-IN'));set('profile-progress-label','Level '+level.level);set('profile-progress-value',level.progress);
     const fill=$('#profile-progress-fill');if(fill)fill.style.width=level.progress+'%';
     const instagram=$('#instagram-id-input'),summary=$('#profile-instagram-summary');
-    if(summary)summary.textContent=(instagram&&instagram.value.trim())||'Add your Instagram ID';
+    if(summary)summary.textContent=(instagram&&instagram.value.trim())||getInstagramId()||'Add your Instagram ID';
   }
   function initProfilePhoto(){
     const button=$('#profile-photo-button'),input=$('#profile-photo-input'),preview=$('#profile-photo-preview'),initial=$('#profile-photo-initial');
@@ -1168,11 +1167,16 @@
       };image.onerror=()=>URL.revokeObjectURL(url);image.src=url;
     });
     updateProfileIdentity();
-    $('#profile-settings-shortcut')?.addEventListener('click',()=>{const panel=$('#profile-theme-settings');if(panel)panel.hidden=!panel.hidden;});
-    $('#profile-theme-toggle')?.addEventListener('click',()=>{const panel=$('#profile-theme-settings');if(panel)panel.hidden=!panel.hidden;});
-    $('#profile-instagram-toggle')?.addEventListener('click',()=>{const panel=$('#profile-instagram-settings');if(panel)panel.hidden=!panel.hidden;});
-    const instagram=$('#instagram-id-input');
-    if(instagram){try{instagram.value=localStorage.getItem('my-life-system-instagram-id')||instagram.value;}catch(_){}const summary=$('#profile-instagram-summary');if(summary)summary.textContent=instagram.value.trim()||'Add your Instagram ID';instagram.addEventListener('input',()=>{if(summary)summary.textContent=instagram.value.trim()||'Add your Instagram ID';});instagram.addEventListener('change',()=>{try{localStorage.setItem('my-life-system-instagram-id',instagram.value.trim());}catch(_){}});}
+    const themePanel=$('#profile-theme-settings'),instagramPanel=$('#profile-instagram-settings');
+    const togglePanel=panel=>{if(panel)panel.hidden=!panel.hidden;};
+    $('#profile-theme-toggle')?.addEventListener('click',()=>togglePanel(themePanel));
+    $('#profile-theme-close')?.addEventListener('click',()=>{if(themePanel)themePanel.hidden=true;});
+    $('#profile-instagram-toggle')?.addEventListener('click',()=>togglePanel(instagramPanel));
+    const instagram=$('#instagram-id-input'),summary=$('#profile-instagram-summary'),rowSummary=$('#profile-instagram-row-summary');
+    const renderInstagram=()=>{const value=instagram?normalizeInstagramId(instagram.value):getInstagramId();if(summary)summary.textContent=value||'Add your Instagram ID';if(rowSummary)rowSummary.textContent=value||'Save your Instagram username';};
+    const saveInstagram=()=>{if(!instagram)return;const value=normalizeInstagramId(instagram.value);instagram.value=value;try{localStorage.setItem(INSTAGRAM_ID_KEY,value);localStorage.setItem('my-life-system-instagram-id',value);}catch(_){showToast('Instagram ID could not be saved on this device.');}renderInstagram();};
+    if(instagram){instagram.value=getInstagramId();renderInstagram();instagram.addEventListener('input',renderInstagram);instagram.addEventListener('change',saveInstagram);instagram.addEventListener('blur',saveInstagram);instagram.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();saveInstagram();instagram.blur();}});}
+    $('#instagram-save-button')?.addEventListener('click',()=>{saveInstagram();if(instagramPanel)instagramPanel.hidden=true;showToast('Instagram ID saved.');});
   }
   function initFocusFullScreens(){
     const maths=$('#maths-game-screen'),music=$('#focus-music-screen'),audio=$('#focus-audio'),track=$('#music-track');
