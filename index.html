@@ -171,11 +171,11 @@
   <header class="friends-chat-top"><button class="friends-chat-back" id="friends-chat-back" type="button" aria-label="Back">‹</button><div><span class="friends-chat-brand-dot">✦</span><div><strong>Friends Chat</strong><small>Connect with your friends</small></div></div><button class="profile-chat-close" id="profile-chat-close" type="button" aria-label="Close chat">×</button></header>
   <main class="friends-chat-main">
     <section class="friends-list-view" id="friends-list-view"><div class="friends-chat-section-title"><h2>Friends</h2><button id="friends-retry" type="button">Refresh</button></div><p class="friends-chat-status" id="friends-list-status" role="status"></p><div class="friends-list" id="friends-list"></div></section>
-    <section class="friends-thread-view" id="friends-thread-view" hidden>
+    <section class="friends-thread-view chat2-thread" id="friends-thread-view" hidden>
       <div class="friends-thread-heading"><span class="friends-avatar" id="friends-thread-avatar">F</span><div><strong id="friends-thread-name">Friend</strong><small id="friends-thread-instagram"></small></div></div>
       <p class="friends-chat-status" id="friends-thread-status" role="status"></p>
-      <div class="friends-message-list" id="friends-message-list" aria-live="polite"></div>
-      <form class="friends-compose" id="friends-compose"><input id="friends-message-input" type="text" maxlength="2000" autocomplete="off" placeholder="Write a message…" aria-label="Message"><button id="friends-send-button" type="submit">Send</button></form>
+      <div class="friends-message-list chat2-messages" id="friends-message-list" aria-live="polite"></div>
+      <form class="friends-compose chat2-composer" id="friends-compose"><input id="friends-message-input" type="text" maxlength="2000" autocomplete="off" placeholder="Type a message…" aria-label="Message"><button id="friends-send-button" type="submit">Send</button></form>
     </section>
   </main>
 </section>
@@ -295,7 +295,7 @@
     <header class="leaderboard-brandbar"><a class="leaderboard-brand" href="#home"><span class="profile-brand-mark">↗</span><strong>Challenge<span>365</span></strong></a><button class="focus-screen-close" type="button" data-close-focus="leaderboard" aria-label="Close leaderboard">×</button></header>
     <div class="leaderboard-panel"><p class="leaderboard-kicker">COMMUNITY RANKINGS</p><h1>LEADERBOARD</h1><p class="leaderboard-date" id="leaderboard-date">THIS WEEK</p>
       <div class="leaderboard-tabs"><button type="button" data-board-tab="streak" class="active">🔥 Streak</button><button type="button" data-board-tab="xp">ϟ XP</button><button type="button" data-board-tab="week">This Week⌄</button></div>
-      <div id="leaderboard-status" role="status" aria-live="polite">No players yet. Be the first to join.</div><div class="leaderboard-podium" id="leaderboard-podium"></div><div class="leaderboard-list" id="leaderboard-list"></div>
+      <div id="leaderboard-status" role="status" aria-live="polite">No players yet. Be the first to join.</div><div class="leaderboard-podium lb2-podium" id="leaderboard-podium"></div><div class="leaderboard-list" id="leaderboard-list"></div>
       <div class="leaderboard-actions"><button type="button" id="leaderboard-join">♜ &nbsp; Join Leaderboard <span>›</span></button><button type="button" id="leaderboard-leave">Hide / Leave</button></div><p class="leaderboard-privacy">Compete. Stay consistent. Earn your place.</p>
     </div>
   </section>
