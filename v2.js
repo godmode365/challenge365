@@ -1159,8 +1159,11 @@
   }
   async function upsertLeaderboardPlayer(){
     if(!state||!String(state.account?.name||'').trim())return false;
-    const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?on_conflict=id',{method:'POST',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(leaderboardPlayerPayload())});
-    if(!response.ok)throw new Error('sync');leaderboardLastSyncAt=Date.now();return true;
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+    try{
+      const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?on_conflict=id',{method:'POST',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(leaderboardPlayerPayload()),signal:controller.signal});
+      if(!response.ok)throw new Error('sync');leaderboardLastSyncAt=Date.now();return true;
+    }finally{clearTimeout(timer);}
   }
   function scheduleLeaderboardSync(){
     if(!state||localStorage.getItem('mls-leaderboard-joined')!=='1')return;
@@ -1354,10 +1357,10 @@
       }catch(_){if(request===leaderboardRequest){renderEmptyBoard();status.textContent='Check internet and try again.';}}
       finally{clearTimeout(timer);}
     }
-    $('#leaderboard-open')?.addEventListener('click',async()=>{
+    $('#leaderboard-open')?.addEventListener('click',()=>{
       board.hidden=false;
-      if(localStorage.getItem('mls-leaderboard-joined')==='1'){try{await upsertLeaderboardPlayer();}catch(_){status.textContent='Check internet and try again.';}}
       loadLeaderboard('streak');
+      if(localStorage.getItem('mls-leaderboard-joined')==='1')upsertLeaderboardPlayer().catch(()=>{});
     });
     $$('[data-board-tab]').forEach(button=>button.addEventListener('click',()=>loadLeaderboard(button.dataset.boardTab)));
     $('#leaderboard-join')?.addEventListener('click',async()=>{
