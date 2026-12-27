@@ -1391,7 +1391,7 @@
     const avatar=(name)=>String(name||'P').trim().charAt(0).toUpperCase()||'P';
     async function request(path,options={}){
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
-      try{const response=await fetch(api+path,{...options,headers:{...headers,...(options.headers||{})},signal:controller.signal});if(!response.ok)throw new Error('request');return response.status===204?null:response.json();}
+      try{const response=await fetch(api+path,{...options,headers:{...headers,...(options.headers||{})},signal:controller.signal});if(!response.ok)throw new Error('request');if(response.status===204)return null;const body=await response.text();if(!body)return null;try{return JSON.parse(body);}catch(_){return null;}}
       finally{clearTimeout(timer);}
     }
     function showEmpty(text,join){
