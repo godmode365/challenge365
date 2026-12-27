@@ -1,4 +1,4 @@
-const CACHE_NAME="v56-calendar-math-music";
+const CACHE_NAME="v57-lazy-videos-maths-invite";
 const APP_SHELL=["./index.html","./v2.html","./v2.css","./v2.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.map(key=>caches.delete(key)));await self.clients.claim();})()));

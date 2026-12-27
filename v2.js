@@ -422,7 +422,7 @@
     if(seen===today&&!forceIntro){overlay.remove();return;}
     setOverlay(overlay,true);overlay.style.zIndex='75';
     video.removeAttribute('autoplay');video.removeAttribute('muted');video.muted=true;
-    video.playsInline=true;video.setAttribute('playsinline','');video.preload='metadata';
+    video.playsInline=true;video.setAttribute('playsinline','');video.preload='none';
     if(!playButton){
       playButton=document.createElement('button');playButton.type='button';playButton.className='intro-play-button';
       playButton.setAttribute('aria-label','Play introduction with sound');playButton.textContent='▶';overlay.appendChild(playButton);
@@ -471,31 +471,18 @@
   }
 
   function initMaths(){
-    const card=$('.maths-card'),q=$('#math-question'),a=$('#math-answer'),feedback=$('#math-feedback'),check=$('#math-check'),nextBtn=$('#math-new');
-    if(!card||!q||!a||!feedback||!check)return;
-    const placeholder=document.createComment('maths-card-position'),parent=card.parentNode;parent.insertBefore(placeholder,card);
-    const overlay=document.createElement('section');overlay.className='maths-fullscreen';overlay.hidden=true;overlay.setAttribute('aria-label','Quick Maths full screen');
-    const close=document.createElement('button');close.type='button';close.className='maths-fullscreen-close';close.textContent='×';close.setAttribute('aria-label','Close maths');
-    const stats=document.createElement('div');stats.className='maths-session-stats';const timerLabel=document.createElement('span'),streakLabel=document.createElement('span');stats.append(timerLabel,streakLabel);overlay.append(close,stats);document.body.appendChild(overlay);
-    const open=document.createElement('button');open.type='button';open.className='maths-open-button';open.textContent='Open Full Screen';card.insertBefore(open,card.firstChild);
-    let answer=0,solved=false,streak=0,remaining=25,timer=null;
-    const renderStats=()=>{timerLabel.textContent='Time: '+remaining+'s';streakLabel.textContent='Streak: '+streak;};
-    const stopTimer=()=>{if(timer){clearInterval(timer);timer=null;}};
-    const startTimer=()=>{stopTimer();remaining=25;renderStats();if(overlay.hidden)return;timer=setInterval(()=>{remaining=Math.max(0,remaining-1);renderStats();if(!remaining){stopTimer();if(!solved){feedback.textContent='Time up. Answer: '+answer;streak=0;renderStats();a.disabled=true;}}},1000);};
-    const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
-    const makeQuestion=()=>{const level=calculateLevel().level,kind=rand(0,Math.min(4,level>=5?4:3));let x,y,op;
-      if(kind===0){x=rand(12,99);y=rand(2,9);op='×';answer=x*y;}
-      else if(kind===1){x=rand(100,999);y=rand(100,999);op='+';answer=x+y;}
-      else if(kind===2){x=rand(300,999);y=rand(100,Math.min(299,x));op='−';answer=x-y;}
-      else if(kind===3){y=rand(2,12);x=y*rand(3,18);op='÷';answer=x/y;}
-      else{x=rand(10,99);y=rand(2,9);const z=rand(10,99);op='× then +';answer=x*y+z;q.textContent=x+' × '+y+' + '+z+' = ?';}
-      if(kind!==4)q.textContent=x+' '+op+' '+y+' = ?';solved=false;a.disabled=false;a.value='';feedback.textContent='Solve before the timer ends.';startTimer();};
-    const closeGame=()=>{stopTimer();overlay.hidden=true;document.body.classList.remove('maths-fullscreen-open');if(placeholder.parentNode)placeholder.parentNode.insertBefore(card,placeholder);};
-    open.addEventListener('click',()=>{overlay.hidden=false;document.body.classList.add('maths-fullscreen-open');overlay.appendChild(card);makeQuestion();a.focus();});
-    close.addEventListener('click',closeGame);
-    check.addEventListener('click',()=>{if(!a.value||solved||a.disabled)return;if(Number(a.value)===answer){solved=true;stopTimer();streak++;state.totalXP=(Number(state.totalXP)||0)+5;saveAppState();updateDashboard();feedback.textContent='Correct! +5 XP';renderStats();launchConfetti();}else{streak=0;card.classList.remove('maths-wrong');void card.offsetWidth;card.classList.add('maths-wrong');feedback.textContent='Not quite. Correct answer: '+answer;renderStats();}});
-    nextBtn?.addEventListener('click',makeQuestion);a.addEventListener('keydown',event=>{if(event.key==='Enter')check.click();});
-  }
+ const card=$('.maths-card'),q=$('#math-question'),a=$('#math-answer'),feedback=$('#math-feedback'),check=$('#math-check'),nextBtn=$('#math-new');if(!card||!q||!a||!feedback||!check)return;
+ const placeholder=document.createComment('maths-card-position'),parent=card.parentNode;parent.insertBefore(placeholder,card);const overlay=document.createElement('section');overlay.className='maths-fullscreen';overlay.hidden=true;overlay.setAttribute('aria-label','Quick Maths full screen');
+ const close=document.createElement('button');close.type='button';close.className='maths-fullscreen-close';close.textContent='×';close.setAttribute('aria-label','Close maths');const stats=document.createElement('div');stats.className='maths-session-stats';const timerLabel=document.createElement('span'),streakLabel=document.createElement('span');stats.append(timerLabel,streakLabel);
+ const win=document.createElement('section');win.className='maths-win-screen';win.hidden=true;const winTitle=document.createElement('h2');winTitle.textContent='🏆 SESSION WIN!';const winScore=document.createElement('p'),winXp=document.createElement('p'),winBest=document.createElement('p');const again=document.createElement('button');again.type='button';again.textContent='Play Again';again.className='maths-win-again';const finish=document.createElement('button');finish.type='button';finish.textContent='Close';finish.className='maths-win-close';win.append(winTitle,winScore,winXp,winBest,again,finish);overlay.append(close,stats,win);document.body.appendChild(overlay);
+ const open=document.createElement('button');open.type='button';open.className='maths-open-button';open.textContent='Open Full Screen';card.insertBefore(open,card.firstChild);let answer=0,solved=false,streak=0,bestStreak=0,remaining=25,timer=null,sessionScore=0,sessionXP=0,correctCount=0;
+ const renderStats=()=>{timerLabel.textContent='Time: '+remaining+'s';streakLabel.textContent='🔥 Streak: '+streak+' · Best '+bestStreak;};const stopTimer=()=>{if(timer){clearInterval(timer);timer=null;}};const startTimer=()=>{stopTimer();remaining=25;renderStats();if(overlay.hidden||!win.hidden)return;timer=setInterval(()=>{remaining=Math.max(0,remaining-1);renderStats();if(!remaining&&!solved){stopTimer();feedback.textContent='Time up. Correct answer: '+answer;streak=0;a.disabled=true;renderStats();}},1000);};const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+ const showWin=()=>{stopTimer();card.hidden=true;win.hidden=false;winScore.textContent='Score: '+sessionScore;winXp.textContent='XP earned: +'+sessionXP;winBest.textContent='Best streak: '+bestStreak;launchConfetti();};
+ const makeQuestion=()=>{const level=calculateLevel().level,kind=rand(0,Math.min(4,level>=5?4:3));let x,y,op;if(kind===0){x=rand(12,99);y=rand(2,9);op='×';answer=x*y;}else if(kind===1){x=rand(100,999);y=rand(100,999);op='+';answer=x+y;}else if(kind===2){x=rand(300,999);y=rand(100,Math.min(299,x));op='−';answer=x-y;}else if(kind===3){y=rand(2,12);x=y*rand(3,18);op='÷';answer=x/y;}else{x=rand(10,99);y=rand(2,9);const z=rand(10,99);answer=x*y+z;q.textContent=x+' × '+y+' + '+z+' = ?';}if(kind!==4)q.textContent=x+' '+op+' '+y+' = ?';solved=false;a.disabled=false;a.value='';feedback.textContent='Solve before the timer ends.';card.classList.remove('maths-correct','maths-wrong');startTimer();};
+ const reset=()=>{streak=0;bestStreak=0;sessionScore=0;sessionXP=0;correctCount=0;win.hidden=true;card.hidden=false;makeQuestion();a.focus();};const closeGame=()=>{stopTimer();overlay.hidden=true;document.body.classList.remove('maths-fullscreen-open');win.hidden=true;card.hidden=false;if(placeholder.parentNode)placeholder.parentNode.insertBefore(card,placeholder);};
+ open.addEventListener('click',()=>{overlay.hidden=false;document.body.classList.add('maths-fullscreen-open');overlay.appendChild(card);reset();});close.addEventListener('click',closeGame);finish.addEventListener('click',closeGame);again.addEventListener('click',reset);
+ check.addEventListener('click',()=>{if(!a.value||solved||a.disabled)return;if(Number(a.value)===answer){solved=true;stopTimer();streak++;bestStreak=Math.max(bestStreak,streak);correctCount++;sessionScore+=10;sessionXP+=5;state.totalXP=(Number(state.totalXP)||0)+5;saveAppState();updateDashboard();feedback.replaceChildren();const tick=document.createElement('span');tick.className='maths-tick-pop';tick.textContent='✓';feedback.append(tick,document.createTextNode(' Correct! +5 XP'));card.classList.remove('maths-wrong');card.classList.add('maths-correct');const fly=document.createElement('span');fly.className='maths-xp-fly';fly.textContent='+5 XP';card.appendChild(fly);setTimeout(()=>fly.remove(),950);renderStats();launchConfetti();if(correctCount>=10)showWin();}else{streak=0;card.classList.remove('maths-correct','maths-wrong');void card.offsetWidth;card.classList.add('maths-wrong');feedback.textContent='Not quite. Correct answer: '+answer;renderStats();}});nextBtn?.addEventListener('click',makeQuestion);a.addEventListener('keydown',e=>{if(e.key==='Enter')check.click();});
+}
   function initSecret(){
     const overlay=$('#secret-screen'),panel=$('#secret-pin-panel'),gallery=$('#secret-gallery');
     const input=$('#secret-pin-input'),submit=$('#secret-pin-submit'),title=$('#secret-pin-title'),feedback=$('#secret-pin-feedback');
@@ -1100,20 +1087,12 @@
     document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(comparePanel&&!comparePanel.hidden)comparePanel.hidden=true;else if(!viewer.hidden)closeViewer();else if(!screen.hidden)closeVault();}});
   }
   function playDayVideo(file,returnPage,onPlaying){
-    const screen=$('#day-video-screen'),video=$('#day-complete-video'),skip=$('#day-video-skip'),play=$('#day-video-play');
-    if(!screen||!video||!skip||!play){showPage(returnPage||'tasks');return;}
-    let finished=false;
-    const finish=()=>{
-      if(finished)return;finished=true;video.pause();video.removeAttribute('src');video.load();
-      setOverlay(screen,false);screen.hidden=true;play.hidden=true;showPage(returnPage||'tasks');
-    };
-    skip.onclick=finish;video.onended=finish;video.onerror=()=>{play.hidden=false;};
-    if(onPlaying)video.addEventListener('playing',onPlaying,{once:true});
-    play.onclick=()=>{play.hidden=true;const attempt=video.play();if(attempt&&attempt.catch)attempt.catch(()=>{play.hidden=false;});};
-    document.addEventListener('keydown',function escapeVideo(event){if(event.key==='Escape'&&!screen.hidden){document.removeEventListener('keydown',escapeVideo);finish();}});
-    video.pause();video.preload='none';video.src=file;screen.hidden=false;setOverlay(screen,true);play.hidden=true;video.load();
-    const attempt=video.play();if(attempt&&attempt.catch)attempt.catch(()=>{play.hidden=false;});
-  }
+ const screen=$('#day-video-screen'),video=$('#day-complete-video'),skip=$('#day-video-skip'),play=$('#day-video-play');if(!screen||!video||!skip||!play){showPage(returnPage||'tasks');return;}
+ let finished=false,started=false;const finish=()=>{if(finished)return;finished=true;document.removeEventListener('keydown',onKey);video.pause();video.removeAttribute('src');video.load();setOverlay(screen,false);screen.hidden=true;play.hidden=true;showPage(returnPage||'tasks');};const onKey=e=>{if(e.key==='Escape'&&!screen.hidden)finish();};
+ skip.textContent='×';skip.setAttribute('aria-label','Close video');skip.onclick=finish;video.onended=finish;video.onerror=()=>{started=false;play.hidden=false;play.textContent='Tap to retry';};if(onPlaying)video.addEventListener('playing',onPlaying,{once:true});play.textContent='▶ Play video';play.hidden=false;
+ play.onclick=async()=>{if(started)return;started=true;play.hidden=true;video.preload='none';video.muted=false;video.volume=1;video.src=file;video.load();try{await video.play();}catch(_){started=false;play.hidden=false;play.textContent='Tap to play';}};
+ video.pause();video.removeAttribute('src');video.preload='none';video.muted=false;screen.hidden=false;setOverlay(screen,true);document.addEventListener('keydown',onKey);
+}
   function playKeepOncePerDay(returnPage){
     const key='mls-keep-working-played-date-v1',today=todayKey();
     try{
@@ -1125,33 +1104,11 @@
     playDayVideo('keep-working-discipline.mp4',returnPage);
   }
   function initCompleteDay(){
-    const trigger=$('#complete-day-button'),modal=$('#complete-day-confirm'),pct=$('#complete-day-percentage'),cancel=$('#complete-day-cancel'),accept=$('#complete-day-accept');
-    if(!trigger||!modal||!pct||!cancel||!accept)return;
-    const close=()=>{setOverlay(modal,false);modal.hidden=true;};
-    const refreshGate=()=>{
-      const locked=new Date().getHours()<18;
-      trigger.disabled=locked;
-      trigger.textContent=locked?'Complete Day opens after 6 PM':'Complete Day';
-      trigger.setAttribute('aria-label',trigger.textContent);
-    };
-    refreshGate();window.setInterval(refreshGate,15000);
-    trigger.addEventListener('click',()=>{
-      refreshGate();
-      const day=getDay();
-      if(new Date().getHours()<18)return;
-      if(day.completed||day.closed){showToast('Today is already closed.');return;}
-      pct.textContent='Today completion: '+calculateScore()+'%';modal.hidden=false;setOverlay(modal,true);
-    });
-    cancel.addEventListener('click',close);
-    accept.addEventListener('click',()=>{
-      const day=getDay();if(day.completed||day.closed){close();return;}
-      const score=calculateScore();day.completed=true;day.completedPercentage=score;day.completedAt=Date.now();state.completedDays=Array.from(new Set([...(Array.isArray(state.completedDays)?state.completedDays:[]),todayKey()]));
-      saveAppState();renderCalendar();updateDashboard();close();
-      if(score<50)playDayVideo('devil-dialogue.mp4','tasks');
-      else if(score===100)playKeepOncePerDay('tasks');
-      else playDayVideo('award-chief-guest.mp4','tasks');
-    });
-  }
+ const trigger=$('#complete-day-button'),modal=$('#complete-day-confirm'),pct=$('#complete-day-percentage'),cancel=$('#complete-day-cancel'),accept=$('#complete-day-accept');if(!trigger||!modal||!pct||!cancel||!accept)return;
+ const close=()=>{setOverlay(modal,false);modal.hidden=true;};const refreshGate=()=>{const locked=new Date().getHours()<18;trigger.disabled=locked;trigger.textContent=locked?'Complete Day opens after 6 PM':'Complete Day';trigger.setAttribute('aria-label',trigger.textContent);};refreshGate();
+ trigger.addEventListener('click',()=>{refreshGate();const day=getDay();if(new Date().getHours()<18)return;if(day.completed||day.closed){showToast("Today's tasks are already completed.");return;}pct.textContent='Today completion: '+calculateScore()+'%';modal.hidden=false;setOverlay(modal,true);});cancel.addEventListener('click',close);
+ accept.addEventListener('click',()=>{const day=getDay();if(day.completed||day.closed){close();return;}const score=calculateScore();day.completed=true;day.completedPercentage=score;day.completedAt=Date.now();state.completedDays=Array.from(new Set([...(Array.isArray(state.completedDays)?state.completedDays:[]),todayKey()]));saveAppState();renderCalendar();updateDashboard();close();if(score<50)playDayVideo('devil-dialogue.mp4','tasks');else if(score<=70)playDayVideo('videos/limiting-yourself.mp4','tasks');else if(score<=90)playDayVideo('videos/jeyichidu.mp4','tasks');else if(score<100)playDayVideo('videos/award.mp4','tasks');else playKeepOncePerDay('tasks');});
+}
   function initLogout(){
     const button=$('#logout-button');
     if(!button)return;
@@ -1211,7 +1168,7 @@
     const render=rows=>{list.replaceChildren();rows.forEach((r,i)=>{const pts=Math.max(0,Number(r.xp)||0),item=document.createElement('article');item.className='leaderboard-v3-row'+(match([r])?' is-current-player':'');const rank=document.createElement('b');rank.className='leaderboard-v3-rank';rank.textContent=i===0?'🥇':i===1?'🥈':i===2?'🥉':String(i+1);const av=document.createElement('span');av.className='leaderboard-v3-avatar';if(r.avatar){const im=document.createElement('img');im.src=r.avatar;im.alt='';im.loading='lazy';av.appendChild(im);}else av.textContent=Array.from(String(r.name||'P'))[0].toUpperCase();const person=document.createElement('span');person.className='leaderboard-v3-person';const nm=document.createElement('strong');nm.textContent=r.name||'Player';const ig=document.createElement('small');ig.textContent='◎ '+String(r.instagram||'');const dy=document.createElement('small');dy.textContent='▦ Day '+Number(r.day||1);person.append(nm,ig,dy);const st=document.createElement('span');st.className='leaderboard-v3-stars';st.textContent='★'.repeat(stars(Number(r.xp)||0))+'☆'.repeat(5-stars(Number(r.day_points)||0));const sc=document.createElement('b');sc.className='leaderboard-v3-points';sc.textContent=pts.toLocaleString('en-IN')+'\nXP';item.append(rank,av,person,st,sc);list.appendChild(item);});status.textContent=joined?'You are in the leaderboard.':'';};
     async function load(){status.textContent='Loading players…';const n=++seq,ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6500);try{const res=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?select=id,name,instagram,avatar,xp,day,updated_at&limit=500',{headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey},signal:ctl.signal});if(!res.ok)throw Error('fetch');const data=await res.json();if(n!==seq)return;const sorted=(Array.isArray(data)?data:[]).sort((a,b)=>(Number(b.xp)||0)-(Number(a.xp)||0)||(Number(b.day)||0)-(Number(a.day)||0));const result=dedupe(sorted),rows=result.unique;if(result.duplicates.length)result.duplicates.forEach(r=>{if(r.id)fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?id=eq.'+encodeURIComponent(r.id),{method:'DELETE',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,Prefer:'return=minimal'}}).catch(()=>{});});own=match(rows);setJoined(!!own);if(!rows.length){empty('No players yet. Be the first to join.');return;}render(rows);}catch(_){if(n===seq)empty('Could not load players. You can still join.');}finally{clearTimeout(timer);}}
     document.addEventListener('click',e=>{if(e.target.closest('#leaderboard-open')){e.preventDefault();board.hidden=false;setJoined(false);load();}if(e.target.closest('[data-close-focus="leaderboard"]'))board.hidden=true;});
-    $('#leaderboard-join')?.addEventListener('click',async()=>{const btn=$('#leaderboard-join');if(btn){btn.disabled=true;btn.textContent='Joining…';}try{await upsertLeaderboardPlayer();own={id:getLeaderboardPlayerId(),name:getDisplayName()};setJoined(true);await load();}catch(_){setJoined(false);showToast('Could not join. Check your connection.');}finally{if(btn){btn.disabled=false;btn.textContent='Join Leaderboard　→';actions();}}});
+    $('#leaderboard-join')?.addEventListener('click',async()=>{if(joined)return;const entered=window.prompt('Enter the leaderboard invite code:');if(entered===null)return;if(entered.trim()!=='GODMODE57'){showToast('Incorrect invite code.');return;}const btn=$('#leaderboard-join');if(btn){btn.disabled=true;btn.textContent='Joining…';}try{await upsertLeaderboardPlayer();own={id:getLeaderboardPlayerId(),name:getDisplayName()};setJoined(true);await load();}catch(_){setJoined(false);showToast('Could not join. Check your connection.');}finally{if(btn){btn.disabled=false;btn.textContent='Join Leaderboard　→';actions();}}});
     $('#leaderboard-leave')?.addEventListener('click',async()=>{if(!confirm('Leave the leaderboard? Your entry will be deleted.'))return;const btn=$('#leaderboard-leave'),id=own?.id||getLeaderboardPlayerId();if(btn)btn.disabled=true;try{const res=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,Prefer:'return=minimal'}});if(!res.ok)throw Error('delete');own=null;setJoined(false);$('#leaderboard-join').hidden=false;$('#leaderboard-leave').hidden=true;await load();}catch(_){showToast('Could not leave. Check your connection.');}finally{if(btn)btn.disabled=false;}});
   }
   function initApp() {
