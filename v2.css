@@ -562,3 +562,6 @@ body.profile-active .page-stage{padding-top:18px}
 /* Profile settings detail actions */
 .profile-detail-close,.profile-detail-save{margin-top:14px;min-height:38px;padding:0 16px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:11px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);font:inherit;font-size:13px;font-weight:700}
 .profile-setting-copy small{overflow-wrap:anywhere;white-space:normal}
+
+/* Highlight the signed-in player in live leaderboard results */
+.leaderboard-row.is-current-player,.podium-person.is-current-player{outline:2px solid var(--accent);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 38%,transparent);background:color-mix(in srgb,var(--accent) 16%,#171020)}
