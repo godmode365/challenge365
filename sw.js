@@ -1,4 +1,4 @@
-const CACHE_NAME="v44-avatar-compact-chat";
+const CACHE_NAME="v45-lb-chat-stable-fix";
 const APP_SHELL=[
   "./index.html",
   "./v2.html",
@@ -54,25 +54,8 @@ self.addEventListener("fetch",event=>{
     return;
   }
 
-  if(url.pathname.endsWith("/v2.js")||url.pathname==="/v2.js"){
-    event.respondWith((async()=>{
-      try{
-        const response=await fetch(request);
-        if(response.ok){
-          const copy=response.clone();
-          const cache=await caches.open(CACHE_NAME);
-          await cache.put(new URL("./v2.js",self.location.href).href,copy);
-        }
-        return response;
-      }catch(error){
-        return (await caches.match(new URL("./v2.js",self.location.href).href))||
-          (await caches.match("./v2.js"))||
-          Response.error();
-      }
-    })());
-    return;
-  }
-
+  const critical=["/index.html","/v2.css","/v2.js"];
+  if(critical.some(path=>url.pathname.endsWith(path))){event.respondWith((async()=>{try{const response=await fetch(request,{cache:"no-store"});if(response.ok){const cache=await caches.open(CACHE_NAME);await cache.put(new URL(url.pathname.split("/").pop(),self.location.href).href,response.clone());}return response;}catch(error){return(await caches.match(request))||(await caches.match(new URL(url.pathname.split("/").pop(),self.location.href).href))||Response.error();}})());return;}
   if(APP_SHELL.some(path=>new URL(path,self.location.href).href===url.href)){
     event.respondWith(caches.match(request).then(cached=>cached||fetch(request).then(response=>{
       if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));}
