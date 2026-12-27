@@ -1,4 +1,4 @@
-const CACHE_NAME="v42-supabase-live-leaderboard";
+const CACHE_NAME="v43-friends-chat";
 const APP_SHELL=[
   "./index.html",
   "./v2.html",
