@@ -1155,7 +1155,7 @@
   }
   async function upsertLeaderboardPlayer(){
     if(!state||!String(state.account?.name||'').trim())return false;
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
     try{
       const payload=await leaderboardPlayerPayload();const response=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?on_conflict=id',{method:'POST',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(payload),signal:controller.signal});
       if(!response.ok)throw new Error('sync');await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?name=eq.'+encodeURIComponent(payload.name)+'&id=neq.'+encodeURIComponent(payload.id),{method:'DELETE',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,Prefer:'return=minimal'}});leaderboardLastSyncAt=Date.now();return true;
@@ -1310,19 +1310,20 @@
     }));
     const currentId=getLeaderboardPlayerId();
     const board=$('#leaderboard-screen'),boardRows=$('#leaderboard-list'),podium=$('#leaderboard-podium'),status=$('#leaderboard-status');
-    const renderEmptyBoard=()=>{podium.replaceChildren();boardRows.replaceChildren();const empty=document.createElement('div');empty.className='leaderboard-empty';const title=document.createElement('strong');title.textContent='No players yet.';const sub=document.createElement('span');sub.textContent='Be the first to join.';empty.append(title,sub);podium.appendChild(empty);status.textContent='No players yet. Be the first to join.';};
+    const syncLeaderboardActions=()=>{const joined=localStorage.getItem('mls-leaderboard-joined')==='1',join=$('#leaderboard-join'),leave=$('#leaderboard-leave');if(join)join.hidden=joined;if(leave)leave.hidden=!joined;};
+    const renderEmptyBoard=()=>{podium.replaceChildren();boardRows.replaceChildren();const empty=document.createElement('div');empty.className='leaderboard-empty';const title=document.createElement('strong');title.textContent='No players yet.';const sub=document.createElement('span');sub.textContent='Be the first to join.';empty.append(title,sub);podium.appendChild(empty);status.textContent='No players yet. Be the first to join.';syncLeaderboardActions();};
     const initials=name=>Array.from(String(name||'P').trim()||'P')[0].toUpperCase();
     const weekLabel=()=>{const now=new Date(),day=(now.getDay()+6)%7,start=new Date(now);start.setDate(now.getDate()-day);const end=new Date(start);end.setDate(start.getDate()+6);const fmt=d=>d.toLocaleDateString('en-IN',{month:'short',day:'numeric'});const date=$('#leaderboard-date');if(date)date.textContent='THIS WEEK  •  '+fmt(start)+' – '+fmt(end);};
     const renderBoardRows=rows=>{
       podium.replaceChildren();boardRows.replaceChildren();
       rows.slice(0,3).forEach((row,index)=>{
         const rank=index+1,item=document.createElement('article');item.className='podium-person lb2-person rank-'+rank+(row.id===currentId?' is-current-player':'');
-        const crown=document.createElement('span');crown.className='podium-crown lb2-crown';crown.textContent=rank===1?'♛':String(rank);
+        const crown=document.createElement('span');crown.className='podium-crown lb2-crown';crown.textContent=rank===1?'♛':'';crown.setAttribute('aria-hidden','true');
         const avatar=document.createElement('div');avatar.className='podium-avatar lb2-avatar';if(row.avatar){const photo=document.createElement('img');photo.src=row.avatar;photo.alt='';photo.loading='lazy';avatar.appendChild(photo);}else avatar.textContent=initials(row.name);
         const name=document.createElement('strong');name.textContent=String(row.name||'Player');name.className='lb2-name';
         const instagram=document.createElement('small');instagram.className='podium-instagram lb2-instagram';instagram.textContent=row.instagram||'';
         const level=document.createElement('small');level.className='podium-level lb2-day';level.textContent='Day '+Number(row.day||1);
-        const streak=document.createElement('span');streak.className='podium-streak lb2-streak';streak.textContent=Number(row.streak||0)+' day streak';
+        const streak=document.createElement('span');streak.className='podium-streak lb2-streak';streak.textContent=Number(row.streak||0)+' day';
         const xp=document.createElement('span');xp.className='podium-xp lb2-xp';xp.textContent=Number(row.xp||0).toLocaleString('en-IN')+' XP';
         const block=document.createElement('b');block.className='podium-block lb2-rankbox';block.innerHTML=rank+'<small>'+(rank===1?'ST':rank===2?'ND':'RD')+'</small>';
         item.append(crown,avatar,name,instagram,level,streak,xp,block);podium.appendChild(item);
@@ -1339,7 +1340,7 @@
         const xp=document.createElement('b');xp.className='leaderboard-row-xp';xp.textContent='ϟ '+Number(row.xp||0).toLocaleString('en-IN')+' XP';
         item.append(rank,avatar,person,streak,xp);boardRows.appendChild(item);
       });
-      status.textContent=rows.some(row=>row.id===currentId)?'You’re on the leaderboard':'';const joined=localStorage.getItem('mls-leaderboard-joined')==='1';const joinButton=$('#leaderboard-join'),leaveButton=$('#leaderboard-leave');if(joinButton)joinButton.hidden=joined;if(leaveButton)leaveButton.hidden=!joined;
+      status.textContent=rows.some(row=>row.id===currentId)?'You’re on the leaderboard':'';syncLeaderboardActions();
     };
     let leaderboardRequest=0;
     async function loadLeaderboard(tab){
@@ -1400,7 +1401,7 @@
       stopPolling();selectedFriend=null;listView.hidden=false;threadView.hidden=true;list.replaceChildren();setStatus(listStatus,'Loading friends…');
       if(localStorage.getItem('mls-leaderboard-joined')!=='1'){setStatus(listStatus,'');showEmpty('Join Leaderboard first to chat with friends.',true);return;}
       try{
-        const rows=await request('players?select=id,name,instagram,avatar,streak,day&order=name.asc&limit=500');
+        let rows;try{rows=await request('players?select=id,name,instagram,avatar,streak,day&limit=250');}catch(_){rows=await request('players?select=id,name,instagram,streak,day&limit=250');}
         const friends=(Array.isArray(rows)?rows:[]).filter(row=>String(row.id)!==String(me()));
         setStatus(listStatus,'');
         if(!friends.length){showEmpty('No friends yet. Share the app and ask your friend to join Leaderboard.',false);return;}
