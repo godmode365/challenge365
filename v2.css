@@ -436,3 +436,26 @@ img,video,canvas{max-width:100%}
 .music-cover{background:radial-gradient(circle at 25% 20%,#d9adff55,transparent 35%),radial-gradient(circle at 80% 75%,#ffb84d55,transparent 40%),linear-gradient(145deg,#252943,#4a345f)}
 .leaderboard-home-button:active{transform:scale(.94)}
 @media(max-width:390px){.topbar-right{gap:6px}.day-chip{padding:7px 9px}.leaderboard-home-button{width:35px;height:35px;flex-basis:35px}.profile-card-focus{gap:14px;padding:17px}.profile-photo-button{width:78px;height:78px;flex-basis:78px}.math-answer-form input{height:56px}}
+
+
+/* v35: accessible empty leaderboard + keyboard-safe compact maths */
+#leaderboard-status{min-height:54px;display:grid;place-items:center;padding:12px 8px;margin:8px 0 12px;text-align:center;font-size:14px;line-height:1.45;color:#d9d2e8}
+#leaderboard-podium:empty{min-height:0}
+#leaderboard-list:empty{min-height:0;margin-top:0}
+#maths-game-screen{height:100vh;height:100dvh;height:var(--math-visible-height,100dvh);min-height:0;overflow-y:auto;overscroll-behavior:contain;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px)}
+#maths-game-screen .maths-game-panel{width:min(100%,460px);padding:4px 0;}
+#maths-game-screen .maths-timer{width:clamp(68px,15vh,96px);height:clamp(68px,15vh,96px);margin:clamp(8px,2vh,18px) auto 8px}
+#maths-game-screen .focus-game-panel h2{margin:clamp(8px,2vh,16px) 0 clamp(12px,3vh,24px);font-size:clamp(32px,8vw,48px)}
+#maths-game-screen .focus-game-stats{font-size:12px}
+#maths-game-screen .math-answer-form{width:100%;max-width:430px}
+#maths-game-screen .math-answer-form input{height:54px;min-height:54px;font-size:16px!important;flex:1 1 auto;min-width:0}
+#maths-game-screen .math-answer-form button{min-width:84px;min-height:54px;font-size:12px}
+#maths-game-screen #maths-game-feedback{margin:8px 0;min-height:20px;font-size:13px}
+#maths-game-screen .maths-start-button{margin-top:8px;padding:10px 22px}
+#maths-game-screen.keyboard-open{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:4px}
+#maths-game-screen.keyboard-open .maths-game-panel{margin:auto 0}
+#maths-game-screen.keyboard-open .maths-timer{width:62px;height:62px;margin:4px auto}
+#maths-game-screen.keyboard-open .maths-game-panel h2{margin:6px 0 10px;font-size:clamp(28px,7vw,38px)}
+#maths-game-screen.keyboard-open .math-answer-form input,#maths-game-screen.keyboard-open .math-answer-form button{height:48px;min-height:48px}
+#maths-game-screen.keyboard-open .maths-game-stats{font-size:11px}
+@media(max-height:560px){#maths-game-screen:not(.keyboard-open) .maths-timer{width:62px;height:62px;margin:5px auto}#maths-game-screen .focus-game-panel h2{margin:6px 0 10px}#maths-game-screen .math-answer-form input,#maths-game-screen .math-answer-form button{height:48px;min-height:48px}}
