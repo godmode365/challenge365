@@ -455,34 +455,6 @@
   }
   function initTimer(){const display=$('.timer-display'),toggle=$('#timer-toggle'),reset=$('#timer-reset');if(!display||!toggle||!reset)return;let remaining=1500,running=false,interval=null;const render=()=>{display.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');toggle.textContent=running?'Pause':'Start focus';};const stop=()=>{running=false;if(interval!==null)clearInterval(interval);interval=null;render();};toggle.addEventListener('click',()=>{if(running){stop();return;}if(remaining<=0)remaining=1500;running=true;render();interval=setInterval(()=>{remaining=Math.max(0,remaining-1);render();if(remaining===0){stop();showToast('Focus session complete.');}},1000);});reset.addEventListener('click',()=>{stop();remaining=1500;render();});$$('.timer-presets [data-minutes]').forEach(btn=>btn.addEventListener('click',()=>{stop();remaining=Number(btn.dataset.minutes)*60;$$('.timer-presets button').forEach(b=>b.classList.toggle('selected',b===btn));render();}));render();}
   function initThemes(){const key='my-life-system-theme',valid=['green','blue','purple','yellow'],colors={green:'#65d6a0',blue:'#8292ff',purple:'#bd91ff',yellow:'#e7c45f'};let selected='blue';try{const saved=localStorage.getItem(key);if(valid.includes(saved))selected=saved;}catch(_){}const apply=name=>{selected=name;document.body.dataset.theme=name;const meta=$('meta[name="theme-color"]');if(meta)meta.setAttribute('content',colors[name]);$$('.theme-swatch').forEach(btn=>btn.classList.toggle('is-selected',btn.classList.contains('theme-'+name)));try{localStorage.setItem(key,name);}catch(_){}};$$('.theme-swatch').forEach(btn=>btn.addEventListener('click',()=>{const name=valid.find(n=>btn.classList.contains('theme-'+n));if(name)apply(name);}));apply(selected);}
-  function launchConfetti(){
-    let layer=$('.confetti-layer');
-    if(!layer){layer=document.createElement('div');layer.className='confetti-layer';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer);}
-    layer.replaceChildren();
-    for(let i=0;i<46;i++){
-      const piece=document.createElement('i');piece.className='confetti-piece';
-      piece.style.left=(Math.random()*100)+'%';
-      piece.style.setProperty('--drift',((Math.random()-.5)*180)+'px');
-      piece.style.animationDelay=(Math.random()*.28)+'s';
-      piece.style.background=['#ffcf70','#7de3c0','#91a4ff','#f28ac7','#ffffff'][i%5];
-      layer.appendChild(piece);
-    }
-    window.setTimeout(()=>{if(layer&&layer.isConnected)layer.remove();},1900);
-  }
-
-  function initMaths(){
- const card=$('.maths-card'),q=$('#math-question'),a=$('#math-currentAnswer'),feedback=$('#math-feedback'),check=$('#math-check'),nextBtn=$('#math-new');if(!card||!q||!a||!feedback||!check)return;
- const placeholder=document.createComment('maths-card-position'),parent=card.parentNode;parent.insertBefore(placeholder,card);const overlay=document.createElement('section');overlay.className='maths-fullscreen';overlay.hidden=true;overlay.setAttribute('aria-label','Quick Maths full screen');
- const close=document.createElement('button');close.type='button';close.className='maths-fullscreen-close';close.textContent='×';close.setAttribute('aria-label','Close maths');const stats=document.createElement('div');stats.className='maths-session-stats';const timerLabel=document.createElement('span'),streakLabel=document.createElement('span');stats.append(timerLabel,streakLabel);
- const win=document.createElement('section');win.className='maths-win-screen';win.hidden=true;const winTitle=document.createElement('h2');winTitle.textContent='🏆 SESSION WIN!';const winScore=document.createElement('p'),winXp=document.createElement('p'),winBest=document.createElement('p');const again=document.createElement('button');again.type='button';again.textContent='Play Again';again.className='maths-win-again';const finish=document.createElement('button');finish.type='button';finish.textContent='Close';finish.className='maths-win-close';win.append(winTitle,winScore,winXp,winBest,again,finish);overlay.append(close,stats,win);document.body.appendChild(overlay);
- const open=document.createElement('button');open.type='button';open.className='maths-open-button';open.textContent='Open Full Screen';card.insertBefore(open,card.firstChild);let currentAnswer=20,solved=false,streak=0,bestStreak=0,remaining=25,timer=null,sessionScore=0,sessionXP=0,correctCount=0;
- const renderStats=()=>{timerLabel.textContent='Time: '+remaining+'s';streakLabel.textContent='🔥 Streak: '+streak+' · Best '+bestStreak;};const stopTimer=()=>{if(timer){clearInterval(timer);timer=null;}};const startTimer=()=>{stopTimer();remaining=25;renderStats();if(overlay.hidden||!win.hidden)return;timer=setInterval(()=>{remaining=Math.max(0,remaining-1);renderStats();if(!remaining&&!solved){stopTimer();feedback.textContent='Time up. Correct answer: '+currentAnswer;streak=0;a.disabled=true;renderStats();}},1000);};const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
- const showWin=()=>{stopTimer();card.hidden=true;win.hidden=false;winScore.textContent='Score: '+sessionScore;winXp.textContent='XP earned: +'+sessionXP;winBest.textContent='Best streak: '+bestStreak;launchConfetti();};
- const makeQuestion=()=>{const level=calculateLevel().level,kind=rand(0,Math.min(4,level>=5?4:3));let x,y,op;if(kind===0){x=rand(12,99);y=rand(2,9);op='×';currentAnswer=x*y;}else if(kind===1){x=rand(100,999);y=rand(100,999);op='+';currentAnswer=x+y;}else if(kind===2){x=rand(300,999);y=rand(100,Math.min(299,x));op='−';currentAnswer=x-y;}else if(kind===3){y=rand(2,12);x=y*rand(3,18);op='÷';currentAnswer=x/y;}else{x=rand(10,99);y=rand(2,9);const z=rand(10,99);currentAnswer=x*y+z;q.textContent=x+' × '+y+' + '+z+' = ?';}if(kind!==4)q.textContent=x+' '+op+' '+y+' = ?';solved=false;a.disabled=false;a.value='';feedback.textContent='Solve before the timer ends.';card.classList.remove('maths-correct','maths-wrong');startTimer();};
- const reset=()=>{streak=0;bestStreak=0;sessionScore=0;sessionXP=0;correctCount=0;win.hidden=true;card.hidden=false;makeQuestion();a.focus();};const closeGame=()=>{stopTimer();overlay.hidden=true;document.body.classList.remove('maths-fullscreen-open');win.hidden=true;card.hidden=false;if(placeholder.parentNode)placeholder.parentNode.insertBefore(card,placeholder);};
- open.addEventListener('click',()=>{overlay.hidden=false;document.body.classList.add('maths-fullscreen-open');overlay.appendChild(card);reset();});close.addEventListener('click',closeGame);finish.addEventListener('click',closeGame);again.addEventListener('click',reset);
- check.addEventListener('click',()=>{if(!a.value||solved||a.disabled)return;if(Number(a.value)===currentAnswer){solved=true;stopTimer();streak++;bestStreak=Math.max(bestStreak,streak);correctCount++;sessionScore+=10;sessionXP+=5;state.totalXP=(Number(state.totalXP)||0)+5;saveAppState();updateDashboard();feedback.replaceChildren();const tick=document.createElement('span');tick.className='maths-tick-pop';tick.textContent='✓';feedback.append(tick,document.createTextNode(' Correct! +5 XP'));card.classList.remove('maths-wrong');card.classList.add('maths-correct');const fly=document.createElement('span');fly.className='maths-xp-fly';fly.textContent='+5 XP';card.appendChild(fly);setTimeout(()=>fly.remove(),950);renderStats();launchConfetti();if(correctCount>=10)showWin();}else{streak=0;card.classList.remove('maths-correct','maths-wrong');void card.offsetWidth;card.classList.add('maths-wrong');feedback.textContent='Not quite. Correct answer: '+currentAnswer;renderStats();}});nextBtn?.addEventListener('click',makeQuestion);a.addEventListener('keydown',e=>{if(e.key==='Enter')check.click();});
-}
   function initSecret(){
     const overlay=$('#secret-screen'),panel=$('#secret-pin-panel'),gallery=$('#secret-gallery');
     const input=$('#secret-pin-input'),submit=$('#secret-pin-submit'),title=$('#secret-pin-title'),feedback=$('#secret-pin-feedback');
@@ -554,6 +526,29 @@
     input.addEventListener('keydown',event=>{if(event.key==='Enter')submit.click();});
     close?.addEventListener('click',()=>{stopSecretVideos();opened=false;setOverlay(overlay,false);});
     overlay.addEventListener('click',event=>{if(event.target===overlay){stopSecretVideos();opened=false;setOverlay(overlay,false);}});
+  }
+
+  
+  function initPersonalNotes(){
+    const screen=$('#personal-notes-screen'),viewer=$('#personal-note-viewer');
+    const grid=$('#personal-notes-grid'),image=$('#personal-note-viewer-image'),caption=$('#personal-note-viewer-title');
+    const open=$('#personal-notes-open'),back=$('#personal-notes-back'),close=$('#personal-notes-close'),viewerClose=$('#personal-note-viewer-close');
+    if(!screen||!viewer||!grid||!open)return;
+    const closeViewer=()=>{viewer.hidden=true;image.removeAttribute('src');};
+    const closeNotes=()=>{closeViewer();screen.hidden=true;};
+    open.addEventListener('click',()=>{screen.hidden=false;});
+    back?.addEventListener('click',closeNotes);
+    close?.addEventListener('click',closeNotes);
+    viewerClose?.addEventListener('click',closeViewer);
+    grid.addEventListener('click',event=>{
+      const card=event.target.closest('[data-note-image]');
+      if(!card)return;
+      image.src=card.dataset.noteImage;
+      image.alt=card.dataset.noteTitle||'Personal note';
+      caption.textContent=card.dataset.noteTitle||'';
+      viewer.hidden=false;
+    });
+    viewer.addEventListener('click',event=>{if(event.target===viewer)closeViewer();});
   }
 
   function initBoss(){
@@ -1190,10 +1185,10 @@
     safeInit('images',initImages);
     safeInit('timer',initTimer);
     safeInit('themes',initThemes);
-    safeInit('maths',initMaths);
-    safeInit('share-app',initShareApp);
+safeInit('share-app',initShareApp);
     safeInit('music',initMusic);
     safeInit('secret',initSecret);
+    safeInit('personal-notes',initPersonalNotes);
     safeInit('boss',initBoss);
     safeInit('vault',initVault);
     if (state) { initWeeklyReview(); updateDashboard(); updateProfileIdentity(); showPage('home'); renderProgress(); }

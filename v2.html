@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=58">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=59">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -119,8 +119,8 @@
         <article class="focus-character-card"><div class="focus-character-copy"><span class="mini-label">LOCK IN</span><h2>Stay calm.<br><em>Stay focused.</em></h2><p>Give this moment your best attention.</p></div><div class="focus-character-art media-frame" data-image-slot="IMG4" aria-label="Goku focus artwork"><img src="Meta_AI_934716284_2454458411967767_6900474793277959294_n_20261224_135319.webp" alt="IMG4 artwork" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span></div></article>
         <article class="timer-card"><p class="eyebrow">FOCUS SESSION</p><div class="timer-display">25:00</div><div class="timer-actions"><button class="primary-button" id="timer-toggle" type="button">Start focus</button><button class="secondary-button" id="timer-reset" type="button">Reset</button></div><div class="timer-presets"><button type="button" data-minutes="15">15 MIN</button><button class="selected" type="button" data-minutes="25">25 MIN</button><button type="button" data-minutes="45">45 MIN</button></div></article>
         <div class="focus-tools-grid">
-          <article class="tool-card maths-card"><span class="tool-icon">∑</span><h2>Quick Maths</h2><p>A small mental warm-up.</p><div class="math-practice"><strong id="math-question">12 + 8 = ?</strong><div class="tool-controls"><input id="math-answer" type="number" inputmode="numeric" aria-label="Math answer" placeholder="Answer"><button class="secondary-button" id="math-check" type="button">Check</button><button class="secondary-button" id="math-new" type="button">New</button></div><small id="math-feedback" aria-live="polite">Solve to warm up your focus.</small></div></article>
           <article class="tool-card music-card"><span class="tool-icon">♫</span><h2>Focus Music</h2><p>Choose a calm background sound.</p><div class="music-player"><select id="music-track" aria-label="Choose focus music"><option value="AUD-20261223-WA0001.mp3">Track 1</option><option value="AUD-20261223-WA0002.mp3">Track 2</option><option value="motivation1.mp3">Beast Mode</option><option value="motivation2.mp3">Rise Again</option><option value="motivation3.mp3">No Excuses</option><option value="motivation4.mp3">Stay Hard</option></select><button class="secondary-button" id="music-toggle" type="button">Play music</button><audio id="focus-audio" preload="none"></audio></div></article>
+          <article class="tool-card focus-study-image-card"><img src="images/Meta_AI_study-21-days-challenge_20261228_114814.jpg" alt="21-day study challenge" loading="lazy" decoding="async"></article>
         </div>
       </section>
 
@@ -189,6 +189,7 @@
       <div class="secret-gallery" id="secret-gallery" hidden>
         <p class="eyebrow">PRIVATE CHALLENGE</p>
         <h2>Secret Rank</h2>
+        <button type="button" class="primary-button personal-notes-open" id="personal-notes-open">Personal Notes</button>
         <div class="secret-gallery-grid">
           <div class="secret-art media-frame" data-image-slot="IMG3"><img src="Meta_AI_981770266_1185783403997405_2739028067975731771_n_20261224_135326.webp" alt="Kill Lust Before It Kills You" loading="eager" decoding="async"></div>
           <div class="secret-art media-frame" data-image-slot="Exercise 1"><img src="Meta_AI_935258575_1497387255055124_2375738759956113521_n_20261221_164727.webp" alt="Page 1 Aesthetic Physique" loading="lazy" decoding="async"></div>
@@ -204,6 +205,36 @@
     </div>
   </section>
 
+
+  <section class="personal-notes-screen" id="personal-notes-screen" aria-label="Personal Notes" hidden>
+    <header class="personal-notes-topbar">
+      <button type="button" id="personal-notes-back" aria-label="Back to Secret page">‹</button>
+      <strong>PERSONAL NOTES</strong>
+      <button type="button" id="personal-notes-close" aria-label="Close Personal Notes">×</button>
+    </header>
+    <div class="personal-notes-grid" id="personal-notes-grid">
+      <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_aura-7-rules_20261228_114743.jpg" data-note-title="Aura — 7 Rules"><img src="images/Meta_AI_aura-7-rules_20261228_114743.jpg" alt="Aura — 7 Rules" loading="lazy" decoding="async"><span>Aura — 7 Rules</span></button>
+      <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_respect-10-reasons_20261228_114749.jpg" data-note-title="Respect — 10 Reasons"><img src="images/Meta_AI_respect-10-reasons_20261228_114749.jpg" alt="Respect — 10 Reasons" loading="lazy" decoding="async"><span>Respect — 10 Reasons</span></button>
+      <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_maturity-6-laws_20261228_114753.jpg" data-note-title="Maturity — 6 Laws"><img src="images/Meta_AI_maturity-6-laws_20261228_114753.jpg" alt="Maturity — 6 Laws" loading="lazy" decoding="async"><span>Maturity — 6 Laws</span></button>
+      <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_hope-5-words_20261228_114757.jpg" data-note-title="Hope — 5 Words"><img src="images/Meta_AI_hope-5-words_20261228_114757.jpg" alt="Hope — 5 Words" loading="lazy" decoding="async"><span>Hope — 5 Words</span></button>
+      <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_value-10-ways_20261228_114800.jpg" data-note-title="Value — 10 Ways"><img src="images/Meta_AI_value-10-ways_20261228_114800.jpg" alt="Value — 10 Ways" loading="lazy" decoding="async"><span>Value — 10 Ways</span></button>
+      <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_self-doubt-promise_20261228_114804.jpg" data-note-title="Self-Doubt Promise"><img src="images/Meta_AI_self-doubt-promise_20261228_114804.jpg" alt="Self-Doubt Promise" loading="lazy" decoding="async"><span>Self-Doubt Promise</span></button>
+      <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_reprogram-mind-5-ways_20261228_114807.jpg" data-note-title="Reprogram Mind — 5 Ways"><img src="images/Meta_AI_reprogram-mind-5-ways_20261228_114807.jpg" alt="Reprogram Mind — 5 Ways" loading="lazy" decoding="async"><span>Reprogram Mind — 5 Ways</span></button>
+      <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_who-you-are-5-questions_20261228_114812.jpg" data-note-title="Who You Are — 5 Questions"><img src="images/Meta_AI_who-you-are-5-questions_20261228_114812.jpg" alt="Who You Are — 5 Questions" loading="lazy" decoding="async"><span>Who You Are — 5 Questions</span></button>
+      <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_peaceful-family-10-rules_20261228_114818.jpg" data-note-title="Peaceful Family — 10 Rules"><img src="images/Meta_AI_peaceful-family-10-rules_20261228_114818.jpg" alt="Peaceful Family — 10 Rules" loading="lazy" decoding="async"><span>Peaceful Family — 10 Rules</span></button>
+      <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_shy-person-solution_20261228_114821.jpg" data-note-title="Shy Person Solution"><img src="images/Meta_AI_shy-person-solution_20261228_114821.jpg" alt="Shy Person Solution" loading="lazy" decoding="async"><span>Shy Person Solution</span></button>
+      <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_8-things-you-should-know_20261228_114824.jpg" data-note-title="8 Things You Should Know"><img src="images/Meta_AI_8-things-you-should-know_20261228_114824.jpg" alt="8 Things You Should Know" loading="lazy" decoding="async"><span>8 Things You Should Know</span></button>
+      <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_dark-psychology-5-tricks_20261228_114827.jpg" data-note-title="Dark Psychology — 5 Tricks"><img src="images/Meta_AI_dark-psychology-5-tricks_20261228_114827.jpg" alt="Dark Psychology — 5 Tricks" loading="lazy" decoding="async"><span>Dark Psychology — 5 Tricks</span></button>
+      <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_face-puffy-solution_20261228_114829.jpg" data-note-title="Face Puffiness Solution"><img src="images/Meta_AI_face-puffy-solution_20261228_114829.jpg" alt="Face Puffiness Solution" loading="lazy" decoding="async"><span>Face Puffiness Solution</span></button>
+      <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_lips-veekam-solution_20261228_114832.jpg" data-note-title="Lips Veekam Solution"><img src="images/Meta_AI_lips-veekam-solution_20261228_114832.jpg" alt="Lips Veekam Solution" loading="lazy" decoding="async"><span>Lips Veekam Solution</span></button>
+      <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_art-of-manipulation_20261228_114836.jpg" data-note-title="Art of Manipulation"><img src="images/Meta_AI_art-of-manipulation_20261228_114836.jpg" alt="Art of Manipulation" loading="lazy" decoding="async"><span>Art of Manipulation</span></button>
+    </div>
+  </section>
+  <section class="personal-note-viewer" id="personal-note-viewer" aria-label="Full screen note image" hidden>
+    <button type="button" id="personal-note-viewer-close" aria-label="Close image">×</button>
+    <img id="personal-note-viewer-image" alt="">
+    <p id="personal-note-viewer-title"></p>
+  </section>
   <section class="vault-screen" id="transformation-vault" aria-label="Transformation Vault" hidden>
     <header class="vault-topbar">
       <button type="button" id="vault-back" aria-label="Back">‹</button>
@@ -244,6 +275,6 @@
     <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
   </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=58" defer></script>
+  <script src="v2.js?v=59" defer></script>
 </body>
 </html>
