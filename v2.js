@@ -574,7 +574,7 @@
     if(!audio||!track||!toggle||!card)return;
     const options=Array.from(track.options);
     const wrap=document.createElement('div');wrap.className='music-player-enhanced';
-    const cover=document.createElement('div');cover.className='music-headphone-icon';cover.setAttribute('aria-hidden','true');cover.textContent='♬';
+    const cover=document.createElement('div');cover.className='music-headphone-icon';cover.setAttribute('aria-hidden','true');cover.innerHTML='<svg viewBox="0 0 160 110" role="img" aria-label="Headphones" xmlns="http://www.w3.org/2000/svg"><path d="M25 59V48a55 55 0 0 1 110 0v11" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><rect x="16" y="51" width="25" height="43" rx="10" fill="none" stroke="currentColor" stroke-width="8"/><rect x="119" y="51" width="25" height="43" rx="10" fill="none" stroke="currentColor" stroke-width="8"/><path d="M66 69h7l5-13 7 27 6-17h7" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const title=document.createElement('strong');title.className='music-current-title';
     const seekRow=document.createElement('div');seekRow.className='music-seek-row';
     const current=document.createElement('span');current.className='music-time-current';current.textContent='00:00';
@@ -587,9 +587,9 @@
     prev.setAttribute('aria-label','Previous track');next.setAttribute('aria-label','Next track');play.setAttribute('aria-label','Play music');play.className='music-main-play';
     controls.append(prev,play,next);
     const volumeRow=document.createElement('div');volumeRow.className='music-volume-row';
-    const quiet=document.createElement('span');quiet.textContent='◖';quiet.setAttribute('aria-hidden','true');
+    const quiet=document.createElement('span');quiet.className='music-volume-icon music-volume-icon-small';quiet.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/></svg>';
     const volume=document.createElement('input');volume.type='range';volume.min='0';volume.max='1';volume.step='0.01';volume.value='1';volume.className='music-volume';volume.setAttribute('aria-label','Music volume');
-    const loud=document.createElement('span');loud.textContent='◉';loud.setAttribute('aria-hidden','true');volumeRow.append(quiet,volume,loud);
+    const loud=document.createElement('span');loud.className='music-volume-icon music-volume-icon-large';loud.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M15 8a6 6 0 0 1 0 8M17.5 5.5a9.5 9.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';volumeRow.append(quiet,volume,loud);
     const list=document.createElement('div');list.className='music-track-list';
     options.forEach((option,i)=>{const item=document.createElement('button');item.type='button';item.textContent=option.textContent||('Track '+(i+1));item.addEventListener('click',()=>selectTrack(i,true));list.appendChild(item);});
     track.hidden=true;toggle.hidden=true;
