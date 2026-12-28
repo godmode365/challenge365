@@ -1235,7 +1235,7 @@
     const codePanel=$('#creator-code-panel'),codeForm=$('#creator-code-form'),codeInput=$('#creator-code-input'),codeStep=$('#creator-code-step'),codeFeedback=$('#creator-code-feedback'),codeCancel=$('#creator-code-cancel');
     let codeIndex=0;
     const closeCodePanel=()=>{if(codePanel)codePanel.hidden=true;codeIndex=0;if(codeInput)codeInput.value='';};
-    unlock.addEventListener('click',()=>{if(creator()){if(codePanel)codePanel.hidden=true;settings.hidden=false;toggle.focus();return;}if(!codePanel)return;codeIndex=0;codePanel.hidden=false;codeStep.textContent='Code 1 of 3';codeFeedback.textContent='Enter the first creator code.';codeInput.value='';setTimeout(()=>codeInput.focus(),80);});
+    unlock.addEventListener('click',()=>{if(creator()){if(codePanel)codePanel.hidden=true;settings.hidden=false;toggle.focus();return;}if(!codePanel)return;codeIndex=0;codePanel.hidden=false;codeStep.textContent='Code 1 of 3';codeFeedback.textContent='Enter the first creator code.';codeInput.value='';codeInput.focus({preventScroll:false});});
     codeCancel?.addEventListener('click',closeCodePanel);
     codeForm?.addEventListener('submit',async event=>{event.preventDefault();if(creator()){closeCodePanel();sync();return;}const entered=codeInput.value.trim();if(!entered){codeFeedback.textContent='Code enter pannu.';codeInput.focus();return;}if(!window.crypto||!window.crypto.subtle){codeFeedback.textContent='Secure code check unavailable in this browser.';return;}let actual='';try{actual=await digest(entered);}catch(_){codeFeedback.textContent='Code check failed. Start again from Code 1.';codeIndex=0;codeStep.textContent='Code 1 of 3';codeInput.value='';return;}if(actual!==codeHashes[codeIndex]){codeIndex=0;codeStep.textContent='Code 1 of 3';codeFeedback.textContent='Wrong code. Start again from Code 1.';codeInput.value='';codeInput.focus();return;}codeIndex++;codeInput.value='';if(codeIndex<3){codeStep.textContent='Code '+(codeIndex+1)+' of 3';codeFeedback.textContent='Correct. Enter the next code.';codeInput.focus();return;}try{localStorage.setItem(markKey,'1');}catch(_){codeIndex=0;codeFeedback.textContent='Could not save Creator mark on this phone.';return;}closeCodePanel();sync();say('Creator mark saved on this phone. Beast AI ready bro.');});
     const speak=text=>{try{if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ta-IN';u.rate=0.96;u.pitch=0.92;const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^ta(-|_)/i.test(v.lang))||voices.find(v=>/^en-IN/i.test(v.lang));if(voice)u.voice=voice;window.speechSynthesis.speak(u);}catch(_){}};
@@ -1329,6 +1329,7 @@ safeInit('share-app',initShareApp);
     safeInit('secret',initSecret);
     safeInit('personal-notes',initPersonalNotes);
     safeInit('boss',initBoss);
+    safeInit('beast-ai',initBeastAI);
     safeInit('vault',initVault);
     if (state) { initWeeklyReview(); updateDashboard(); updateProfileIdentity(); showPage('home'); renderProgress(); }
     const initial = location.hash.replace('#','');
