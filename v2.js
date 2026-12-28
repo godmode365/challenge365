@@ -134,7 +134,6 @@
     });
     if (pageName === 'tasks') updateTaskFocus();
     if (pageName === 'home') updateDashboard();
-    if(window.__beastSetMood)window.__beastSetMood(pageName==='focus'?'focus':'normal');
   }
   function initNavigation() {
     document.addEventListener('click', function (event) {
@@ -471,7 +470,6 @@
     const close=$('#secret-close'),key='my-life-secret-pin-v1';
     if(!overlay||!panel||!gallery||!input||!submit)return;
     let opened=false,mode='create',clicks=0,firstTap=0,resetTimer=null;
-    document.addEventListener('beast:open-secret',()=>{opened=true;stopSecretVideos();panel.hidden=true;gallery.hidden=false;feedback.textContent='';setOverlay(overlay,true);});
     const stopSecretVideos=()=>{
       gallery.querySelectorAll('video[data-secret-video]').forEach(video=>{
         try{video.pause();video.removeAttribute('src');video.load();}catch(_){}
@@ -978,7 +976,6 @@
         document.body.classList.add('vault-open');
       }catch(error){showToast(error&&error.message?error.message:'Could not open private photo storage.');}
     };
-    document.addEventListener('beast:open-vault',()=>{openVault();});
     const markKeepPlayed=()=>{
       try{localStorage.setItem('mls-keep-working-played-date-v1',today());localStorage.removeItem('mls-vault-upload-date-v1');}catch(_){}
     };
@@ -1225,114 +1222,6 @@
     $('#leaderboard-join')?.addEventListener('click',async()=>{if(joined)return;const entered=window.prompt('Enter the leaderboard invite code:');if(entered===null)return;if(entered.trim()!=='GODMODE57'){showToast('Incorrect invite code.');return;}const btn=$('#leaderboard-join');if(btn){btn.disabled=true;btn.textContent='Joining…';}try{await upsertLeaderboardPlayer();own={id:getLeaderboardPlayerId(),name:getDisplayName()};setJoined(true);await load();}catch(_){setJoined(false);showToast('Could not join. Check your connection.');}finally{if(btn){btn.disabled=false;btn.textContent='Join Leaderboard　→';actions();}}});
     $('#leaderboard-leave')?.addEventListener('click',async()=>{if(!confirm('Leave the leaderboard? Your entry will be deleted.'))return;const btn=$('#leaderboard-leave'),id=own?.id||getLeaderboardPlayerId();if(btn)btn.disabled=true;try{const res=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,Prefer:'return=minimal'}});if(!res.ok)throw Error('delete');own=null;setJoined(false);$('#leaderboard-join').hidden=false;$('#leaderboard-leave').hidden=true;await load();}catch(_){showToast('Could not leave. Check your connection.');}finally{if(btn)btn.disabled=false;}});
   }
-  function initBeastAI(){
-    const settings=$('#beast-ai-settings'),toggle=$('#beast-ai-enabled'),unlock=$('#creator-unlock'),brand=$('.brand'),widget=$('#beast-ai-widget'),face=$('#beast-face'),panel=$('#beast-command-panel'),form=$('#beast-command-form'),input=$('#beast-command-input'),reply=$('#beast-reply'),mic=$('#beast-mic'),close=$('#beast-panel-close');
-    if(!settings||!toggle||!unlock||!brand||!widget||!face||!panel||!form||!input||!reply)return;
-    const key='mls-beast-ai-enabled-v1',markKey='mls-creator-mark-v1';let activated=false,lastTap=0,dragging=false,moved=false,startX=0,startY=0,originX=0,originY=0,idleTimer=null,recognition=null;
-    const creator=()=>{try{return localStorage.getItem(markKey)==='1';}catch(_){return false;}};
-    const enabled=()=>creator()&&localStorage.getItem(key)==='1';
-    const codeHashes=["176986f6bf80299fe57781148791ed59f1839cf8d5462441415bd2336c612277","0a872cd7f8fa4facf7008cd7d5c663ebbd3adc1bc3d4a764fddbfc39020198b7","b92e0ab5816cb17cb8bb2b8c022910c68073710018a33f3b5a04499cf941642e"];
-    const digest=async value=>{const data=new TextEncoder().encode(value);const hash=await window.crypto.subtle.digest('SHA-256',data);return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');};
-    const codePanel=$('#creator-code-panel'),codeForm=$('#creator-code-form'),codeInputs=[1,2,3].map(n=>$('#creator-code-input-'+n)),codeFeedback=$('#creator-code-feedback'),codeCancel=$('#creator-code-cancel'),draftKey='challenge365-creator-code-draft-v1';
-    const readDraft=()=>{try{const raw=sessionStorage.getItem(draftKey);return raw?JSON.parse(raw):['','',''];}catch(_){return ['','',''];}};
-    const saveDraft=()=>{try{sessionStorage.setItem(draftKey,JSON.stringify(codeInputs.map(input=>input?input.value:'')));}catch(_){}};
-    const clearDraft=()=>{try{sessionStorage.removeItem(draftKey);}catch(_){}};
-    const restoreDraft=()=>{const values=readDraft();codeInputs.forEach((input,index)=>{if(input)input.value=typeof values[index]==='string'?values[index]:'';});};
-    const closeCodePanel=()=>{if(codePanel)codePanel.hidden=true;};
-    restoreDraft();
-    codeInputs.forEach(input=>input?.addEventListener('input',saveDraft));
-    unlock.addEventListener('click',()=>{if(creator()){if(codePanel)codePanel.hidden=true;settings.hidden=false;toggle.focus();return;}if(!codePanel)return;codePanel.hidden=false;restoreDraft();codeFeedback.textContent='Fill all three codes, then tap Submit.';const firstEmpty=codeInputs.find(input=>input&&!input.value);(firstEmpty||codeInputs[0])?.focus({preventScroll:false});});
-    codeCancel?.addEventListener('click',closeCodePanel);
-    window.addEventListener('pagehide',saveDraft);
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveDraft();});
-    codeForm?.addEventListener('submit',async event=>{event.preventDefault();if(creator()){closeCodePanel();sync();return;}const entered=codeInputs.map(input=>input?input.value.trim():'');if(entered.some(value=>!value)){codeFeedback.textContent='All three code boxes are required.';codeInputs.find((input,index)=>!entered[index])?.focus();saveDraft();return;}if(!window.crypto||!window.crypto.subtle){codeFeedback.textContent='Secure code check unavailable in this browser.';return;}try{for(let index=0;index<3;index++){const actual=await digest(entered[index]);if(actual!==codeHashes[index]){codeFeedback.textContent='Code '+(index+1)+' does not match. Check all three and submit again.';codeInputs[index]?.focus();saveDraft();return;}}}catch(_){codeFeedback.textContent='Code check failed. Please try again.';return;}try{localStorage.setItem(markKey,'1');}catch(_){codeFeedback.textContent='Could not save Creator mark on this phone.';return;}clearDraft();codeInputs.forEach(input=>{if(input)input.value='';});closeCodePanel();sync();say('Creator mark saved on this phone. Beast AI ready bro.');});
-    const mood=name=>{face.dataset.mood=name;};window.__beastSetMood=mood;
-    const hide=()=>{activated=false;widget.hidden=true;panel.hidden=true;};
-    const sync=()=>{const owner=creator();settings.hidden=!owner;if(!owner){hide();return;}toggle.checked=enabled();if(!toggle.checked)hide();};
-    const say=(text)=>{reply.textContent=text;};
-    const resetIdle=()=>{clearTimeout(idleTimer);if(activated)idleTimer=setTimeout(()=>mood('sleep'),15*60*1000);};
-    const openPanel=()=>{if(!enabled()||!activated)return;panel.hidden=false;input.focus();resetIdle();};
-    toggle.addEventListener('change',()=>{if(!creator()){toggle.checked=false;hide();return;}try{if(toggle.checked)localStorage.setItem(key,'1');else localStorage.removeItem(key);}catch(_){}if(!toggle.checked)hide();else say('Creator AI ready bro. Logo double tap pannu.');});
-    document.addEventListener('app:login',sync);document.addEventListener('app:logout',()=>{hide();sync();});sync();
-    brand.addEventListener('click',event=>{if(!enabled())return;const now=Date.now();if(now-lastTap<420){event.preventDefault();activated=true;widget.hidden=false;mood('normal');say('Beast ON aayiten bro');resetIdle();}lastTap=now;});
-    face.addEventListener('click',()=>{if(!dragging&&!moved)openPanel();moved=false;});
-    face.addEventListener('pointerdown',event=>{if(!enabled())return;dragging=true;moved=false;startX=event.clientX;startY=event.clientY;const rect=face.getBoundingClientRect();originX=rect.left;originY=rect.top;face.setPointerCapture(event.pointerId);});
-    face.addEventListener('pointermove',event=>{if(!dragging)return;const dx=event.clientX-startX,dy=event.clientY-startY;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){face.style.left=Math.max(4,Math.min(innerWidth-78,originX+dx))+'px';face.style.top=Math.max(8,Math.min(innerHeight-92,originY+dy))+'px';face.style.right='auto';face.style.bottom='auto';}});
-    face.addEventListener('pointerup',()=>{dragging=false;});
-    close?.addEventListener('click',()=>{panel.hidden=true;});
-    const commandsToggle=$('#beast-commands-toggle'),commandsList=$('#beast-commands-list');
-    commandsToggle?.addEventListener('click',()=>{if(commandsList)commandsList.hidden=!commandsList.hidden;});
-    const normalizeSpeech=value=>{
-      let q=String(value||'').toLowerCase();
-      const tamil=[['பர்சனல்','personal'],['வால்யூம்','volume'],['டவுன்','down'],['நெக்ஸ்ட்','next'],['ஸ்டாப்','stop'],['டைமர்','timer'],['ஸ்டடி','study'],['டிப்ஸ்','tips'],['டிப்','tip'],['வீடியோ','video'],['சீக்ரெட்','secret'],['நோட்ஸ்','notes'],['ஹோம்','home'],['டாஸ்க்ஸ்','tasks'],['டாஸ்க்','task'],['போக்கஸ்','focus'],['வால்ட்','vault'],['போட்டோ','photo'],['ஆட்','add'],['சேவ்','save'],['பிளே','play'],['சாங்','song'],['அப்','up'],['மியூட்','mute'],['ப்ரொஃபைல்','profile'],['ப்ரோக்ரஸ்','progress'],['லீடர்போர்ட்','leaderboard'],['பாஸ்','pause'],['ரெஸ்யூம்','resume']];
-      for(const [from,to] of tamil)q=q.split(from).join(to);
-      q=q.replace(/torch|touch/g,' tasks ').replace(/om|homee/g,' home ').replace(/beast\s*mode|beast/g,' beast ').replace(/secret\s*vault|vault/g,' secret ');
-      return q.normalize('NFKC').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
-    };
-    const run=async raw=>{
-      if(!enabled()||!activated)return;resetIdle();
-      const q=normalizeSpeech(raw);if(!q)return;
-      const words=q.split(' '),has=(...items)=>items.some(item=>words.includes(item)||q.includes(item));
-      const respond=(message,stateMood='happy')=>{mood(stateMood);say(message);};
-      const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-      const noteNumber=()=>{const tests=[[/\b(5th|fifth|5)\b/,'5'],[/\b(4th|fourth|4)\b/,'4'],[/\b(3rd|third|3)\b/,'3'],[/\b(2nd|second|2)\b/,'2'],[/\b(1st|first|1|one|onnu|onn u)\b/,'1']];for(const [re,n] of tests)if(re.test(q))return Number(n);return 0;};
-      const n=noteNumber();
-      const pageMap=[['home',['home','veedu']],['tasks',['tasks','task','torch','touch']],['progress',['progress']],['focus',['focus']],['profile',['profile','settings']]];
-      const target=pageMap.find(([,keys])=>keys.some(k=>words.includes(k)));
-      let did=false;
-      if(has('commands','command','help')){if(commandsList)commandsList.hidden=false;respond('Seri bro, commands list kaatturen.');return;}
-      if(has('ai off','beast off')){toggle.checked=false;toggle.dispatchEvent(new Event('change'));say('Seri bro, Beast AI off panniten.');return;}
-      if(has('hide face','hide')){face.hidden=true;respond('Seri bro, face hide panniten.');return;}
-      if(has('show face','show')){face.hidden=false;respond('Seri bro, face kaatturen.');}
-      if(has('angry')){mood('angry');respond('Seri bro, angry mood.');}
-      if(has('happy')){mood('happy');respond('Seri bro, happy mood.');}
-      if(target){showPage(target[0]);respond('Seri bro, '+target[0]+' poren.');did=true;}
-      if(has('back')){const viewer=$('#personal-note-viewer'),notes=$('#personal-notes-screen'),secret=$('#secret-screen'),vault=$('#transformation-vault');if(viewer&&!viewer.hidden)$('#personal-note-viewer-close')?.click();else if(notes&&!notes.hidden)$('#personal-notes-back')?.click();else if(vault&&!vault.hidden)$('#vault-back')?.click();else if(secret&&!secret.hidden)$('#secret-close')?.click();else showPage('home');respond('Seri bro, back poren.');did=true;}
-      if(has('secret','private')){document.dispatchEvent(new Event('beast:open-secret'));respond('Seri bro, Secret open panniten.');did=true;}
-      if(has('video')||has('reward')){
-        if(!$('#secret-screen')?.classList.contains('is-open')&&$('#secret-screen')?.hidden)document.dispatchEvent(new Event('beast:open-secret'));
-        if(n){await wait(100);const videoButtons=Array.from(document.querySelectorAll('#secret-gallery [data-secret-play]'));const button=videoButtons[n-1];if(button){button.click();respond('Seri bro, video '+n+' play panren.');}else respond('Bro, Secret la '+n+'th video available illa.');did=true;}
-      }
-      if(has('personal','notes','note')){document.dispatchEvent(new Event('beast:open-secret'));await wait(90);$('#personal-notes-open')?.click();if(n){await wait(100);const note=document.querySelectorAll('#personal-notes-grid [data-note-image]')[n-1];if(note){note.click();respond('Seri bro, '+n+'th note kaatturen.');}else respond('Bro, andha note kidaikkala.');}else respond('Seri bro, Personal Notes open panniten.');did=true;}
-      if(has('add','photo','save')&&has('photo','vault')){document.dispatchEvent(new Event('beast:open-vault'));await wait(250);$('#vault-add-photo')?.click();respond('Seri bro, Secret Vault photo picker open panren.');did=true;}
-      else if(has('add','photo','save')&&has('photo')){document.dispatchEvent(new Event('beast:open-vault'));await wait(250);$('#vault-add-photo')?.click();respond('Seri bro, Secret Vault photo picker open panren.');did=true;}
-      if(has('leaderboard','rank')){if(has('leaderboard'))$('#leaderboard-open')?.click();respond('Seri bro, leaderboard open panniten.');did=true;}
-      if(has('volume')&&has('down')){const v=$('.music-volume');if(v){v.value=String(Math.max(0,Number(v.value)-0.2));v.dispatchEvent(new Event('input',{bubbles:true}));}respond('Seri bro, volume kammi panniten.');did=true;}
-      else if(has('volume')&&has('up')){const v=$('.music-volume');if(v){v.value=String(Math.min(1,Number(v.value)+0.2));v.dispatchEvent(new Event('input',{bubbles:true}));}respond('Seri bro, volume jaasthi panniten.');did=true;}
-      else if(has('full volume')){$('.music-volume-icon-large')?.click();respond('Seri bro, full volume.');did=true;}
-      if(has('mute')){$('.music-volume-icon-small')?.click();respond('Seri bro, mute panniten.');did=true;}
-      else if(has('unmute')){$('.music-volume-icon-small')?.click();respond('Seri bro, unmute panniten.');did=true;}
-      if(has('next')){$('.music-player-controls [aria-label="Next track"]')?.click();respond('Seri bro, next song play panren.');did=true;}
-      if(has('previous','prev')){$('.music-player-controls [aria-label="Previous track"]')?.click();respond('Seri bro, previous song play panren.');did=true;}
-      if(has('pause','stop')){$('#focus-audio')?.pause();respond('Seri bro, song pause panniten.');did=true;}
-      else if(has('resume')){$('.music-main-play')?.click();respond('Seri bro, song resume panren.');did=true;}
-      if(has('playlist')){$('.music-playlist-toggle')?.click();respond('Seri bro, playlist open panniten.');did=true;}
-      const trackNames=[['beast',['beast','fire']],['rise again',['rise','again']],['no excuses',['no','excuses']],['stay hard',['stay','hard']]];
-      const track=trackNames.find(([name,keys])=>keys.every(k=>words.includes(k)));
-      if(track){const buttons=Array.from(document.querySelectorAll('.music-track-list button'));const index={beast:2,'rise again':3,'no excuses':4,'stay hard':5}[track[0]];buttons[index]?.click();respond('Seri bro, '+track[0]+' play panren.');did=true;}
-      else if(has('play','song','beast')){if(has('beast')){const buttons=document.querySelectorAll('.music-track-list button');buttons[2]?.click();}else $('.music-main-play')?.click();respond('Seri bro, song play panren.');did=true;}
-      if(has('study','tip','tips')){$('#study-tips-open')?.click();respond('Seri bro, Study Tips open panniten.','focus');did=true;}
-      if(has('close')&&has('tip','tips')){$('#study-tips-close')?.click();respond('Seri bro, Study Tips close panniten.');did=true;}
-      if(has('timer')&&has('stop','pause')){const t=$('#timer-toggle');if(t&&/pause/i.test(t.textContent))t.click();respond('Seri bro, timer stop panniten.','focus');did=true;}
-      else if(has('timer','25')&&has('start','timer','minutes')){$('#timer-toggle')?.click();respond('Seri bro, focus timer start panniten.','focus');did=true;}
-      if(has('streak')){respond('Un streak '+calculateStreak()+' days bro.');did=true;}
-      if(has('day')){respond('Ippo Day '+getLeaderboardDayNumber()+' bro.');did=true;}
-      if(has('xp')){respond('Total XP '+calculateXP()+' bro.');did=true;}
-      if(has('level')){respond('Level '+calculateLevel().level+' bro.');did=true;}
-      if(has('score')){respond('Today score '+calculateScore()+' percent bro.');did=true;}
-      if(has('rank')){respond('Leaderboard rank check pannuren bro.');did=true;}
-      if(has('today task','task complete','complete task')){const day=getDay(),rows=$$('#daily-task-list .task-row'),index=day.tasks.findIndex(v=>!v);if(index>=0){rows[index]?.click();respond('Seri bro, next task complete panniten.','focus');}else respond('Innaiku ella tasks complete bro.');did=true;}
-      if(!did){mood('confused');say('Puriyala bro, Commands button press pannu.');}
-    };
-    function galleryPlay(id){const button=document.querySelector('[data-secret-play="'+id+'"]');if(button)button.click();else say('Indha video kidaikkala bro.');}
-    form.addEventListener('submit',event=>{event.preventDefault();const value=input.value;input.value='';run(value);});
-    mic?.addEventListener('click',()=>{
-      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-      if(!SR){say('Indha phone-la mic support illa bro.');return;}
-      try{if(recognition)recognition.stop();recognition=new SR();recognition.lang='en-IN';recognition.interimResults=false;recognition.maxAlternatives=2;recognition.onresult=e=>{const spoken=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:'';run(spoken);};recognition.onerror=()=>{say('Voice clear-aa kekkala bro, marubadi try pannu.',false);};recognition.start();say('Kekuren bro...',false);}catch(_){say('Mic start aagala bro, retry pannu.');}
-    });
-    if('speechSynthesis'in window)window.speechSynthesis.onvoiceschanged=()=>{};
-  }
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;
     document.documentElement.dataset.v2Initialized = 'true';
@@ -1358,7 +1247,6 @@ safeInit('share-app',initShareApp);
     safeInit('secret',initSecret);
     safeInit('personal-notes',initPersonalNotes);
     safeInit('boss',initBoss);
-    safeInit('beast-ai',initBeastAI);
     safeInit('vault',initVault);
     if (state) { initWeeklyReview(); updateDashboard(); updateProfileIdentity(); showPage('home'); renderProgress(); }
     const initial = location.hash.replace('#','');

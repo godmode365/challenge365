@@ -9,13 +9,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=75">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=76">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
     <header class="topbar">
       <a class="brand" href="#home" aria-label="MY LIFE SYSTEM home">
-        <span class="brand-mark" id="brand-avatar-mark"><span id="brand-avatar-initial">M</span><img id="brand-avatar-image" alt="" hidden></span>
+        <span class="brand-mark" id="brand-avatar-mark"><span id="brand-avatar-initial">M</span><img id="brand-avatar-image" alt="" hidden loading="eager"></span>
         <span class="brand-copy"><strong>MY LIFE SYSTEM</strong><small>365 DAYS · BUILD YOURSELF</small></span>
       </a>
       <div class="topbar-right">
@@ -37,7 +37,7 @@
             <h2>Small steps.<br><em>Real change.</em></h2>
             <p>Show up today. Let the progress speak.</p>
           </div>
-          <div class="hero-art media-frame" data-image-slot="IMG1" aria-label="Motivation artwork"><img src="Meta_AI_981905867_2495280937881763_277011503396026654_n_20261224_135341.webp" alt="IMG1 artwork" loading="eager" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span>
+          <div class="hero-art media-frame" data-image-slot="IMG1" aria-label="Motivation artwork"><img src="Meta_AI_981905867_2495280937881763_277011503396026654_n_20261224_135341.webp" alt="IMG1 artwork" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span>
           </div>
         </article>
 
@@ -145,8 +145,8 @@
 
       <section class="page" id="page-profile" data-page="profile" aria-labelledby="profile-title" hidden>
         <div class="page-heading"><div><p class="eyebrow">YOUR SPACE</p><h1>Your <span>Profile</span></h1></div><span class="date-label">SETTINGS</span></div>
-        <article class="profile-card"><div class="avatar-mark profile-main-avatar" id="profile-account-avatar"><span id="profile-photo-initial">M</span><img id="profile-photo-preview" alt="" hidden></div><div class="profile-account-copy"><span class="mini-label">YOUR ACCOUNT</span><h2 class="profile-display-name"><span id="profile-name">My Journey</span><button type="button" id="profile-name-edit" class="profile-name-pencil" aria-label="Edit display name">✎</button></h2><p id="profile-day-text">Day 1 of becoming more consistent.</p><div id="profile-name-editor" class="profile-name-editor" hidden><label for="profile-display-name-input">Display name</label><input id="profile-display-name-input" maxlength="32" type="text" autocomplete="nickname"><div><button type="button" id="profile-name-save">Save name</button><button type="button" id="profile-photo-change">Change photo</button></div></div><input id="profile-photo-input" type="file" accept="image/*" hidden></div></article>
-        <div class="creator-mark-area"><button type="button" id="creator-unlock" class="creator-mark-button">Creator</button><section class="creator-code-panel settings-card" id="creator-code-panel" hidden><p class="eyebrow">CREATOR VERIFICATION</p><h3>Enter all 3 creator codes</h3><form id="creator-code-form" autocomplete="off"><label for="creator-code-input-1">Code 1</label><input id="creator-code-input-1" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter code 1"><label for="creator-code-input-2">Code 2</label><input id="creator-code-input-2" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter code 2"><label for="creator-code-input-3">Code 3</label><input id="creator-code-input-3" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter code 3"><div class="creator-code-actions"><button type="submit" class="primary-button">Submit</button><button type="button" id="creator-code-cancel" class="secondary-button">Close</button></div></form><p id="creator-code-feedback" class="settings-hint" aria-live="polite"></p></section><article class="settings-card beast-ai-settings" id="beast-ai-settings" hidden><div class="section-heading"><div><p class="eyebrow">CREATOR CONTROL</p><h2>Beast AI</h2></div><span class="mini-label">CREATOR MARK</span></div><label class="beast-ai-toggle-row" for="beast-ai-enabled"><span><strong>Creator AI</strong><small>Enable hidden Beast assistant on this device</small></span><input type="checkbox" id="beast-ai-enabled"></label><p class="settings-hint">Double-tap the MY LIFE SYSTEM logo to activate Beast.</p></article></div>
+        <article class="profile-card"><div class="avatar-mark profile-main-avatar" id="profile-account-avatar"><span id="profile-photo-initial">M</span><img id="profile-photo-preview" alt="" hidden loading="lazy"></div><div class="profile-account-copy"><span class="mini-label">YOUR ACCOUNT</span><h2 class="profile-display-name"><span id="profile-name">My Journey</span><button type="button" id="profile-name-edit" class="profile-name-pencil" aria-label="Edit display name">✎</button></h2><p id="profile-day-text">Day 1 of becoming more consistent.</p><div id="profile-name-editor" class="profile-name-editor" hidden><label for="profile-display-name-input">Display name</label><input id="profile-display-name-input" maxlength="32" type="text" autocomplete="nickname"><div><button type="button" id="profile-name-save">Save name</button><button type="button" id="profile-photo-change">Change photo</button></div></div><input id="profile-photo-input" type="file" accept="image/*" hidden></div></article>
+        
         <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Choose a theme</h2></div></div><div class="theme-options"><button class="theme-swatch theme-green" type="button" aria-label="Green theme"></button><button class="theme-swatch theme-blue is-selected" type="button" aria-label="Blue theme"></button><button class="theme-swatch theme-purple" type="button" aria-label="Purple theme"></button><button class="theme-swatch theme-yellow" type="button" aria-label="Yellow theme"></button></div><p class="settings-hint">Default theme: blue-violet</p></article>
         <article class="settings-card instagram-id-card"><div class="section-heading"><div><p class="eyebrow">POSTER SETTINGS</p><h2>Instagram ID</h2></div></div><label class="instagram-id-label" for="instagram-id-input">Your Instagram username</label><input id="instagram-id-input" class="instagram-id-input" type="text" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@itz_vicky_empire"><p class="settings-hint">This ID appears on your progress poster.</p></article>
         <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">KEEP YOUR DATA SAFE</p><h2>Backup & Restore</h2></div></div><div class="settings-actions"><button class="settings-action" id="backup-button" type="button"><span>⇧</span><strong>Backup data</strong><small>Download a copy of your progress</small></button><button class="settings-action" id="restore-button" type="button"><span>⇩</span><strong>Restore data</strong><small>Choose and confirm a backup</small></button><input id="restore-file" type="file" accept="application/json,.json" hidden></div></article>
@@ -197,7 +197,7 @@
     </div>
   </section>
 
-  <div id="beast-ai-widget" class="beast-ai-widget" hidden aria-live="polite"><button id="beast-face" class="beast-face" type="button" data-mood="normal" aria-label="Open Beast AI"></button><div id="beast-command-panel" class="beast-command-panel" hidden><div class="beast-panel-head"><strong>BEAST AI</strong><button id="beast-panel-close" type="button" aria-label="Close">×</button></div><p id="beast-reply" class="beast-reply">Beast ready bro.</p><button type="button" id="beast-commands-toggle" class="beast-commands-toggle">Commands</button><div id="beast-commands-list" class="beast-commands-list" hidden><p>Beast Mode play | Next song | Previous song | Pause | Mute | Volume jaasthi</p><p>Timer start | Timer stop | Study Tips</p><p>Home po | Tasks po | Progress po | Focus po | Profile po | Leaderboard po | Secret po</p><p>Secret video 1/2/3/4 play | Personal Notes | Streak evlo | Task enna | AI OFF</p></div><form id="beast-command-form"><input id="beast-command-input" type="search" inputmode="text" autocomplete="off" placeholder="Command sollu..." aria-label="Website command"><button type="button" id="beast-mic" aria-label="Speak command">🎙</button><button type="submit" aria-label="Send command">➤</button></form></div></div><section class="secret-overlay" id="secret-screen" aria-label="Private challenge">
+  <section class="secret-overlay" id="secret-screen" aria-label="Private challenge">
     <div class="secret-card secret-page-card">
       <button class="secret-close" id="secret-close" type="button" aria-label="Close secret page">×</button>
       <div class="secret-pin-panel" id="secret-pin-panel" hidden>
@@ -211,7 +211,7 @@
         <h2>Secret Rank</h2>
         <button type="button" class="primary-button personal-notes-open" id="personal-notes-open">Personal Notes</button>
         <div class="secret-gallery-grid">
-          <div class="secret-art media-frame" data-image-slot="IMG3"><img src="Meta_AI_981770266_1185783403997405_2739028067975731771_n_20261224_135326.webp" alt="Kill Lust Before It Kills You" loading="eager" decoding="async"></div>
+          <div class="secret-art media-frame" data-image-slot="IMG3"><img src="Meta_AI_981770266_1185783403997405_2739028067975731771_n_20261224_135326.webp" alt="Kill Lust Before It Kills You" loading="lazy" decoding="async"></div>
           <div class="secret-art media-frame" data-image-slot="Exercise 1"><img src="Meta_AI_935258575_1497387255055124_2375738759956113521_n_20261221_164727.webp" alt="Page 1 Aesthetic Physique" loading="lazy" decoding="async"></div>
           <div class="secret-art media-frame" data-image-slot="Exercise 2"><img src="Meta_AI_936119096_2661769967632474_8766290306574970517_n_20261221_164731.webp" alt="Page 2 Thursday Legs" loading="lazy" decoding="async"></div>
         </div>
@@ -255,7 +255,7 @@
   </section>
   <section class="personal-note-viewer" id="personal-note-viewer" aria-label="Full screen note image" hidden>
     <button type="button" id="personal-note-viewer-close" aria-label="Close image">×</button>
-    <img id="personal-note-viewer-image" alt="">
+    <img id="personal-note-viewer-image" alt="" loading="lazy">
     <p id="personal-note-viewer-title"></p>
   </section>
   <section class="vault-screen" id="transformation-vault" aria-label="Transformation Vault" hidden>
@@ -276,14 +276,14 @@
       <section class="vault-compare-panel" id="vault-compare-panel" hidden role="dialog" aria-modal="true" aria-label="Day 01 versus Today comparison">
         <button type="button" class="vault-compare-close" id="vault-compare-close" aria-label="Close comparison">×</button>
         <div class="vault-compare-stack">
-          <figure><figcaption>DAY 01</figcaption><img id="vault-compare-day1" alt="Day 01 progress photo"></figure>
-          <figure><figcaption>TODAY</figcaption><img id="vault-compare-today" alt="Today's progress photo"></figure>
+          <figure><figcaption>DAY 01</figcaption><img id="vault-compare-day1" alt="Day 01 progress photo" loading="lazy"></figure>
+          <figure><figcaption>TODAY</figcaption><img id="vault-compare-today" alt="Today's progress photo" loading="lazy"></figure>
         </div>
       </section>
     </div>
     <p class="vault-hint"><span aria-hidden="true">◎</span> Tap a photo to view. Hold to reveal. Release to blur again.</p>
   </section>
-  <section class="vault-viewer" id="vault-viewer" aria-label="Private photo viewer" hidden><button type="button" id="vault-viewer-back" aria-label="Close viewer">‹</button><div class="vault-viewer-image-wrap" id="vault-viewer-hold"><img id="vault-viewer-image" alt="Private workout photo"></div><div class="vault-viewer-meta" id="vault-viewer-meta"></div><button type="button" id="vault-delete-photo">Delete</button></section>
+  <section class="vault-viewer" id="vault-viewer" aria-label="Private photo viewer" hidden><button type="button" id="vault-viewer-back" aria-label="Close viewer">‹</button><div class="vault-viewer-image-wrap" id="vault-viewer-hold"><img id="vault-viewer-image" alt="Private workout photo" loading="lazy"></div><div class="vault-viewer-meta" id="vault-viewer-meta"></div><button type="button" id="vault-delete-photo">Delete</button></section>
   <section class="complete-confirm-overlay" id="complete-day-confirm" hidden role="dialog" aria-modal="true"><div class="complete-confirm-card"><p class="eyebrow">DAILY CHECKPOINT</p><h2>Complete Day?</h2><p id="complete-day-percentage">Today completion: 0%</p><div class="complete-confirm-actions"><button type="button" id="complete-day-cancel">Cancel</button><button type="button" id="complete-day-accept">Complete</button></div></div></section>
   <section class="screen-overlay keep-working-overlay" id="keep-working-screen" aria-label="Keep working video"><button type="button" class="overlay-skip" id="keep-working-skip">Skip</button><button type="button" class="video-play-fallback" id="keep-working-play" hidden>Play</button><video class="screen-video" id="keep-working-video" preload="none" playsinline></video></section>
   <section class="screen-overlay day-video-overlay" id="day-video-screen" aria-label="Day completion video"><button type="button" class="overlay-skip" id="day-video-skip">Skip</button><button type="button" class="video-play-fallback" id="day-video-play" hidden>Play</button><video class="screen-video" id="day-complete-video" preload="none" playsinline></video></section>
@@ -298,11 +298,11 @@
     <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
   </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=75" defer></script>
+  <script src="v2.js?v=76" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=75', {updateViaCache:'none'})
+    navigator.serviceWorker.register('./sw.js?v=76', {updateViaCache:'none'})
       .then(function (registration) { return registration.update(); })
       .catch(function (error) { console.warn('[v65] SW update failed', error); });
   }, {once:true});

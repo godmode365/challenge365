@@ -1,5 +1,5 @@
-const CACHE_NAME="challenge365-v75";
-const APP_SHELL=["./index.html","./v2.html","./v2.css?v=75","./v2.js?v=75","./images/beast-moods.webp"];
+const CACHE_NAME="challenge365-v76";
+const APP_SHELL=["./index.html","./v2.html","./v2.css?v=76","./v2.js?v=76"];
 self.addEventListener("install",event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)));await self.clients.claim();})()));
 self.addEventListener("fetch",event=>{
