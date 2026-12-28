@@ -1231,11 +1231,15 @@
     $('#leaderboard-leave')?.addEventListener('click',async()=>{if(!confirm('Leave the leaderboard? Your entry will be deleted.'))return;const btn=$('#leaderboard-leave'),id=own?.id||getLeaderboardPlayerId();if(btn)btn.disabled=true;try{const res=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,Prefer:'return=minimal'}});if(!res.ok)throw Error('delete');own=null;setJoined(false);$('#leaderboard-join').hidden=false;$('#leaderboard-leave').hidden=true;await load();}catch(_){showToast('Could not leave. Check your connection.');}finally{if(btn)btn.disabled=false;}});
   }
   function initBeastAI(){
-    const settings=$('#beast-ai-settings'),toggle=$('#beast-ai-enabled'),brand=$('.brand'),widget=$('#beast-ai-widget'),face=$('#beast-face'),panel=$('#beast-command-panel'),form=$('#beast-command-form'),input=$('#beast-command-input'),reply=$('#beast-reply'),mic=$('#beast-mic'),close=$('#beast-panel-close');
-    if(!settings||!toggle||!brand||!widget||!face||!panel||!form||!input||!reply)return;
-    const key='mls-beast-ai-enabled-v1';let activated=false,lastTap=0,dragging=false,moved=false,startX=0,startY=0,originX=0,originY=0,idleTimer=null,recognition=null;
-    const creator=()=>String(state&&state.account&&state.account.name||'').trim().toLowerCase()==='subash';
+    const settings=$('#beast-ai-settings'),toggle=$('#beast-ai-enabled'),unlock=$('#creator-unlock'),brand=$('.brand'),widget=$('#beast-ai-widget'),face=$('#beast-face'),panel=$('#beast-command-panel'),form=$('#beast-command-form'),input=$('#beast-command-input'),reply=$('#beast-reply'),mic=$('#beast-mic'),close=$('#beast-panel-close');
+    if(!settings||!toggle||!unlock||!brand||!widget||!face||!panel||!form||!input||!reply)return;
+    const key='mls-beast-ai-enabled-v1',markKey='mls-creator-mark-v1';let activated=false,lastTap=0,dragging=false,moved=false,startX=0,startY=0,originX=0,originY=0,idleTimer=null,recognition=null;
+    const creator=()=>{try{return localStorage.getItem(markKey)==='1';}catch(_){return false;}};
     const enabled=()=>creator()&&localStorage.getItem(key)==='1';
+    const codeHashes=["176986f6bf80299fe57781148791ed59f1839cf8d5462441415bd2336c612277","0a872cd7f8fa4facf7008cd7d5c663ebbd3adc1bc3d4a764fddbfc39020198b7","b92e0ab5816cb17cb8bb2b8c022910c68073710018a33f3b5a04499cf941642e"];
+    const digest=async value=>{const data=new TextEncoder().encode(value);const hash=await window.crypto.subtle.digest('SHA-256',data);return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');};
+    const unlockCreator=async()=>{if(creator()){say('Creator mark already active bro.');return;}if(!window.crypto||!window.crypto.subtle){alert('Secure code check unavailable in this browser.');return;}for(let i=0;i<codeHashes.length;i++){const entered=window.prompt('Creator code '+(i+1)+' of 3');if(entered===null)return;let actual='';try{actual=await digest(entered.trim());}catch(_){alert('Code check failed. Start again.');return;}if(actual!==codeHashes[i]){alert('Wrong code. Start again from Code 1.');return;}}try{localStorage.setItem(markKey,'1');}catch(_){alert('Could not save Creator mark on this phone.');return;}sync();say('Creator mark saved on this phone. Beast AI ready bro.');};
+    unlock.addEventListener('click',unlockCreator);
     const speak=text=>{try{if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ta-IN';u.rate=0.96;u.pitch=0.92;const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^ta(-|_)/i.test(v.lang))||voices.find(v=>/^en-IN/i.test(v.lang));if(voice)u.voice=voice;window.speechSynthesis.speak(u);}catch(_){}};
     const mood=name=>{face.dataset.mood=name;};window.__beastSetMood=mood;
     const hide=()=>{activated=false;widget.hidden=true;panel.hidden=true;};
@@ -1243,7 +1247,7 @@
     const say=(text,voice=true)=>{reply.textContent=text;if(voice)speak(text);};
     const resetIdle=()=>{clearTimeout(idleTimer);if(activated)idleTimer=setTimeout(()=>mood('sleep'),15*60*1000);};
     const openPanel=()=>{if(!enabled()||!activated)return;panel.hidden=false;input.focus();resetIdle();};
-    toggle.addEventListener('change',()=>{if(!creator()){toggle.checked=false;return;}try{if(toggle.checked)localStorage.setItem(key,'1');else localStorage.removeItem(key);}catch(_){}if(!toggle.checked)hide();else say('Creator AI ready bro. Logo double tap pannu.');});
+    toggle.addEventListener('change',()=>{if(!creator()){toggle.checked=false;hide();return;}try{if(toggle.checked)localStorage.setItem(key,'1');else localStorage.removeItem(key);}catch(_){}if(!toggle.checked)hide();else say('Creator AI ready bro. Logo double tap pannu.');});
     document.addEventListener('app:login',sync);document.addEventListener('app:logout',()=>{hide();sync();});sync();
     brand.addEventListener('click',event=>{if(!enabled())return;const now=Date.now();if(now-lastTap<420){event.preventDefault();activated=true;widget.hidden=false;mood('normal');say('Beast ON aayiten bro');resetIdle();}lastTap=now;});
     face.addEventListener('click',()=>{if(!dragging&&!moved)openPanel();moved=false;});
