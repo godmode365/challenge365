@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=72">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=74">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -197,7 +197,7 @@
     </div>
   </section>
 
-  <div id="beast-ai-widget" class="beast-ai-widget" hidden aria-live="polite"><button id="beast-face" class="beast-face" type="button" data-mood="normal" aria-label="Open Beast AI"></button><div id="beast-command-panel" class="beast-command-panel" hidden><div class="beast-panel-head"><strong>BEAST AI</strong><button id="beast-panel-close" type="button" aria-label="Close">×</button></div><p id="beast-reply" class="beast-reply">Beast ready bro.</p><form id="beast-command-form"><input id="beast-command-input" type="search" inputmode="text" autocomplete="off" placeholder="Command sollu..." aria-label="Website command"><button type="button" id="beast-mic" aria-label="Speak command">🎙</button><button type="submit" aria-label="Send command">➤</button></form></div></div><section class="secret-overlay" id="secret-screen" aria-label="Private challenge">
+  <div id="beast-ai-widget" class="beast-ai-widget" hidden aria-live="polite"><button id="beast-face" class="beast-face" type="button" data-mood="normal" aria-label="Open Beast AI"></button><div id="beast-command-panel" class="beast-command-panel" hidden><div class="beast-panel-head"><strong>BEAST AI</strong><button id="beast-panel-close" type="button" aria-label="Close">×</button></div><p id="beast-reply" class="beast-reply">Beast ready bro.</p><button type="button" id="beast-commands-toggle" class="beast-commands-toggle">Commands</button><div id="beast-commands-list" class="beast-commands-list" hidden><p>Beast Mode play | Next song | Previous song | Pause | Mute | Volume jaasthi</p><p>Timer start | Timer stop | Study Tips</p><p>Home po | Tasks po | Progress po | Focus po | Profile po | Leaderboard po | Secret po</p><p>Secret video 1/2/3/4 play | Personal Notes | Streak evlo | Task enna | AI OFF</p></div><form id="beast-command-form"><input id="beast-command-input" type="search" inputmode="text" autocomplete="off" placeholder="Command sollu..." aria-label="Website command"><button type="button" id="beast-mic" aria-label="Speak command">🎙</button><button type="submit" aria-label="Send command">➤</button></form></div></div><section class="secret-overlay" id="secret-screen" aria-label="Private challenge">
     <div class="secret-card secret-page-card">
       <button class="secret-close" id="secret-close" type="button" aria-label="Close secret page">×</button>
       <div class="secret-pin-panel" id="secret-pin-panel" hidden>
@@ -296,11 +296,11 @@
     <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
   </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=72" defer></script>
+  <script src="v2.js?v=74" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=72', {updateViaCache:'none'})
+    navigator.serviceWorker.register('./sw.js?v=74', {updateViaCache:'none'})
       .then(function (registration) { return registration.update(); })
       .catch(function (error) { console.warn('[v65] SW update failed', error); });
   }, {once:true});

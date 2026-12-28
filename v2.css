@@ -613,3 +613,6 @@ img,video,canvas{max-width:100%}
 
 /* v72: three-code inline form and resilient in-tab draft */
 .creator-code-panel{position:relative!important;z-index:20!important;}.creator-code-panel[hidden]{display:none!important;}.creator-code-panel form{display:flex;flex-direction:column;gap:8px;}.creator-code-panel input{width:100%;min-height:48px;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2,var(--bg));color:var(--text);font:inherit;font-size:16px;pointer-events:auto!important;}.creator-code-panel label{margin-top:6px;}.creator-code-actions{display:flex;gap:10px;flex-wrap:wrap;}.creator-code-actions button{min-height:44px;}
+
+/* v74 Beast command help */
+.beast-commands-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin:8px 0;padding:7px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer;position:relative;z-index:3}.beast-commands-list{position:relative;z-index:3;padding:10px 12px;margin:6px 0;border:1px solid var(--line);border-radius:12px;background:#101426;color:inherit;font-size:13px;line-height:1.55}.beast-commands-list[hidden]{display:none!important}.beast-commands-list p{margin:5px 0}
