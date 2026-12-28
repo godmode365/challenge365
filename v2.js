@@ -978,6 +978,7 @@
         document.body.classList.add('vault-open');
       }catch(error){showToast(error&&error.message?error.message:'Could not open private photo storage.');}
     };
+    document.addEventListener('beast:open-vault',()=>{openVault();});
     const markKeepPlayed=()=>{
       try{localStorage.setItem('mls-keep-working-played-date-v1',today());localStorage.removeItem('mls-vault-upload-date-v1');}catch(_){}
     };
@@ -1261,41 +1262,74 @@
     close?.addEventListener('click',()=>{panel.hidden=true;});
     const commandsToggle=$('#beast-commands-toggle'),commandsList=$('#beast-commands-list');
     commandsToggle?.addEventListener('click',()=>{if(commandsList)commandsList.hidden=!commandsList.hidden;});
+    const normalizeSpeech=value=>{
+      let q=String(value||'').toLowerCase();
+      const tamil=[['பர்சனல்','personal'],['வால்யூம்','volume'],['டவுன்','down'],['நெக்ஸ்ட்','next'],['ஸ்டாப்','stop'],['டைமர்','timer'],['ஸ்டடி','study'],['டிப்ஸ்','tips'],['டிப்','tip'],['வீடியோ','video'],['சீக்ரெட்','secret'],['நோட்ஸ்','notes'],['ஹோம்','home'],['டாஸ்க்ஸ்','tasks'],['டாஸ்க்','task'],['போக்கஸ்','focus'],['வால்ட்','vault'],['போட்டோ','photo'],['ஆட்','add'],['சேவ்','save'],['பிளே','play'],['சாங்','song'],['அப்','up'],['மியூட்','mute'],['ப்ரொஃபைல்','profile'],['ப்ரோக்ரஸ்','progress'],['லீடர்போர்ட்','leaderboard'],['பாஸ்','pause'],['ரெஸ்யூம்','resume']];
+      for(const [from,to] of tamil)q=q.split(from).join(to);
+      q=q.replace(/torch|touch/g,' tasks ').replace(/om|homee/g,' home ').replace(/beast\s*mode|beast/g,' beast ').replace(/secret\s*vault|vault/g,' secret ');
+      return q.normalize('NFKC').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+    };
     const run=async raw=>{
       if(!enabled()||!activated)return;resetIdle();
-      const q=String(raw||'').toLowerCase().replace(/[.,!?]/g,' ').replace(/\\s+/g,' ').trim();if(!q)return;
-      const has=(...words)=>words.some(word=>q.includes(word));
+      const q=normalizeSpeech(raw);if(!q)return;
+      const words=q.split(' '),has=(...items)=>items.some(item=>words.includes(item)||q.includes(item));
       const respond=(message,stateMood='happy')=>{mood(stateMood);say(message);};
-      if(has('commands','command list','help','உதவி','காட்டு')){if(commandsList)commandsList.hidden=false;respond('Seri bro, commands list kaatturen.');return;}
+      const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+      const noteNumber=()=>{const tests=[[/\b(5th|fifth|5)\b/,'5'],[/\b(4th|fourth|4)\b/,'4'],[/\b(3rd|third|3)\b/,'3'],[/\b(2nd|second|2)\b/,'2'],[/\b(1st|first|1|one|onnu|onn u)\b/,'1']];for(const [re,n] of tests)if(re.test(q))return Number(n);return 0;};
+      const n=noteNumber();
+      const pageMap=[['home',['home','veedu']],['tasks',['tasks','task','torch','touch']],['progress',['progress']],['focus',['focus']],['profile',['profile','settings']]];
+      const target=pageMap.find(([,keys])=>keys.some(k=>words.includes(k)));
+      let did=false;
+      if(has('commands','command','help')){if(commandsList)commandsList.hidden=false;respond('Seri bro, commands list kaatturen.');return;}
       if(has('ai off','beast off')){toggle.checked=false;toggle.dispatchEvent(new Event('change'));say('Seri bro, Beast AI off panniten.');return;}
-      if(has('timer stop','stop timer','timer pause','pause timer')){const t=$('#timer-toggle');if(t&&/pause/i.test(t.textContent))t.click();respond('Seri bro, timer stop panniten.','focus');return;}
-      if(has('mute','silent')){$('.music-volume-icon-small')?.click();respond('Seri bro, mute panniten.');return;}
-      if(has('volume jaasthi','volume up','louder','jaasthi','அதிகம்')){const v=$('.music-volume');if(v){v.value=String(Math.min(1,Number(v.value)+0.15));v.dispatchEvent(new Event('input',{bubbles:true}));}respond('Seri bro, volume jaasthi panniten.');return;}
-      if(has('pause','stop','நிறுத்து')){$('#focus-audio')?.pause();respond('Seri bro, pause panniten.');return;}
-      if(has('next','அடுத்த')){$('.music-player-enhanced .music-player-controls button[aria-label="Next track"]')?.click();respond('Seri bro, next song play panren.');return;}
-      if(has('previous','prev','முந்தைய')){$('.music-player-enhanced .music-player-controls button[aria-label="Previous track"]')?.click();respond('Seri bro, previous song play panren.');return;}
-      if(has('beast mode','beast')){$('.music-track-list button:nth-child(3)')?.click();respond('Seri bro, Beast Mode play panren.');return;}
-      if(has('music','song','paatu','பாட்டு')){$('.music-main-play')?.click();respond('Seri bro, paatu play panren.');return;}
-      if(has('study','study tips','படிப்பு')){$('#study-tips-open')?.click();respond('Seri bro, Study Tips open panniten.','focus');return;}
-      if(has('timer','டைமர்')){$('#timer-toggle')?.click();respond('Seri bro, timer start panniten.','focus');return;}
-      if(has('personal notes','personal note','notes','நோட்ஸ்')){document.dispatchEvent(new Event('beast:open-secret'));setTimeout(()=>$('#personal-notes-open')?.click(),80);respond('Seri bro, Personal Notes open panniten.');return;}
-      if(has('video','வீடியோ','reward')){const groups=[['4','four','fourth','naalu','நாலு','நான்கு'],['3','three','third','moonu','மூணு','மூன்று'],['2','two','second','rendu','ரெண்டு','இரண்டு'],['1','one','first','onnu','ஒன்னு','ஒன்று']];let n=0;for(const g of groups){if(g.some(w=>q.includes(w))){n=Number(g[0]);break;}}if(n){const ids={1:'keep',2:'devil',3:'limiting',4:'jeyichidu'};document.dispatchEvent(new Event('beast:open-secret'));setTimeout(()=>galleryPlay(ids[n]),120);respond('Seri bro, secret video '+n+' play panren.');return;}}
-      if(has('leaderboard','rank')){$('#leaderboard-open')?.click();respond('Seri bro, leaderboard open panniten.');return;}
-      if(has('secret','private')){document.dispatchEvent(new Event('beast:open-secret'));respond('Seri bro, Secret page open panniten.');return;}
-      const pages=[['home',['home','veedu','முகப்பு']],['tasks',['tasks','task page','டாஸ்க்']],['progress',['progress','முன்னேற்றம்']],['focus',['focus','ஃபோகஸ்']],['profile',['profile','settings','அமைப்பு']]];
-      for(const [page,words] of pages){if(words.some(w=>q.includes(w))){showPage(page);respond('Seri bro, '+page+' page open panniten.');return;}}
-      if(has('streak','day','xp','level')){respond('Day '+getLeaderboardDayNumber()+', streak '+(state.streak||0)+', XP '+calculateXP()+', level '+calculateLevel().level+' bro.');return;}
-      if(has('task','innaiku task','இன்றைய task')){const rows=$('#daily-task-list .task-row'),day=getDay(),ix=day.tasks.findIndex(v=>!v);respond(ix>=0?'Innaiku next task: '+(rows[ix]?.querySelector('.task-name')?.textContent||'Task '+(ix+1))+'.':'Innaiku ella tasks-um complete bro.','focus');return;}
-      if(has('hide face','face hide')){hide();return;}
-      if(has('show face','face show','kaattu face')){widget.hidden=false;respond('Seri bro, Beast face visible.');return;}
-      mood('confused');say('Puriyala bro, Commands button press pannu.');
+      if(has('hide face','hide')){face.hidden=true;respond('Seri bro, face hide panniten.');return;}
+      if(has('show face','show')){face.hidden=false;respond('Seri bro, face kaatturen.');}
+      if(has('angry')){mood('angry');respond('Seri bro, angry mood.');}
+      if(has('happy')){mood('happy');respond('Seri bro, happy mood.');}
+      if(target){showPage(target[0]);respond('Seri bro, '+target[0]+' poren.');did=true;}
+      if(has('back')){const viewer=$('#personal-note-viewer'),notes=$('#personal-notes-screen'),secret=$('#secret-screen'),vault=$('#transformation-vault');if(viewer&&!viewer.hidden)$('#personal-note-viewer-close')?.click();else if(notes&&!notes.hidden)$('#personal-notes-back')?.click();else if(vault&&!vault.hidden)$('#vault-back')?.click();else if(secret&&!secret.hidden)$('#secret-close')?.click();else showPage('home');respond('Seri bro, back poren.');did=true;}
+      if(has('secret','private')){document.dispatchEvent(new Event('beast:open-secret'));respond('Seri bro, Secret open panniten.');did=true;}
+      if(has('video')||has('reward')){
+        if(!$('#secret-screen')?.classList.contains('is-open')&&$('#secret-screen')?.hidden)document.dispatchEvent(new Event('beast:open-secret'));
+        if(n){await wait(100);const videoButtons=Array.from(document.querySelectorAll('#secret-gallery [data-secret-play]'));const button=videoButtons[n-1];if(button){button.click();respond('Seri bro, video '+n+' play panren.');}else respond('Bro, Secret la '+n+'th video available illa.');did=true;}
+      }
+      if(has('personal','notes','note')){document.dispatchEvent(new Event('beast:open-secret'));await wait(90);$('#personal-notes-open')?.click();if(n){await wait(100);const note=document.querySelectorAll('#personal-notes-grid [data-note-image]')[n-1];if(note){note.click();respond('Seri bro, '+n+'th note kaatturen.');}else respond('Bro, andha note kidaikkala.');}else respond('Seri bro, Personal Notes open panniten.');did=true;}
+      if(has('add','photo','save')&&has('photo','vault')){document.dispatchEvent(new Event('beast:open-vault'));await wait(250);$('#vault-add-photo')?.click();respond('Seri bro, Secret Vault photo picker open panren.');did=true;}
+      else if(has('add','photo','save')&&has('photo')){document.dispatchEvent(new Event('beast:open-vault'));await wait(250);$('#vault-add-photo')?.click();respond('Seri bro, Secret Vault photo picker open panren.');did=true;}
+      if(has('leaderboard','rank')){if(has('leaderboard'))$('#leaderboard-open')?.click();respond('Seri bro, leaderboard open panniten.');did=true;}
+      if(has('volume')&&has('down')){const v=$('.music-volume');if(v){v.value=String(Math.max(0,Number(v.value)-0.2));v.dispatchEvent(new Event('input',{bubbles:true}));}respond('Seri bro, volume kammi panniten.');did=true;}
+      else if(has('volume')&&has('up')){const v=$('.music-volume');if(v){v.value=String(Math.min(1,Number(v.value)+0.2));v.dispatchEvent(new Event('input',{bubbles:true}));}respond('Seri bro, volume jaasthi panniten.');did=true;}
+      else if(has('full volume')){$('.music-volume-icon-large')?.click();respond('Seri bro, full volume.');did=true;}
+      if(has('mute')){$('.music-volume-icon-small')?.click();respond('Seri bro, mute panniten.');did=true;}
+      else if(has('unmute')){$('.music-volume-icon-small')?.click();respond('Seri bro, unmute panniten.');did=true;}
+      if(has('next')){$('.music-player-controls [aria-label="Next track"]')?.click();respond('Seri bro, next song play panren.');did=true;}
+      if(has('previous','prev')){$('.music-player-controls [aria-label="Previous track"]')?.click();respond('Seri bro, previous song play panren.');did=true;}
+      if(has('pause','stop')){$('#focus-audio')?.pause();respond('Seri bro, song pause panniten.');did=true;}
+      else if(has('resume')){$('.music-main-play')?.click();respond('Seri bro, song resume panren.');did=true;}
+      if(has('playlist')){$('.music-playlist-toggle')?.click();respond('Seri bro, playlist open panniten.');did=true;}
+      const trackNames=[['beast',['beast','fire']],['rise again',['rise','again']],['no excuses',['no','excuses']],['stay hard',['stay','hard']]];
+      const track=trackNames.find(([name,keys])=>keys.every(k=>words.includes(k)));
+      if(track){const buttons=Array.from(document.querySelectorAll('.music-track-list button'));const index={beast:2,'rise again':3,'no excuses':4,'stay hard':5}[track[0]];buttons[index]?.click();respond('Seri bro, '+track[0]+' play panren.');did=true;}
+      else if(has('play','song','beast')){if(has('beast')){const buttons=document.querySelectorAll('.music-track-list button');buttons[2]?.click();}else $('.music-main-play')?.click();respond('Seri bro, song play panren.');did=true;}
+      if(has('study','tip','tips')){$('#study-tips-open')?.click();respond('Seri bro, Study Tips open panniten.','focus');did=true;}
+      if(has('close')&&has('tip','tips')){$('#study-tips-close')?.click();respond('Seri bro, Study Tips close panniten.');did=true;}
+      if(has('timer')&&has('stop','pause')){const t=$('#timer-toggle');if(t&&/pause/i.test(t.textContent))t.click();respond('Seri bro, timer stop panniten.','focus');did=true;}
+      else if(has('timer','25')&&has('start','timer','minutes')){$('#timer-toggle')?.click();respond('Seri bro, focus timer start panniten.','focus');did=true;}
+      if(has('streak')){respond('Un streak '+calculateStreak()+' days bro.');did=true;}
+      if(has('day')){respond('Ippo Day '+getLeaderboardDayNumber()+' bro.');did=true;}
+      if(has('xp')){respond('Total XP '+calculateXP()+' bro.');did=true;}
+      if(has('level')){respond('Level '+calculateLevel().level+' bro.');did=true;}
+      if(has('score')){respond('Today score '+calculateScore()+' percent bro.');did=true;}
+      if(has('rank')){respond('Leaderboard rank check pannuren bro.');did=true;}
+      if(has('today task','task complete','complete task')){const day=getDay(),rows=$$('#daily-task-list .task-row'),index=day.tasks.findIndex(v=>!v);if(index>=0){rows[index]?.click();respond('Seri bro, next task complete panniten.','focus');}else respond('Innaiku ella tasks complete bro.');did=true;}
+      if(!did){mood('confused');say('Puriyala bro, Commands button press pannu.');}
     };
     function galleryPlay(id){const button=document.querySelector('[data-secret-play="'+id+'"]');if(button)button.click();else say('Indha video kidaikkala bro.');}
     form.addEventListener('submit',event=>{event.preventDefault();const value=input.value;input.value='';run(value);});
     mic?.addEventListener('click',()=>{
       const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-      if(!SR){say('Indha phone-la voice recognition support illa bro. Text command type pannu.',false);return;}
-      try{if(recognition)recognition.stop();recognition=new SR();recognition.lang='en-IN';recognition.interimResults=false;recognition.maxAlternatives=2;recognition.onresult=e=>{const spoken=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:'';input.value=spoken;run(spoken);};recognition.onerror=()=>{say('Voice clear-aa kekkala bro, marubadi try pannu.',false);};recognition.start();say('Kekuren bro...',false);}catch(_){say('Mic start aagala bro. Text command use pannu.',false);}
+      if(!SR){say('Indha phone-la mic support illa bro.');return;}
+      try{if(recognition)recognition.stop();recognition=new SR();recognition.lang='en-IN';recognition.interimResults=false;recognition.maxAlternatives=2;recognition.onresult=e=>{const spoken=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:'';run(spoken);};recognition.onerror=()=>{say('Voice clear-aa kekkala bro, marubadi try pannu.',false);};recognition.start();say('Kekuren bro...',false);}catch(_){say('Mic start aagala bro, retry pannu.');}
     });
     if('speechSynthesis'in window)window.speechSynthesis.onvoiceschanged=()=>{};
   }
