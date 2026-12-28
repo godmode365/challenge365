@@ -603,7 +603,8 @@
     const list=document.createElement('div');list.className='music-track-list';list.hidden=true;
     options.forEach((option,i)=>{const item=document.createElement('button');item.type='button';item.textContent=option.textContent||('Track '+(i+1));item.addEventListener('click',()=>selectTrack(i,true));list.appendChild(item);});
     track.hidden=true;toggle.hidden=true;
-    const equalizer=document.createElement('div');equalizer.className='music-equalizer';equalizer.setAttribute('aria-hidden','true');for(let n=0;n<25;n++){const bar=document.createElement('i');bar.style.setProperty('--bar',String(n));equalizer.appendChild(bar);}\n    wrap.append(title,cover,equalizer,seekRow,controls,volumeRow,playlistToggle,list);card.appendChild(wrap);
+    const equalizer=document.createElement('div');equalizer.className='music-equalizer';equalizer.setAttribute('aria-hidden','true');for(let n=0;n<25;n++){const bar=document.createElement('i');bar.style.setProperty('--bar',String(n));equalizer.appendChild(bar);}
+    wrap.append(title,cover,equalizer,seekRow,controls,volumeRow,playlistToggle,list);card.appendChild(wrap);
     let index=Math.max(0,track.selectedIndex),lastVolume=1;
     const themes=[
       {cls:'track-theme-wave',title:'🎧 TRACK 1'},

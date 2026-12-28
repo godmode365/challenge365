@@ -567,3 +567,11 @@ img,video,canvas{max-width:100%}
 }
 .bottom-nav .nav-item>* { pointer-events:none!important; }
 .page { position:relative; z-index:0; }
+
+/* v66: ensure the JS-generated single music player is the only visible control surface */
+.music-player-enhanced{display:grid!important;position:relative;z-index:1}
+.music-player select,.music-player #music-toggle{display:none!important}
+.music-particles,.music-particles *,.music-equalizer,.music-equalizer *,
+.music-player-enhanced:before,.music-player-enhanced:after{pointer-events:none!important}
+.bottom-nav{z-index:2147483647!important;pointer-events:auto!important}
+.bottom-nav .nav-item{pointer-events:auto!important;touch-action:manipulation!important}

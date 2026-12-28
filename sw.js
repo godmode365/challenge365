@@ -1,5 +1,5 @@
-const CACHE_NAME="challenge365-v65";
-const APP_SHELL=["./index.html","./v2.html","./v2.css?v=65","./v2.js?v=65"];
+const CACHE_NAME="challenge365-v66";
+const APP_SHELL=["./index.html","./v2.html","./v2.css?v=66","./v2.js?v=66"];
 self.addEventListener("install",function(event){event.waitUntil(self.skipWaiting());});
 self.addEventListener("activate",function(event){
  event.waitUntil((async function(){
