@@ -1,4 +1,4 @@
-const CACHE_NAME="v61-music-icons";
+const CACHE_NAME="v62-dynamic-music-playlist";
 const APP_SHELL=["./index.html","./v2.html","./v2.css","./v2.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)));await self.clients.claim();})()));

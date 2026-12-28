@@ -574,44 +574,63 @@
     if(!audio||!track||!toggle||!card)return;
     const options=Array.from(track.options);
     const wrap=document.createElement('div');wrap.className='music-player-enhanced';
-    const cover=document.createElement('div');cover.className='music-headphone-icon';cover.setAttribute('aria-hidden','true');cover.innerHTML='<svg viewBox="0 0 160 110" role="img" aria-label="Headphones" xmlns="http://www.w3.org/2000/svg"><path d="M25 59V48a55 55 0 0 1 110 0v11" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><rect x="16" y="51" width="25" height="43" rx="10" fill="none" stroke="currentColor" stroke-width="8"/><rect x="119" y="51" width="25" height="43" rx="10" fill="none" stroke="currentColor" stroke-width="8"/><path d="M66 69h7l5-13 7 27 6-17h7" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const title=document.createElement('strong');title.className='music-current-title';
+    const cover=document.createElement('div');cover.className='music-headphone-icon';cover.setAttribute('aria-hidden','true');
+    cover.innerHTML='<svg viewBox="0 0 160 110" role="img" aria-label="Headphones" xmlns="http://www.w3.org/2000/svg"><path d="M25 59V48a55 55 0 0 1 110 0v11" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><rect x="16" y="51" width="25" height="43" rx="10" fill="none" stroke="currentColor" stroke-width="8"/><rect x="119" y="51" width="25" height="43" rx="10" fill="none" stroke="currentColor" stroke-width="8"/><path d="M66 69h7l5-13 7 27 6-17h7" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const seekRow=document.createElement('div');seekRow.className='music-seek-row';
     const current=document.createElement('span');current.className='music-time-current';current.textContent='00:00';
     const seek=document.createElement('input');seek.type='range';seek.min='0';seek.max='1000';seek.value='0';seek.className='music-seek';seek.setAttribute('aria-label','Seek track');
-    const total=document.createElement('span');total.className='music-time-total';total.textContent='00:00';
-    seekRow.append(current,seek,total);
+    const total=document.createElement('span');total.className='music-time-total';total.textContent='00:00';seekRow.append(current,seek,total);
     const controls=document.createElement('div');controls.className='music-player-controls';
     const prev=document.createElement('button'),play=document.createElement('button'),next=document.createElement('button');
     prev.type=play.type=next.type='button';prev.textContent='|◀';next.textContent='▶|';play.textContent='▶';
-    prev.setAttribute('aria-label','Previous track');next.setAttribute('aria-label','Next track');play.setAttribute('aria-label','Play music');play.className='music-main-play';
-    controls.append(prev,play,next);
+    prev.setAttribute('aria-label','Previous track');next.setAttribute('aria-label','Next track');play.setAttribute('aria-label','Play music');play.className='music-main-play';controls.append(prev,play,next);
     const volumeRow=document.createElement('div');volumeRow.className='music-volume-row';
-    const quiet=document.createElement('span');quiet.className='music-volume-icon music-volume-icon-small';quiet.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/></svg>';
+    const quiet=document.createElement('button');quiet.type='button';quiet.className='music-volume-icon music-volume-icon-small';quiet.setAttribute('aria-label','Mute');quiet.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/></svg>';
     const volume=document.createElement('input');volume.type='range';volume.min='0';volume.max='1';volume.step='0.01';volume.value='1';volume.className='music-volume';volume.setAttribute('aria-label','Music volume');
-    const loud=document.createElement('span');loud.className='music-volume-icon music-volume-icon-large';loud.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M15 8a6 6 0 0 1 0 8M17.5 5.5a9.5 9.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';volumeRow.append(quiet,volume,loud);
-    const list=document.createElement('div');list.className='music-track-list';
+    const loud=document.createElement('button');loud.type='button';loud.className='music-volume-icon music-volume-icon-large';loud.setAttribute('aria-label','Set full volume');loud.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M15 8a6 6 0 0 1 0 8M17.5 5.5a9.5 9.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    volumeRow.append(quiet,volume,loud);
+    const playlistToggle=document.createElement('button');playlistToggle.type='button';playlistToggle.className='music-playlist-toggle';playlistToggle.textContent='Playlist';playlistToggle.setAttribute('aria-expanded','false');
+    const list=document.createElement('div');list.className='music-track-list';list.hidden=true;
     options.forEach((option,i)=>{const item=document.createElement('button');item.type='button';item.textContent=option.textContent||('Track '+(i+1));item.addEventListener('click',()=>selectTrack(i,true));list.appendChild(item);});
     track.hidden=true;toggle.hidden=true;
-    wrap.append(cover,title,seekRow,controls,volumeRow,list);card.appendChild(wrap);
-    let index=Math.max(0,track.selectedIndex);
+    wrap.append(title,cover,seekRow,controls,volumeRow,playlistToggle,list);card.appendChild(wrap);
+    let index=Math.max(0,track.selectedIndex),lastVolume=1;
+    const themes=[
+      {cls:'track-theme-wave',title:'🎧 TRACK 1'},
+      {cls:'track-theme-wave',title:'🎧 TRACK 2'},
+      {cls:'track-theme-fire',title:'🔥 BEAST MODE 🔥'},
+      {cls:'track-theme-sunrise',title:'🌅 RISE AGAIN'},
+      {cls:'track-theme-lightning',title:'⚡ NO EXCUSES ⚡'},
+      {cls:'track-theme-steel',title:'💪 STAY HARD'}
+    ];
     const fmt=value=>{if(!Number.isFinite(value)||value<0)return '00:00';const n=Math.floor(value);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');};
-    const sync=()=>{title.textContent=options[index]?.textContent||'Focus Music';list.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('is-current',i===index);b.setAttribute('aria-current',i===index?'true':'false');});};
+    const sync=()=>{
+      const theme=themes[index]||{cls:'track-theme-wave',title:options[index]?.textContent||'FOCUS MUSIC'};
+      wrap.classList.remove('track-theme-wave','track-theme-fire','track-theme-sunrise','track-theme-lightning','track-theme-steel');
+      wrap.classList.add(theme.cls);title.textContent=theme.title;
+      list.querySelectorAll('button').forEach((item,i)=>{item.classList.toggle('is-current',i===index);item.setAttribute('aria-current',i===index?'true':'false');});
+    };
+    const syncPlayback=()=>{const active=!audio.paused&&!audio.ended;wrap.classList.toggle('is-playing',active);play.textContent=active?'Ⅱ':'▶';play.setAttribute('aria-label',active?'Pause music':'Play music');};
     async function selectTrack(i,autoplay){
-      index=(i+options.length)%options.length;track.selectedIndex=index;audio.pause();audio.src=options[index].value;audio.load();sync();play.textContent='▶';seek.value='0';current.textContent='00:00';total.textContent='00:00';
+      index=(i+options.length)%options.length;track.selectedIndex=index;audio.pause();audio.src=options[index].value;audio.load();sync();syncPlayback();seek.value='0';current.textContent='00:00';total.textContent='00:00';
       if(autoplay){try{await audio.play();}catch(_){showToast('Music could not play on this device.');}}
+      syncPlayback();
     }
     prev.addEventListener('click',()=>selectTrack(index-1,true));
     next.addEventListener('click',()=>selectTrack(index+1,true));
-    play.addEventListener('click',async()=>{if(!audio.src){await selectTrack(index,false);}if(audio.paused){try{await audio.play();}catch(_){showToast('Music could not play on this device.');}}else audio.pause();});
+    play.addEventListener('click',async()=>{if(!audio.src)await selectTrack(index,false);if(audio.paused){try{await audio.play();}catch(_){showToast('Music could not play on this device.');}}else audio.pause();syncPlayback();});
+    playlistToggle.addEventListener('click',()=>{list.hidden=!list.hidden;playlistToggle.setAttribute('aria-expanded',String(!list.hidden));playlistToggle.classList.toggle('is-open',!list.hidden);});
     audio.addEventListener('loadedmetadata',()=>{total.textContent=fmt(audio.duration);});
     audio.addEventListener('timeupdate',()=>{current.textContent=fmt(audio.currentTime);if(Number.isFinite(audio.duration)&&audio.duration>0)seek.value=String(Math.round(audio.currentTime/audio.duration*1000));});
     seek.addEventListener('input',()=>{if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=audio.duration*Number(seek.value)/1000;});
-    volume.addEventListener('input',()=>{audio.volume=Number(volume.value);audio.muted=audio.volume===0;});
+    volume.addEventListener('input',()=>{const v=Number(volume.value);if(v>0)lastVolume=v;audio.volume=v;audio.muted=v===0;quiet.setAttribute('aria-label',audio.muted?'Unmute':'Mute');});
+    quiet.addEventListener('click',()=>{if(audio.muted||audio.volume===0){audio.muted=false;audio.volume=lastVolume||1;volume.value=String(audio.volume);}else{lastVolume=audio.volume||Number(volume.value)||1;audio.muted=true;}quiet.setAttribute('aria-label',audio.muted?'Unmute':'Mute');quiet.classList.toggle('is-muted',audio.muted);});
+    loud.addEventListener('click',()=>{audio.muted=false;audio.volume=1;lastVolume=1;volume.value='1';quiet.setAttribute('aria-label','Mute');quiet.classList.remove('is-muted');});
     audio.volume=1;
     audio.addEventListener('ended',()=>selectTrack(index+1,true));
-    audio.addEventListener('pause',()=>{play.textContent='▶';play.setAttribute('aria-label','Play music');});
-    audio.addEventListener('play',()=>{play.textContent='Ⅱ';play.setAttribute('aria-label','Pause music');});
+    audio.addEventListener('pause',syncPlayback);
+    audio.addEventListener('play',syncPlayback);
     selectTrack(index,false);
   }
   function initStudyTips(){
