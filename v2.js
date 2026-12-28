@@ -576,7 +576,7 @@
     const wrap=document.createElement('div');wrap.className='music-player-enhanced';
     const title=document.createElement('strong');title.className='music-current-title';
     const cover=document.createElement('div');cover.className='music-headphone-icon';cover.setAttribute('aria-hidden','true');
-    cover.innerHTML='<svg viewBox="0 0 160 110" role="img" aria-label="Headphones" xmlns="http://www.w3.org/2000/svg"><path d="M25 59V48a55 55 0 0 1 110 0v11" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><rect x="16" y="51" width="25" height="43" rx="10" fill="none" stroke="currentColor" stroke-width="8"/><rect x="119" y="51" width="25" height="43" rx="10" fill="none" stroke="currentColor" stroke-width="8"/><path d="M66 69h7l5-13 7 27 6-17h7" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    cover.innerHTML='<div class="music-particles" aria-hidden="true">'+Array.from({length:12},(_,i)=>'<i style="--p:'+i+'"></i>').join('')+'</div><svg viewBox="0 0 160 110" role="img" aria-label="Headphones" xmlns="http://www.w3.org/2000/svg"><path d="M25 59V48a55 55 0 0 1 110 0v11" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><rect x="16" y="51" width="25" height="43" rx="10" fill="none" stroke="currentColor" stroke-width="8"/><rect x="119" y="51" width="25" height="43" rx="10" fill="none" stroke="currentColor" stroke-width="8"/><path d="M66 69h7l5-13 7 27 6-17h7" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const seekRow=document.createElement('div');seekRow.className='music-seek-row';
     const current=document.createElement('span');current.className='music-time-current';current.textContent='00:00';
     const seek=document.createElement('input');seek.type='range';seek.min='0';seek.max='1000';seek.value='0';seek.className='music-seek';seek.setAttribute('aria-label','Seek track');
@@ -594,7 +594,7 @@
     const list=document.createElement('div');list.className='music-track-list';list.hidden=true;
     options.forEach((option,i)=>{const item=document.createElement('button');item.type='button';item.textContent=option.textContent||('Track '+(i+1));item.addEventListener('click',()=>selectTrack(i,true));list.appendChild(item);});
     track.hidden=true;toggle.hidden=true;
-    wrap.append(title,cover,seekRow,controls,volumeRow,playlistToggle,list);card.appendChild(wrap);
+    const equalizer=document.createElement('div');equalizer.className='music-equalizer';equalizer.setAttribute('aria-hidden','true');for(let n=0;n<25;n++){const bar=document.createElement('i');bar.style.setProperty('--bar',String(n));equalizer.appendChild(bar);}\n    wrap.append(title,cover,equalizer,seekRow,controls,volumeRow,playlistToggle,list);card.appendChild(wrap);
     let index=Math.max(0,track.selectedIndex),lastVolume=1;
     const themes=[
       {cls:'track-theme-wave',title:'🎧 TRACK 1'},
