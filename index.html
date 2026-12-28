@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=69">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=70">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -146,6 +146,7 @@
       <section class="page" id="page-profile" data-page="profile" aria-labelledby="profile-title" hidden>
         <div class="page-heading"><div><p class="eyebrow">YOUR SPACE</p><h1>Your <span>Profile</span></h1></div><span class="date-label">SETTINGS</span></div>
         <article class="profile-card"><div class="avatar-mark profile-main-avatar" id="profile-account-avatar"><span id="profile-photo-initial">M</span><img id="profile-photo-preview" alt="" hidden></div><div class="profile-account-copy"><span class="mini-label">YOUR ACCOUNT</span><h2 class="profile-display-name"><span id="profile-name">My Journey</span><button type="button" id="profile-name-edit" class="profile-name-pencil" aria-label="Edit display name">✎</button></h2><p id="profile-day-text">Day 1 of becoming more consistent.</p><div id="profile-name-editor" class="profile-name-editor" hidden><label for="profile-display-name-input">Display name</label><input id="profile-display-name-input" maxlength="32" type="text" autocomplete="nickname"><div><button type="button" id="profile-name-save">Save name</button><button type="button" id="profile-photo-change">Change photo</button></div></div><input id="profile-photo-input" type="file" accept="image/*" hidden></div></article>
+        <div class="creator-mark-area"><button type="button" id="creator-unlock" class="creator-mark-button">Creator</button><section class="creator-code-panel settings-card" id="creator-code-panel" hidden><p class="eyebrow">CREATOR VERIFICATION</p><h3 id="creator-code-step">Code 1 of 3</h3><form id="creator-code-form" autocomplete="off"><label for="creator-code-input">Enter creator code</label><input id="creator-code-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type code here"><div class="creator-code-actions"><button type="submit" class="primary-button">Verify</button><button type="button" id="creator-code-cancel" class="secondary-button">Cancel</button></div></form><p id="creator-code-feedback" class="settings-hint" aria-live="polite"></p></section><article class="settings-card beast-ai-settings" id="beast-ai-settings" hidden><div class="section-heading"><div><p class="eyebrow">CREATOR CONTROL</p><h2>Beast AI</h2></div><span class="mini-label">CREATOR MARK</span></div><label class="beast-ai-toggle-row" for="beast-ai-enabled"><span><strong>Creator AI</strong><small>Enable hidden Beast assistant on this device</small></span><input type="checkbox" id="beast-ai-enabled"></label><p class="settings-hint">Double-tap the MY LIFE SYSTEM logo to activate Beast.</p></article></div>
         <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Choose a theme</h2></div></div><div class="theme-options"><button class="theme-swatch theme-green" type="button" aria-label="Green theme"></button><button class="theme-swatch theme-blue is-selected" type="button" aria-label="Blue theme"></button><button class="theme-swatch theme-purple" type="button" aria-label="Purple theme"></button><button class="theme-swatch theme-yellow" type="button" aria-label="Yellow theme"></button></div><p class="settings-hint">Default theme: blue-violet</p></article>
         <article class="settings-card instagram-id-card"><div class="section-heading"><div><p class="eyebrow">POSTER SETTINGS</p><h2>Instagram ID</h2></div></div><label class="instagram-id-label" for="instagram-id-input">Your Instagram username</label><input id="instagram-id-input" class="instagram-id-input" type="text" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@itz_vicky_empire"><p class="settings-hint">This ID appears on your progress poster.</p></article>
         <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">KEEP YOUR DATA SAFE</p><h2>Backup & Restore</h2></div></div><div class="settings-actions"><button class="settings-action" id="backup-button" type="button"><span>⇧</span><strong>Backup data</strong><small>Download a copy of your progress</small></button><button class="settings-action" id="restore-button" type="button"><span>⇩</span><strong>Restore data</strong><small>Choose and confirm a backup</small></button><input id="restore-file" type="file" accept="application/json,.json" hidden></div></article>
@@ -222,7 +223,7 @@
 <article class="secret-video-card secret-video-new"><div class="secret-video-thumb" aria-hidden="true">▶</div><h3>Award Video — Annual Ceremony</h3><button type="button" data-secret-play="award">Play</button><video data-secret-video="award" data-video-src="videos/arul_prakash_16_20261227_195558103.mp4" preload="none" playsinline></video></article>
           <article class="secret-video-card"><h3>Spider-Man Never Give Up</h3><button type="button" data-secret-play="spiderman">Play</button><video data-secret-video="spiderman" data-video-src="spiderman-never-give-up.mp4" preload="none" playsinline></video></article>
         </div>
-<div class="creator-mark-area"><button type="button" id="creator-unlock" class="creator-mark-button">Creator</button><article class="settings-card beast-ai-settings" id="beast-ai-settings" hidden><div class="section-heading"><div><p class="eyebrow">CREATOR CONTROL</p><h2>Beast AI</h2></div><span class="mini-label">CREATOR MARK</span></div><label class="beast-ai-toggle-row" for="beast-ai-enabled"><span><strong>Creator AI</strong><small>Enable hidden Beast assistant on this device</small></span><input type="checkbox" id="beast-ai-enabled"></label><p class="settings-hint">Double-tap the MY LIFE SYSTEM logo to activate Beast.</p></article></div>
+
       </div>
     </div>
   </section>
@@ -297,11 +298,11 @@
     <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
   </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=69" defer></script>
+  <script src="v2.js?v=70" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=69', {updateViaCache:'none'})
+    navigator.serviceWorker.register('./sw.js?v=70', {updateViaCache:'none'})
       .then(function (registration) { return registration.update(); })
       .catch(function (error) { console.warn('[v65] SW update failed', error); });
   }, {once:true});

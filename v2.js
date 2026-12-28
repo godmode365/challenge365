@@ -468,8 +468,8 @@
   function initSecret(){
     const overlay=$('#secret-screen'),panel=$('#secret-pin-panel'),gallery=$('#secret-gallery');
     const input=$('#secret-pin-input'),submit=$('#secret-pin-submit'),title=$('#secret-pin-title'),feedback=$('#secret-pin-feedback');
-    const close=$('#secret-close'),key='my-life-secret-pin-v1',profile=$('[data-nav="profile"]');
-    if(!profile||!overlay||!panel||!gallery||!input||!submit)return;
+    const close=$('#secret-close'),key='my-life-secret-pin-v1';
+    if(!overlay||!panel||!gallery||!input||!submit)return;
     let opened=false,mode='create',clicks=0,firstTap=0,resetTimer=null;
     document.addEventListener('beast:open-secret',()=>{opened=true;stopSecretVideos();panel.hidden=true;gallery.hidden=false;feedback.textContent='';setOverlay(overlay,true);});
     const stopSecretVideos=()=>{
@@ -510,15 +510,9 @@
       const hasPin=Boolean(localStorage.getItem(key));mode=hasPin?'verify':'create';
       stopSecretVideos();panel.hidden=false;gallery.hidden=true;input.value='';feedback.textContent='';
       title.textContent=hasPin?'Enter PIN':'Create PIN';submit.textContent=hasPin?'Unlock':'Save PIN';
-      setOverlay(overlay,true);input.focus();
+      setOverlay(overlay,true);setTimeout(()=>input.focus(),80);
     };
-    profile.addEventListener('click',()=>{
-      const now=Date.now();
-      if(!firstTap||now-firstTap>2000){firstTap=now;clicks=0;}
-      clicks+=1;
-      if(clicks>=4){open();return;}
-      clearTimeout(resetTimer);resetTimer=setTimeout(()=>{clicks=0;firstTap=0;},Math.max(0,2000-(now-firstTap)));
-    });
+    document.addEventListener('click',event=>{const profileTap=event.target.closest&&event.target.closest('.bottom-nav [data-nav="profile"]');if(!profileTap)return;const now=Date.now();if(!firstTap||now-firstTap>2500){firstTap=now;clicks=0;}clicks++;if(clicks>=4){open();return;}clearTimeout(resetTimer);resetTimer=setTimeout(()=>{clicks=0;firstTap=0;},Math.max(0,2500-(now-firstTap)));},true);
     bindSecretVideos();
     submit.addEventListener('click',()=>{
       const pin=input.value.trim();
@@ -1238,8 +1232,12 @@
     const enabled=()=>creator()&&localStorage.getItem(key)==='1';
     const codeHashes=["176986f6bf80299fe57781148791ed59f1839cf8d5462441415bd2336c612277","0a872cd7f8fa4facf7008cd7d5c663ebbd3adc1bc3d4a764fddbfc39020198b7","b92e0ab5816cb17cb8bb2b8c022910c68073710018a33f3b5a04499cf941642e"];
     const digest=async value=>{const data=new TextEncoder().encode(value);const hash=await window.crypto.subtle.digest('SHA-256',data);return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');};
-    const unlockCreator=async()=>{if(creator()){say('Creator mark already active bro.');return;}if(!window.crypto||!window.crypto.subtle){alert('Secure code check unavailable in this browser.');return;}for(let i=0;i<codeHashes.length;i++){const entered=window.prompt('Creator code '+(i+1)+' of 3');if(entered===null)return;let actual='';try{actual=await digest(entered.trim());}catch(_){alert('Code check failed. Start again.');return;}if(actual!==codeHashes[i]){alert('Wrong code. Start again from Code 1.');return;}}try{localStorage.setItem(markKey,'1');}catch(_){alert('Could not save Creator mark on this phone.');return;}sync();say('Creator mark saved on this phone. Beast AI ready bro.');};
-    unlock.addEventListener('click',unlockCreator);
+    const codePanel=$('#creator-code-panel'),codeForm=$('#creator-code-form'),codeInput=$('#creator-code-input'),codeStep=$('#creator-code-step'),codeFeedback=$('#creator-code-feedback'),codeCancel=$('#creator-code-cancel');
+    let codeIndex=0;
+    const closeCodePanel=()=>{if(codePanel)codePanel.hidden=true;codeIndex=0;if(codeInput)codeInput.value='';};
+    unlock.addEventListener('click',()=>{if(creator()){if(codePanel)codePanel.hidden=true;settings.hidden=false;toggle.focus();return;}if(!codePanel)return;codeIndex=0;codePanel.hidden=false;codeStep.textContent='Code 1 of 3';codeFeedback.textContent='Enter the first creator code.';codeInput.value='';setTimeout(()=>codeInput.focus(),80);});
+    codeCancel?.addEventListener('click',closeCodePanel);
+    codeForm?.addEventListener('submit',async event=>{event.preventDefault();if(creator()){closeCodePanel();sync();return;}const entered=codeInput.value.trim();if(!entered){codeFeedback.textContent='Code enter pannu.';codeInput.focus();return;}if(!window.crypto||!window.crypto.subtle){codeFeedback.textContent='Secure code check unavailable in this browser.';return;}let actual='';try{actual=await digest(entered);}catch(_){codeFeedback.textContent='Code check failed. Start again from Code 1.';codeIndex=0;codeStep.textContent='Code 1 of 3';codeInput.value='';return;}if(actual!==codeHashes[codeIndex]){codeIndex=0;codeStep.textContent='Code 1 of 3';codeFeedback.textContent='Wrong code. Start again from Code 1.';codeInput.value='';codeInput.focus();return;}codeIndex++;codeInput.value='';if(codeIndex<3){codeStep.textContent='Code '+(codeIndex+1)+' of 3';codeFeedback.textContent='Correct. Enter the next code.';codeInput.focus();return;}try{localStorage.setItem(markKey,'1');}catch(_){codeIndex=0;codeFeedback.textContent='Could not save Creator mark on this phone.';return;}closeCodePanel();sync();say('Creator mark saved on this phone. Beast AI ready bro.');});
     const speak=text=>{try{if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ta-IN';u.rate=0.96;u.pitch=0.92;const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^ta(-|_)/i.test(v.lang))||voices.find(v=>/^en-IN/i.test(v.lang));if(voice)u.voice=voice;window.speechSynthesis.speak(u);}catch(_){}};
     const mood=name=>{face.dataset.mood=name;};window.__beastSetMood=mood;
     const hide=()=>{activated=false;widget.hidden=true;panel.hidden=true;};
