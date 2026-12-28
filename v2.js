@@ -1146,13 +1146,13 @@
  const finish=()=>{if(finished)return;finished=true;document.removeEventListener('keydown',onKey);video.pause();video.removeAttribute('src');video.preload='none';video.load();if(spinner)spinner.hidden=true;setOverlay(screen,false);screen.hidden=true;play.hidden=true;showPage(returnPage||'tasks');};
  const onKey=e=>{if(e.key==='Escape'&&!screen.hidden)finish();};
  const showButton=()=>{play.hidden=false;play.textContent='▶';if(spinner)spinner.hidden=true;};
- const begin=()=>{started=true;play.hidden=true;if(spinner)spinner.hidden=false;video.preload='none';video.poster='hero-blue.webp';video.muted=false;video.volume=1;video.src=file;video.load();const attempt=video.play();if(attempt&&attempt.catch)attempt.catch(()=>{started=false;showButton();});};
+ const begin=()=>{started=true;play.hidden=true;if(spinner)spinner.hidden=false;video.preload='none';video.poster='IMG_06d976ce-2857-4f93-b098-7e61440a5007.jpg';video.muted=false;video.volume=1;video.src=file;video.load();const attempt=video.play();if(attempt&&attempt.catch)attempt.catch(()=>{started=false;showButton();});};
  skip.textContent='×';skip.setAttribute('aria-label','Close video');skip.onclick=finish;video.onended=finish;video.onerror=()=>{started=false;showButton();play.textContent='Tap to retry';};
  video.onplaying=()=>{started=true;if(spinner)spinner.hidden=true;play.hidden=true;if(onPlaying)onPlaying();};video.onwaiting=()=>{if(started&&spinner)spinner.hidden=false;};
  video.onpause=()=>{if(!video.ended&&!finished){started=false;showButton();}};
  play.textContent='▶';play.hidden=false;play.onclick=()=>{if(!video.src){begin();return;}if(video.paused){started=true;play.hidden=true;if(spinner)spinner.hidden=false;const attempt=video.play();if(attempt&&attempt.catch)attempt.catch(()=>{started=false;showButton();});}else{video.pause();}};
  video.onclick=()=>{if(!video.src){begin();return;}if(video.paused){started=true;play.hidden=true;if(spinner)spinner.hidden=false;const attempt=video.play();if(attempt&&attempt.catch)attempt.catch(()=>{started=false;showButton();});}else video.pause();};
- video.pause();video.removeAttribute('src');video.preload='none';video.poster='hero-blue.webp';video.muted=false;if(spinner)spinner.hidden=true;screen.hidden=false;setOverlay(screen,true);document.addEventListener('keydown',onKey);
+ video.pause();video.removeAttribute('src');video.preload='none';video.poster='IMG_06d976ce-2857-4f93-b098-7e61440a5007.jpg';video.muted=false;if(spinner)spinner.hidden=true;screen.hidden=false;setOverlay(screen,true);document.addEventListener('keydown',onKey);
 }
   function playKeepOncePerDay(returnPage){
     const key='mls-keep-working-played-date-v1',today=todayKey();
