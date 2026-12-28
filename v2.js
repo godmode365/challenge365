@@ -136,19 +136,21 @@
     if (pageName === 'home') updateDashboard();
   }
   function initNavigation() {
-    const navItems = $$('.bottom-nav [data-nav]');
-    navItems.forEach(link => {
-      link.addEventListener('click', event => {
-        event.preventDefault();
-        showPage(link.dataset.nav);
-        try { history.replaceState(null, '', '#' + link.dataset.nav); } catch (_) {}
-      }, true);
-    });
-    document.addEventListener('click', event => {
+    document.addEventListener('click', function (event) {
+      const link = event.target && event.target.closest ? event.target.closest('.bottom-nav [data-nav]') : null;
+      if (!link) return;
+      const page = link.dataset.nav;
+      if (!['home','tasks','progress','focus','profile'].includes(page)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      showPage(page);
+      try { history.replaceState(null, '', '#' + page); } catch (_) {}
+    }, true);
+    document.addEventListener('click', function (event) {
       const shortcut = event.target.closest && event.target.closest('.profile-shortcut');
       if (shortcut) showPage('profile');
     });
-    window.addEventListener('hashchange', () => {
+    window.addEventListener('hashchange', function () {
       const page = location.hash.replace('#','');
       if (page) showPage(page);
     });

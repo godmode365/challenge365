@@ -548,3 +548,22 @@ img,video,canvas{max-width:100%}
   touch-action:manipulation;
 }
 .page { position:relative; z-index:0; }
+
+/* v65: decorative layers do not intercept taps; bottom navigation stays above pages */
+.music-particles,.music-particles *,
+.music-headphone-icon:before,.music-headphone-icon:after,
+.music-equalizer,.music-equalizer *,
+.music-player-enhanced:before,.music-player-enhanced:after { pointer-events:none!important; }
+.bottom-nav {
+ position:fixed!important; inset:auto 0 0 0!important;
+ z-index:2147483647!important; display:flex!important;
+ pointer-events:auto!important; isolation:isolate!important;
+ touch-action:manipulation!important;
+}
+.bottom-nav .nav-item {
+ position:relative!important; z-index:1!important;
+ pointer-events:auto!important; touch-action:manipulation!important;
+ -webkit-tap-highlight-color:transparent;
+}
+.bottom-nav .nav-item>* { pointer-events:none!important; }
+.page { position:relative; z-index:0; }
