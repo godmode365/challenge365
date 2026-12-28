@@ -1237,7 +1237,7 @@
     const creator=()=>String(state&&state.account&&state.account.name||'').trim().toLowerCase()==='subash';
     const enabled=()=>creator()&&localStorage.getItem(key)==='1';
     const speak=text=>{try{if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ta-IN';u.rate=0.96;u.pitch=0.92;const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^ta(-|_)/i.test(v.lang))||voices.find(v=>/^en-IN/i.test(v.lang));if(voice)u.voice=voice;window.speechSynthesis.speak(u);}catch(_){}};
-    const mood=name=>{face.dataset.mood=name;};
+    const mood=name=>{face.dataset.mood=name;};window.__beastSetMood=mood;
     const hide=()=>{activated=false;widget.hidden=true;panel.hidden=true;};
     const sync=()=>{const owner=creator();settings.hidden=!owner;if(!owner){hide();return;}toggle.checked=enabled();if(!toggle.checked)hide();};
     const say=(text,voice=true)=>{reply.textContent=text;if(voice)speak(text);};
@@ -1293,7 +1293,7 @@
       if(includes('ai off','beast off')){toggle.checked=false;toggle.dispatchEvent(new Event('change'));return;}
       mood('confused');say('Puriyala bro, website command sollu.');
     };
-    function galleryPlay(id){const button=$('[data-secret-play="'+id+'"]');if(button)button.click();else say('Indha video kidaikkala bro.');}
+    function galleryPlay(id){const button=document.querySelector('[data-secret-play="'+id+'"]');if(button)button.click();else say('Indha video kidaikkala bro.');}
     form.addEventListener('submit',event=>{event.preventDefault();const value=input.value;input.value='';run(value);});
     mic?.addEventListener('click',()=>{
       const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
