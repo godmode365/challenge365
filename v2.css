@@ -528,3 +528,23 @@ img,video,canvas{max-width:100%}
 @keyframes music-purple-pulse{0%,100%{filter:drop-shadow(0 0 7px #9c5bff)}50%{filter:drop-shadow(0 0 23px #c5a0ff) brightness(1.3)}}
 @keyframes music-eq{from{height:4px;transform:scaleY(.5)}to{height:26px;transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.music-player-enhanced *{animation:none!important}}
+
+/* v64 navigation click fix: decorative animation never intercepts taps */
+.music-particles,.music-particles *, 
+.music-headphone-icon:before,.music-headphone-icon:after,
+.music-equalizer,.music-equalizer *,
+.music-player-enhanced:before,.music-player-enhanced:after { pointer-events:none!important; }
+.bottom-nav {
+  position:fixed!important;
+  z-index:2147483000!important;
+  pointer-events:auto!important;
+  isolation:isolate;
+  touch-action:manipulation;
+}
+.bottom-nav .nav-item {
+  position:relative!important;
+  z-index:1!important;
+  pointer-events:auto!important;
+  touch-action:manipulation;
+}
+.page { position:relative; z-index:0; }

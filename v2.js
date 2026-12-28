@@ -136,12 +136,19 @@
     if (pageName === 'home') updateDashboard();
   }
   function initNavigation() {
-    document.addEventListener('click',event => {
-      const nav = event.target.closest('[data-nav]');
-      if (nav) { event.preventDefault(); showPage(nav.dataset.nav); return; }
-      if (event.target.closest('.profile-shortcut')) showPage('profile');
+    const navItems = $$('.bottom-nav [data-nav]');
+    navItems.forEach(link => {
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        showPage(link.dataset.nav);
+        try { history.replaceState(null, '', '#' + link.dataset.nav); } catch (_) {}
+      }, true);
     });
-    window.addEventListener('hashchange',() => {
+    document.addEventListener('click', event => {
+      const shortcut = event.target.closest && event.target.closest('.profile-shortcut');
+      if (shortcut) showPage('profile');
+    });
+    window.addEventListener('hashchange', () => {
       const page = location.hash.replace('#','');
       if (page) showPage(page);
     });
