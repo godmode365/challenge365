@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=59">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=60">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -118,11 +118,32 @@
         <div class="page-heading"><div><p class="eyebrow">ONE TASK. FULL ATTENTION.</p><h1 id="focus-title">Deep <span>Focus</span></h1></div><span class="date-label">FOCUS MODE</span></div>
         <article class="focus-character-card"><div class="focus-character-copy"><span class="mini-label">LOCK IN</span><h2>Stay calm.<br><em>Stay focused.</em></h2><p>Give this moment your best attention.</p></div><div class="focus-character-art media-frame" data-image-slot="IMG4" aria-label="Goku focus artwork"><img src="Meta_AI_934716284_2454458411967767_6900474793277959294_n_20261224_135319.webp" alt="IMG4 artwork" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span></div></article>
         <article class="timer-card"><p class="eyebrow">FOCUS SESSION</p><div class="timer-display">25:00</div><div class="timer-actions"><button class="primary-button" id="timer-toggle" type="button">Start focus</button><button class="secondary-button" id="timer-reset" type="button">Reset</button></div><div class="timer-presets"><button type="button" data-minutes="15">15 MIN</button><button class="selected" type="button" data-minutes="25">25 MIN</button><button type="button" data-minutes="45">45 MIN</button></div></article>
+        <button type="button" class="study-tips-button" id="study-tips-open">📚 Study Tips</button>
         <div class="focus-tools-grid">
-          <article class="tool-card music-card"><span class="tool-icon">♫</span><h2>Focus Music</h2><p>Choose a calm background sound.</p><div class="music-player"><select id="music-track" aria-label="Choose focus music"><option value="AUD-20261223-WA0001.mp3">Track 1</option><option value="AUD-20261223-WA0002.mp3">Track 2</option><option value="motivation1.mp3">Beast Mode</option><option value="motivation2.mp3">Rise Again</option><option value="motivation3.mp3">No Excuses</option><option value="motivation4.mp3">Stay Hard</option></select><button class="secondary-button" id="music-toggle" type="button">Play music</button><audio id="focus-audio" preload="none"></audio></div></article>
-          <article class="tool-card focus-study-image-card"><img src="images/Meta_AI_study-21-days-challenge_20261228_114814.jpg" alt="21-day study challenge" loading="lazy" decoding="async"></article>
-        </div>
+          <article class="tool-card music-card">
+            <h2>Focus Music</h2>
+            <p>Choose a calm background sound.</p>
+            <div class="music-player">
+              <select id="music-track" aria-label="Choose focus music">
+                <option value="AUD-20261223-WA0001.mp3">Track 1</option>
+                <option value="AUD-20261223-WA0002.mp3">Track 2</option>
+                <option value="motivation1.mp3">Beast Mode</option>
+                <option value="motivation2.mp3">Rise Again</option>
+                <option value="motivation3.mp3">No Excuses</option>
+                <option value="motivation4.mp3">Stay Hard</option>
+              </select>
+              <button class="secondary-button" id="music-toggle" type="button">Play music</button>
+              <audio id="focus-audio" preload="none"></audio>
+            </div>
+          </article>
+          </div>
       </section>
+
+      
+  <section class="study-tips-viewer" id="study-tips-viewer" aria-label="Study Tips image" hidden>
+    <button type="button" id="study-tips-close" aria-label="Close Study Tips">×</button>
+    <img src="images/Meta_AI_study-21-days-challenge_20261228_114814.jpg" alt="21-day study challenge" loading="lazy" decoding="async">
+  </section>
 
       <section class="page" id="page-profile" data-page="profile" aria-labelledby="profile-title" hidden>
         <div class="page-heading"><div><p class="eyebrow">YOUR SPACE</p><h1>Your <span>Profile</span></h1></div><span class="date-label">SETTINGS</span></div>
@@ -275,6 +296,6 @@
     <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
   </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=59" defer></script>
+  <script src="v2.js?v=60" defer></script>
 </body>
 </html>
