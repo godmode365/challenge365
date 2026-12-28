@@ -601,3 +601,6 @@ img,video,canvas{max-width:100%}
 
 /* v68 creator mark button */
 .creator-mark-button{display:inline-flex;align-items:center;justify-content:center;margin:8px 0 14px;padding:7px 13px;border:1px solid rgba(160,145,255,.35);border-radius:999px;background:rgba(120,88,210,.12);color:var(--text,#fff);font-size:12px;font-weight:700;letter-spacing:.04em;cursor:pointer;}
+
+/* v69 compact Creator control at Secret page footer */
+.creator-mark-area{display:flex;flex-direction:column;align-items:center;gap:10px;margin:22px auto 4px;width:100%;}.creator-mark-button{display:inline-flex;align-items:center;justify-content:center;margin:0;padding:4px 10px;min-height:25px;border:1px solid rgba(160,145,255,.25);border-radius:999px;background:rgba(120,88,210,.08);color:var(--muted,#9aa0b5);font-size:10px;font-weight:600;letter-spacing:.04em;cursor:pointer;opacity:.78;}.creator-mark-button:active{opacity:1;}.creator-mark-area .beast-ai-settings{width:100%;margin-top:2px;}
