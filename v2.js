@@ -134,6 +134,7 @@
     });
     if (pageName === 'tasks') updateTaskFocus();
     if (pageName === 'home') updateDashboard();
+    if(window.__beastSetMood)window.__beastSetMood(pageName==='focus'?'focus':'normal');
   }
   function initNavigation() {
     document.addEventListener('click', function (event) {
@@ -340,7 +341,7 @@
         if (!existing || existing.account.name !== name || existing.account.password !== password) { showToast('Account details do not match.'); return; }
         state = existing;
       }
-      state.remember = remember; saveAppState(); initWeeklyReview();closeExpiredDays();scheduleDayClose();if(typeof updateProfileIdentity==='function')updateProfileIdentity();
+      state.remember = remember; saveAppState(); document.dispatchEvent(new Event('app:login')); initWeeklyReview();closeExpiredDays();scheduleDayClose();if(typeof updateProfileIdentity==='function')updateProfileIdentity();
       if (overlay) setOverlay(overlay,false);
       updateDashboard(); showPage('home'); showToast('Welcome, '+name+'.');
     };
@@ -358,7 +359,7 @@
     });
     const saved = loadAppState();
     if (saved && saved.remember) {
-      state = saved; if (overlay) setOverlay(overlay,false);
+      state = saved; document.dispatchEvent(new Event('app:login')); if (overlay) setOverlay(overlay,false);
       initWeeklyReview(); updateDashboard(); if(typeof updateProfileIdentity==='function')updateProfileIdentity(); showPage('home');
     } else if (overlay) setOverlay(overlay,true);
   }
@@ -470,6 +471,7 @@
     const close=$('#secret-close'),key='my-life-secret-pin-v1',profile=$('[data-nav="profile"]');
     if(!profile||!overlay||!panel||!gallery||!input||!submit)return;
     let opened=false,mode='create',clicks=0,firstTap=0,resetTimer=null;
+    document.addEventListener('beast:open-secret',()=>{opened=true;stopSecretVideos();panel.hidden=true;gallery.hidden=false;feedback.textContent='';setOverlay(overlay,true);});
     const stopSecretVideos=()=>{
       gallery.querySelectorAll('video[data-secret-video]').forEach(video=>{
         try{video.pause();video.removeAttribute('src');video.load();}catch(_){}
@@ -1227,6 +1229,78 @@
     document.addEventListener('click',e=>{if(e.target.closest('#leaderboard-open')){e.preventDefault();board.hidden=false;setJoined(false);load();}if(e.target.closest('[data-close-focus="leaderboard"]'))board.hidden=true;});
     $('#leaderboard-join')?.addEventListener('click',async()=>{if(joined)return;const entered=window.prompt('Enter the leaderboard invite code:');if(entered===null)return;if(entered.trim()!=='GODMODE57'){showToast('Incorrect invite code.');return;}const btn=$('#leaderboard-join');if(btn){btn.disabled=true;btn.textContent='Joining…';}try{await upsertLeaderboardPlayer();own={id:getLeaderboardPlayerId(),name:getDisplayName()};setJoined(true);await load();}catch(_){setJoined(false);showToast('Could not join. Check your connection.');}finally{if(btn){btn.disabled=false;btn.textContent='Join Leaderboard　→';actions();}}});
     $('#leaderboard-leave')?.addEventListener('click',async()=>{if(!confirm('Leave the leaderboard? Your entry will be deleted.'))return;const btn=$('#leaderboard-leave'),id=own?.id||getLeaderboardPlayerId();if(btn)btn.disabled=true;try{const res=await fetch(LEADERBOARD_CONFIG.url+'/rest/v1/players?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{apikey:LEADERBOARD_CONFIG.anonKey,Authorization:'Bearer '+LEADERBOARD_CONFIG.anonKey,Prefer:'return=minimal'}});if(!res.ok)throw Error('delete');own=null;setJoined(false);$('#leaderboard-join').hidden=false;$('#leaderboard-leave').hidden=true;await load();}catch(_){showToast('Could not leave. Check your connection.');}finally{if(btn)btn.disabled=false;}});
+  }
+  function initBeastAI(){
+    const settings=$('#beast-ai-settings'),toggle=$('#beast-ai-enabled'),brand=$('.brand'),widget=$('#beast-ai-widget'),face=$('#beast-face'),panel=$('#beast-command-panel'),form=$('#beast-command-form'),input=$('#beast-command-input'),reply=$('#beast-reply'),mic=$('#beast-mic'),close=$('#beast-panel-close');
+    if(!settings||!toggle||!brand||!widget||!face||!panel||!form||!input||!reply)return;
+    const key='mls-beast-ai-enabled-v1';let activated=false,lastTap=0,dragging=false,moved=false,startX=0,startY=0,originX=0,originY=0,idleTimer=null,recognition=null;
+    const creator=()=>String(state&&state.account&&state.account.name||'').trim().toLowerCase()==='subash';
+    const enabled=()=>creator()&&localStorage.getItem(key)==='1';
+    const speak=text=>{try{if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ta-IN';u.rate=0.96;u.pitch=0.92;const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^ta(-|_)/i.test(v.lang))||voices.find(v=>/^en-IN/i.test(v.lang));if(voice)u.voice=voice;window.speechSynthesis.speak(u);}catch(_){}};
+    const mood=name=>{face.dataset.mood=name;};
+    const hide=()=>{activated=false;widget.hidden=true;panel.hidden=true;};
+    const sync=()=>{const owner=creator();settings.hidden=!owner;if(!owner){hide();return;}toggle.checked=enabled();if(!toggle.checked)hide();};
+    const say=(text,voice=true)=>{reply.textContent=text;if(voice)speak(text);};
+    const resetIdle=()=>{clearTimeout(idleTimer);if(activated)idleTimer=setTimeout(()=>mood('sleep'),15*60*1000);};
+    const openPanel=()=>{if(!enabled()||!activated)return;panel.hidden=false;input.focus();resetIdle();};
+    toggle.addEventListener('change',()=>{if(!creator()){toggle.checked=false;return;}try{if(toggle.checked)localStorage.setItem(key,'1');else localStorage.removeItem(key);}catch(_){}if(!toggle.checked)hide();else say('Creator AI ready bro. Logo double tap pannu.');});
+    document.addEventListener('app:login',sync);document.addEventListener('app:logout',()=>{hide();sync();});sync();
+    brand.addEventListener('click',event=>{if(!enabled())return;const now=Date.now();if(now-lastTap<420){event.preventDefault();activated=true;widget.hidden=false;mood('normal');say('Beast ON aayiten bro');resetIdle();}lastTap=now;});
+    face.addEventListener('click',()=>{if(!dragging&&!moved)openPanel();moved=false;});
+    face.addEventListener('pointerdown',event=>{if(!enabled())return;dragging=true;moved=false;startX=event.clientX;startY=event.clientY;const rect=face.getBoundingClientRect();originX=rect.left;originY=rect.top;face.setPointerCapture(event.pointerId);});
+    face.addEventListener('pointermove',event=>{if(!dragging)return;const dx=event.clientX-startX,dy=event.clientY-startY;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){face.style.left=Math.max(4,Math.min(innerWidth-78,originX+dx))+'px';face.style.top=Math.max(8,Math.min(innerHeight-92,originY+dy))+'px';face.style.right='auto';face.style.bottom='auto';}});
+    face.addEventListener('pointerup',()=>{dragging=false;});
+    close?.addEventListener('click',()=>{panel.hidden=true;});
+    const run=async raw=>{
+      if(!enabled()||!activated)return;
+      resetIdle();const q=String(raw||'').trim().toLowerCase().replace(/[.,!?]/g,' ');
+      if(!q)return;
+      const includes=(...terms)=>terms.some(term=>q.includes(term));
+      const respond=(message,stateMood='happy')=>{mood(stateMood);say(message);};
+      const pages=[['home',['home','வீடு','ஹோம்','முகப்பு']],['tasks',['tasks','task page','டாஸ்க்']],['progress',['progress','முன்னேற்றம்']],['focus',['focus','ஃபோகஸ்']],['profile',['profile','settings','அமைப்பு','செட்டிங்']]];
+      for(const [page,words] of pages){if(words.some(w=>q.includes(w))){showPage(page);respond('Seri bro, '+page+' page open panniten.');return;}}
+      if(includes('leaderboard','லீடர்போர்டு','rank page')){$('#leaderboard-open')?.click();respond('Seri bro, leaderboard open panniten.');return;}
+      if(includes('secret','ரகசியம்','private page')){document.dispatchEvent(new Event('beast:open-secret'));respond('Seri bro, secret page open panniten.');return;}
+      if(includes('personal notes','personal note','notes open','நோட்ஸ்')){document.dispatchEvent(new Event('beast:open-secret'));setTimeout(()=>$('#personal-notes-open')?.click(),80);respond('Seri bro, Personal Notes open panniten.');return;}
+      const noteMatch=q.match(/(?:note|image|படம்|நோட்)\s*(?:number|no|#)?\s*(\d{1,2})/i)||q.match(/(\d{1,2})(?:st|nd|rd|th)?\s*(?:note|image|படம்)/i);
+      if(noteMatch){const n=Math.max(1,Math.min(15,Number(noteMatch[1])));document.dispatchEvent(new Event('beast:open-secret'));setTimeout(()=>{$('#personal-notes-open')?.click();setTimeout(()=>document.querySelectorAll('[data-note-image]')[n-1]?.click(),120);},80);respond('Seri bro, Personal Notes '+n+' open panniten.');return;}
+      if(includes('video','reward','1st video','first video','2nd video','second video','3rd video','third video','4th video','fourth video','வீடியோ')){
+        let id='keep';if(includes('reward','award'))id='award';else if(includes('4th','fourth','4 video'))id='jeyichidu';else if(includes('3rd','third','3 video'))id='limiting';else if(includes('2nd','second','2 video'))id='devil';
+        document.dispatchEvent(new Event('beast:open-secret'));setTimeout(()=>galleryPlay(id),180);respond('Seri bro, secret video play panren.');return;
+      }
+      if(includes('music','song','பாட்டு','பாடல்','beast mode','rise again','no excuses','stay hard','track 1','track 2')){
+        const names=['Track 1','Track 2','Beast Mode','Rise Again','No Excuses','Stay Hard'];let ix=-1;
+        names.forEach((n,i)=>{if(q.includes(n.toLowerCase())||q.includes(n.toLowerCase().replace(' ',' ')))ix=i;});
+        if(includes('next','அடுத்த')){$('.music-player-enhanced .music-player-controls button[aria-label="Next track"]')?.click();respond('Seri bro, next paatu play panren.');return;}
+        if(includes('previous','prev','முந்தைய')){$('.music-player-enhanced .music-player-controls button[aria-label="Previous track"]')?.click();respond('Seri bro, previous paatu play panren.');return;}
+        if(includes('pause','stop','நிறுத்து')){$('.music-main-play')?.click();respond('Seri bro, paatai pause panniten.');return;}
+        if(includes('mute','சத்தம் off')){$('.music-volume-icon-small')?.click();respond('Seri bro, mute panniten.');return;}
+        if(includes('volume up','louder','jaasthi','அதிகம்')){const v=$('.music-volume');if(v){v.value=String(Math.min(1,Number(v.value)+0.15));v.dispatchEvent(new Event('input',{bubbles:true}));}respond('Seri bro, volume increase panniten.');return;}
+        if(includes('volume down','kammi','கம்மி')){const v=$('.music-volume');if(v){v.value=String(Math.max(0,Number(v.value)-0.15));v.dispatchEvent(new Event('input',{bubbles:true}));}respond('Seri bro, volume kammi panniten.');return;}
+        if(includes('playlist','பிளேலிஸ்ட்')){$('.music-playlist-toggle')?.click();respond('Seri bro, playlist open panniten.');return;}
+        if(ix>=0){const item=$('.music-track-list button')[ix];item?.click();respond('Seri bro, '+names[ix]+' play panren.');return;}
+        $('.music-main-play')?.click();respond('Seri bro, paatai play panren.');return;
+      }
+      if(includes('study tips','study tip','படிப்பு டிப்ஸ்')){$('#study-tips-open')?.click();respond('Seri bro, Study Tips open panniten.');return;}
+      if(includes('25 minute','25 minutes','timer 25','25 min')){$('.timer-presets [data-minutes="25"]')?.click();const t=$('#timer-toggle');if(t&&/start/i.test(t.textContent))t.click();respond('Seri bro, 25 minutes focus timer start panniten.','focus');return;}
+      if(includes('timer start','start timer','timer on','டைமர் start')){$('#timer-toggle')?.click();respond('Seri bro, focus timer start panniten.','focus');return;}
+      if(includes('timer stop','timer pause','pause timer','டைமர் நிறுத்து')){const t=$('#timer-toggle');if(t&&/pause/i.test(t.textContent))t.click();respond('Seri bro, timer pause panniten.','focus');return;}
+      if(includes('task complete','complete task','டாஸ்க் முடி','முடிச்சிட்டேன்')){const rows=$('#daily-task-list .task-row');const day=getDay();const ix=day.tasks.findIndex(v=>!v);if(ix>=0&&rows[ix]){rows[ix].click();respond('Seri bro, task complete panniten.','angry');}else respond('Innaiku ella tasks-um complete bro.');return;}
+      if(includes('today task','innaiku task','இன்றைய task')){const rows=$('#daily-task-list .task-row');const day=getDay();const ix=day.tasks.findIndex(v=>!v);respond(ix>=0?'Innaiku next task: '+(rows[ix]?.querySelector('.task-name')?.textContent||'Task '+(ix+1))+'.':'Innaiku ella tasks-um complete bro.','focus');return;}
+      if(includes('day','streak','xp','level','progress percent','progress percentage')){const done=getDay().tasks.filter(Boolean).length;const pct=Math.round(done/12*100);respond('Day '+getLeaderboardDayNumber()+', streak '+(state.streak||0)+', XP '+calculateXP()+', level '+calculateLevel().level+', progress '+pct+' percent bro.');return;}
+      if(includes('hide face','face hide','hide beast')){hide();return;}
+      if(includes('show face','face show','kaattu face')){widget.hidden=false;respond('Seri bro, Beast face visible.');return;}
+      if(includes('ai off','beast off')){toggle.checked=false;toggle.dispatchEvent(new Event('change'));return;}
+      mood('confused');say('Puriyala bro, website command sollu.');
+    };
+    function galleryPlay(id){const button=$('[data-secret-play="'+id+'"]');if(button)button.click();else say('Indha video kidaikkala bro.');}
+    form.addEventListener('submit',event=>{event.preventDefault();const value=input.value;input.value='';run(value);});
+    mic?.addEventListener('click',()=>{
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!SR){say('Indha phone-la voice recognition support illa bro. Text command type pannu.',false);return;}
+      try{if(recognition)recognition.stop();recognition=new SR();recognition.lang='ta-IN';recognition.interimResults=false;recognition.maxAlternatives=2;recognition.onresult=e=>{const spoken=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:'';input.value=spoken;run(spoken);};recognition.onerror=()=>{say('Voice clear-aa kekkala bro, marubadi try pannu.',false);};recognition.start();say('Kekuren bro...',false);}catch(_){say('Mic start aagala bro. Text command use pannu.',false);}
+    });
+    if('speechSynthesis'in window)window.speechSynthesis.onvoiceschanged=()=>{};
   }
   function initApp() {
     if (document.documentElement.dataset.v2Initialized === 'true') return;

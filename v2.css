@@ -575,3 +575,26 @@ img,video,canvas{max-width:100%}
 .music-player-enhanced:before,.music-player-enhanced:after{pointer-events:none!important}
 .bottom-nav{z-index:2147483647!important;pointer-events:auto!important}
 .bottom-nav .nav-item{pointer-events:auto!important;touch-action:manipulation!important}
+
+/* v67 hidden creator-only Beast assistant */
+.beast-ai-settings[hidden],#beast-ai-widget[hidden],.beast-command-panel[hidden]{display:none!important}
+.beast-ai-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+.beast-ai-toggle-row span{display:grid;gap:4px}.beast-ai-toggle-row small{color:var(--muted,#9299b8);font-size:12px}
+.beast-ai-toggle-row input{width:46px;height:26px;accent-color:#9a75ff}
+.beast-ai-widget{position:fixed;right:14px;bottom:92px;z-index:99990;pointer-events:none}
+.beast-face{width:74px;height:74px;border-radius:50%;border:1px solid rgba(255,255,255,.4);box-shadow:0 6px 28px rgba(0,0,0,.55),0 0 22px rgba(255,90,35,.28);background-image:url('images/beast-moods.webp');background-size:300% 200%;background-repeat:no-repeat;background-position:0 0;pointer-events:auto;touch-action:none;cursor:grab;animation:beast-float 4s ease-in-out infinite}
+.beast-face[data-mood="normal"]{background-position:0 0}
+.beast-face[data-mood="happy"]{background-position:50% 0}
+.beast-face[data-mood="angry"]{background-position:100% 0;box-shadow:0 0 24px rgba(255,55,20,.65)}
+.beast-face[data-mood="focus"]{background-position:0 100%;box-shadow:0 0 20px rgba(100,190,255,.45)}
+.beast-face[data-mood="confused"]{background-position:50% 100%}
+.beast-face[data-mood="sleep"]{background-position:100% 100%;filter:brightness(.72)}
+.beast-command-panel{position:absolute;right:0;bottom:86px;width:min(310px,calc(100vw - 28px));padding:14px;border:1px solid rgba(160,145,255,.35);border-radius:18px;background:rgba(12,15,32,.97);box-shadow:0 18px 48px rgba(0,0,0,.5);pointer-events:auto;backdrop-filter:blur(14px)}
+.beast-panel-head{display:flex;justify-content:space-between;align-items:center;color:#fff;letter-spacing:.12em}
+.beast-panel-head button{background:transparent;color:#fff;border:0;font-size:24px}
+.beast-reply{color:#dce0ff;font-size:13px;line-height:1.5;min-height:36px}
+#beast-command-form{display:flex;gap:6px}
+#beast-command-input{min-width:0;flex:1;border:1px solid rgba(255,255,255,.18);border-radius:11px;background:#080b19;color:#fff;padding:11px;font-size:14px}
+#beast-command-form button{border:0;border-radius:10px;padding:0 12px;background:#7652d9;color:#fff;font-size:17px}
+@keyframes beast-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.beast-face{animation:none}}
