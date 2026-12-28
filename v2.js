@@ -421,7 +421,7 @@
     if(viewer)viewer.addEventListener('click',e=>{if(e.target===viewer){setOverlay(viewer,false);if(content)content.replaceChildren();}});
   }
   function initIntro(){
-    const overlay=$('#intro-screen'),video=$('#intro-video');if(!overlay||!video)return;
+    const overlay=$('#intro-screen'),video=$('#intro-video'),spinner=$('#intro-video-spinner');if(!overlay||!video)return;
     const skip=$('.overlay-skip',overlay),mute=$('.intro-mute',overlay),key='my-life-intro-seen-date-v1',today=todayKey();
     let playButton=overlay.querySelector('.intro-play-button'),started=false;
     const markSeen=()=>{try{localStorage.setItem(key,today);}catch(_){}};
@@ -430,7 +430,7 @@
     const forceIntro=new URLSearchParams(location.search).get('intro')==='1';
     if(seen===today&&!forceIntro){overlay.remove();return;}
     setOverlay(overlay,true);overlay.style.zIndex='75';
-    video.removeAttribute('autoplay');video.removeAttribute('muted');video.muted=true;
+    video.removeAttribute('autoplay');video.removeAttribute('muted');video.muted=true;video.removeAttribute('src');video.querySelectorAll('source').forEach(node=>node.removeAttribute('src'));
     video.playsInline=true;video.setAttribute('playsinline','');video.preload='none';
     if(!playButton){
       playButton=document.createElement('button');playButton.type='button';playButton.className='intro-play-button';
@@ -450,15 +450,17 @@
     }
     const showPlay=()=>{playButton.hidden=false;playButton.style.display='grid';};
     const hidePlay=()=>{playButton.hidden=true;playButton.style.display='none';};
-    const failed=()=>{started=false;hidePlay();};
+    const failed=()=>{started=false;if(spinner)spinner.hidden=true;showPlay();};
     video.addEventListener('error',failed);
-    video.addEventListener('playing',()=>{started=true;markSeen();hidePlay();});
+    video.addEventListener('playing',()=>{started=true;if(spinner)spinner.hidden=true;markSeen();hidePlay();});
+    video.addEventListener('waiting',()=>{if(started&&spinner)spinner.hidden=false;});
+    video.addEventListener('click',()=>{if(!video.paused)video.pause();});
     video.addEventListener('pause',()=>{if(!video.ended){started=false;showPlay();}});
     video.addEventListener('ended',close,{once:true});
     playButton.addEventListener('click',async()=>{
       if(started)return;
-      started=true;hidePlay();
-      try{video.muted=false;video.volume=1;const result=video.play();if(result&&typeof result.then==='function')await result;markSeen();}
+      started=true;hidePlay();if(spinner)spinner.hidden=false;
+      try{video.muted=false;video.volume=1;if(!video.src){video.src='Meta_AI_intro_20261223_163413.mp4';video.preload='none';video.load();}const result=video.play();if(result&&typeof result.then==='function')await result;markSeen();}
       catch(_){failed();}
     });
   }
@@ -1138,11 +1140,19 @@
     document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(comparePanel&&!comparePanel.hidden)comparePanel.hidden=true;else if(!viewer.hidden)closeViewer();else if(!screen.hidden)closeVault();}});
   }
   function playDayVideo(file,returnPage,onPlaying){
- const screen=$('#day-video-screen'),video=$('#day-complete-video'),skip=$('#day-video-skip'),play=$('#day-video-play');if(!screen||!video||!skip||!play){showPage(returnPage||'tasks');return;}
- let finished=false,started=false;const finish=()=>{if(finished)return;finished=true;document.removeEventListener('keydown',onKey);video.pause();video.removeAttribute('src');video.load();setOverlay(screen,false);screen.hidden=true;play.hidden=true;showPage(returnPage||'tasks');};const onKey=e=>{if(e.key==='Escape'&&!screen.hidden)finish();};
- skip.textContent='×';skip.setAttribute('aria-label','Close video');skip.onclick=finish;video.onended=finish;video.onerror=()=>{started=false;play.hidden=false;play.textContent='Tap to retry';};if(onPlaying)video.addEventListener('playing',onPlaying,{once:true});play.textContent='▶ Play video';play.hidden=false;
- play.onclick=async()=>{if(started)return;started=true;play.hidden=true;video.preload='none';video.muted=false;video.volume=1;video.src=file;video.load();try{await video.play();}catch(_){started=false;play.hidden=false;play.textContent='Tap to play';}};
- video.pause();video.removeAttribute('src');video.preload='none';video.muted=false;screen.hidden=false;setOverlay(screen,true);document.addEventListener('keydown',onKey);
+ const screen=$('#day-video-screen'),video=$('#day-complete-video'),skip=$('#day-video-skip'),play=$('#day-video-play'),spinner=$('#day-video-spinner');
+ if(!screen||!video||!skip||!play){showPage(returnPage||'tasks');return;}
+ let finished=false,started=false;
+ const finish=()=>{if(finished)return;finished=true;document.removeEventListener('keydown',onKey);video.pause();video.removeAttribute('src');video.preload='none';video.load();if(spinner)spinner.hidden=true;setOverlay(screen,false);screen.hidden=true;play.hidden=true;showPage(returnPage||'tasks');};
+ const onKey=e=>{if(e.key==='Escape'&&!screen.hidden)finish();};
+ const showButton=()=>{play.hidden=false;play.textContent='▶';if(spinner)spinner.hidden=true;};
+ const begin=()=>{started=true;play.hidden=true;if(spinner)spinner.hidden=false;video.preload='none';video.poster='hero-blue.webp';video.muted=false;video.volume=1;video.src=file;video.load();const attempt=video.play();if(attempt&&attempt.catch)attempt.catch(()=>{started=false;showButton();});};
+ skip.textContent='×';skip.setAttribute('aria-label','Close video');skip.onclick=finish;video.onended=finish;video.onerror=()=>{started=false;showButton();play.textContent='Tap to retry';};
+ video.onplaying=()=>{started=true;if(spinner)spinner.hidden=true;play.hidden=true;if(onPlaying)onPlaying();};video.onwaiting=()=>{if(started&&spinner)spinner.hidden=false;};
+ video.onpause=()=>{if(!video.ended&&!finished){started=false;showButton();}};
+ play.textContent='▶';play.hidden=false;play.onclick=()=>{if(!video.src){begin();return;}if(video.paused){started=true;play.hidden=true;if(spinner)spinner.hidden=false;const attempt=video.play();if(attempt&&attempt.catch)attempt.catch(()=>{started=false;showButton();});}else{video.pause();}};
+ video.onclick=()=>{if(!video.src){begin();return;}if(video.paused){started=true;play.hidden=true;if(spinner)spinner.hidden=false;const attempt=video.play();if(attempt&&attempt.catch)attempt.catch(()=>{started=false;showButton();});}else video.pause();};
+ video.pause();video.removeAttribute('src');video.preload='none';video.poster='hero-blue.webp';video.muted=false;if(spinner)spinner.hidden=true;screen.hidden=false;setOverlay(screen,true);document.addEventListener('keydown',onKey);
 }
   function playKeepOncePerDay(returnPage){
     const key='mls-keep-working-played-date-v1',today=todayKey();

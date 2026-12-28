@@ -575,3 +575,11 @@ img,video,canvas{max-width:100%}
 .music-player-enhanced:before,.music-player-enhanced:after{pointer-events:none!important}
 .bottom-nav{z-index:2147483647!important;pointer-events:auto!important}
 .bottom-nav .nav-item{pointer-events:auto!important;touch-action:manipulation!important}
+
+
+/* V77 poster-first video controls */
+.video-play-fallback{top:50%!important;bottom:auto!important;left:50%!important;transform:translate(-50%,-50%)!important;width:76px;min-width:76px;min-height:76px;border:1px solid rgba(255,255,255,.42)!important;border-radius:50%!important;background:rgba(255,255,255,.13)!important;backdrop-filter:blur(8px);color:#fff!important;font-size:32px!important;display:grid;place-items:center;padding:0!important}
+.video-play-fallback[hidden],.video-loading-spinner[hidden]{display:none!important}
+.video-loading-spinner{position:absolute;z-index:4;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:v77-spin .75s linear infinite;pointer-events:none}
+@keyframes v77-spin{to{transform:rotate(360deg)}}
+#intro-screen .video-loading-spinner{z-index:5}
