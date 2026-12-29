@@ -556,6 +556,53 @@
     viewer.addEventListener('click',event=>{if(event.target===viewer)closeViewer();});
   }
 
+
+  function initMainPillars(){
+    const screen=$('#main-pillars-screen'),notes=$('#personal-notes-screen'),open=$('#main-pillars-open');
+    const back=$('#main-pillars-back'),close=$('#main-pillars-close'),save=$('#main-pillars-save');
+    const dateLabel=$('#main-pillars-date'),history=$('#main-pillars-history-list'),cards=$('#main-pillars-cards .main-pillar-card');
+    if(!screen||!notes||!open||!save||!history||cards.length!==4)return;
+    const storageKey='my-life-main-pillars-daily-v1';
+    const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+    const prettyDate=key=>{const d=new Date(key+'T00:00:00');return Number.isNaN(d.getTime())?key:d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'});};
+    const read=()=>{try{const value=JSON.parse(localStorage.getItem(storageKey)||'{}');return value&&typeof value==='object'?value:{};}catch(_){return {};}};
+    const write=store=>{try{localStorage.setItem(storageKey,JSON.stringify(store));return true;}catch(_){showToast('Could not save Main Pillars notes on this device.');return false;}};
+    let activeDate=today();
+    const fillToday=()=>{
+      activeDate=today();if(dateLabel)dateLabel.textContent=prettyDate(activeDate);
+      const record=read()[activeDate]||{};
+      cards.forEach((card,i)=>{const item=(record.pillars||[])[i]||{};const tick=$('.main-pillar-tick',card),note=$('.main-pillar-note',card);tick.checked=Boolean(item.done);note.value=typeof item.note==='string'?item.note:'';});
+    };
+    const renderHistory=()=>{
+      const store=read(),days=Object.keys(store).filter(key=>/^\\d{4}-\\d{2}-\\d{2}$/.test(key)&&key!==activeDate).sort((a,b)=>b.localeCompare(a));
+      history.replaceChildren();
+      if(!days.length){const empty=document.createElement('p');empty.className='main-pillars-empty';empty.textContent='No previous saved days yet.';history.appendChild(empty);return;}
+      days.forEach(key=>{
+        const record=store[key]||{},items=Array.isArray(record.pillars)?record.pillars:[];
+        const count=items.filter(item=>item&&item.done).length;
+        const details=document.createElement('details');details.className='main-pillars-day';
+        const summary=document.createElement('summary');
+        const title=document.createElement('strong');title.textContent=prettyDate(key)+' · Day '+(Math.max(1,Math.floor((new Date(key+'T00:00:00')-new Date((state&&state.createdAt||key)+'T00:00:00'))/86400000)+1));
+        const total=document.createElement('span');total.textContent=count+'/4 pillars completed';
+        const dots=document.createElement('span');dots.className='main-pillars-dots';dots.textContent='⋯';dots.setAttribute('aria-hidden','true');
+        summary.append(title,total,dots);details.appendChild(summary);
+        const body=document.createElement('div');body.className='main-pillars-day-summary';
+        const labels=['LOOKSMAXXING','PHYSICALMAXXING','STUDYMAXXING','SKILLMAXXING'];
+        labels.forEach((label,i)=>{const row=document.createElement('p');const item=items[i]||{};row.textContent=label+': '+(item.note&&String(item.note).trim()?String(item.note).trim():'No note added.')+(item.done?' ✓':'');body.appendChild(row);});
+        details.appendChild(body);history.appendChild(details);
+      });
+    };
+    const openPage=()=>{fillToday();renderHistory();screen.hidden=false;};
+    const closePage=()=>{screen.hidden=true;};
+    open.addEventListener('click',openPage);back?.addEventListener('click',closePage);close?.addEventListener('click',closePage);
+    save.addEventListener('click',()=>{
+      const store=read();
+      store[activeDate]={date:activeDate,pillars:cards.map(card=>({done:$('.main-pillar-tick',card).checked,note:$('.main-pillar-note',card).value.trim()}))};
+      if(write(store)){showToast('Today’s Main Pillars note saved.');renderHistory();}
+    });
+    fillToday();renderHistory();
+  }
+
   function initBoss(){
     const overlay=$('#boss-screen'),video=$('#boss-video'),source=video?$('source',video):null;
     const launch=$('#boss-launch'),skip=overlay?$('.overlay-skip',overlay):null,mute=overlay?$('.overlay-mute',overlay):null;
@@ -1276,6 +1323,7 @@ safeInit('share-app',initShareApp);
     safeInit('study-tips',initStudyTips);
     safeInit('secret',initSecret);
     safeInit('personal-notes',initPersonalNotes);
+    safeInit('main-pillars',initMainPillars);
     safeInit('boss',initBoss);
     safeInit('vault',initVault);
     if (state) { initWeeklyReview(); updateDashboard(); updateProfileIdentity(); showPage('home'); renderProgress(); }

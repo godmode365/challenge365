@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=79">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=80">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -236,6 +236,7 @@
       <strong>PERSONAL NOTES</strong>
       <button type="button" id="personal-notes-close" aria-label="Close Personal Notes">×</button>
     </header>
+    <button type="button" class="primary-button main-pillars-open" id="main-pillars-open">365 Challenge Main Pillars</button>
     <div class="personal-notes-grid" id="personal-notes-grid">
       <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_aura-7-rules_20261228_114743.jpg" data-note-title="Aura — 7 Rules"><img src="images/Meta_AI_aura-7-rules_20261228_114743.jpg" alt="Aura — 7 Rules" loading="lazy" decoding="async"><span>Aura — 7 Rules</span></button>
       <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_respect-10-reasons_20261228_114749.jpg" data-note-title="Respect — 10 Reasons"><img src="images/Meta_AI_respect-10-reasons_20261228_114749.jpg" alt="Respect — 10 Reasons" loading="lazy" decoding="async"><span>Respect — 10 Reasons</span></button>
@@ -254,6 +255,28 @@
       <button type="button" class="personal-note-card" data-note-image="images/Meta_AI_art-of-manipulation_20261228_114836.jpg" data-note-title="Art of Manipulation"><img src="images/Meta_AI_art-of-manipulation_20261228_114836.jpg" alt="Art of Manipulation" loading="lazy" decoding="async"><span>Art of Manipulation</span></button>
     </div>
   </section>
+
+  <section class="main-pillars-screen" id="main-pillars-screen" aria-label="365 Challenge Main Pillars Daily Notes" hidden>
+    <header class="main-pillars-topbar">
+      <button type="button" id="main-pillars-back" aria-label="Back to Personal Notes">‹</button>
+      <strong>365 CHALLENGE MAIN PILLARS</strong>
+      <button type="button" id="main-pillars-close" aria-label="Close Main Pillars">×</button>
+    </header>
+    <div class="main-pillars-content">
+      <p class="main-pillars-creator-message">Vicky, inniki indha 4-um panniya? Looksmaxxing, Physicalmaxxing, Studymaxxing, Skillmaxxing</p>
+      <p class="eyebrow">TODAY'S DAILY NOTES</p>
+      <div class="main-pillars-date" id="main-pillars-date"></div>
+      <div class="main-pillars-cards" id="main-pillars-cards">
+        <article class="main-pillar-card" data-pillar-index="0"><img src="DocScanner Dec 29, 2026 4-36 PM(1)-4(122708349337469).jpg" alt="Looksmaxxing" loading="lazy" decoding="async"><div class="main-pillar-fields"><h2>LOOKSMAXXING</h2><label><input type="checkbox" class="main-pillar-tick"> Completed today</label><textarea class="main-pillar-note" rows="3" placeholder="Today, what did I do for Looksmaxxing?"></textarea></div></article>
+        <article class="main-pillar-card" data-pillar-index="1"><img src="DocScanner Dec 29, 2026 4-36 PM(1)-1(122708023242259).jpg" alt="Physicalmaxxing" loading="lazy" decoding="async"><div class="main-pillar-fields"><h2>PHYSICALMAXXING</h2><label><input type="checkbox" class="main-pillar-tick"> Completed today</label><textarea class="main-pillar-note" rows="3" placeholder="Today, what did I do for Physicalmaxxing?"></textarea></div></article>
+        <article class="main-pillar-card" data-pillar-index="2"><img src="DocScanner Dec 29, 2026 4-36 PM(1)-2(122708225580995).jpg" alt="Studymaxxing" loading="lazy" decoding="async"><div class="main-pillar-fields"><h2>STUDYMAXXING</h2><label><input type="checkbox" class="main-pillar-tick"> Completed today</label><textarea class="main-pillar-note" rows="3" placeholder="Today, what did I do for Studymaxxing?"></textarea></div></article>
+        <article class="main-pillar-card" data-pillar-index="3"><img src="DocScanner Dec 29, 2026 4-36 PM(1)-3(122708294017587).jpg" alt="Skillmaxxing" loading="lazy" decoding="async"><div class="main-pillar-fields"><h2>SKILLMAXXING</h2><label><input type="checkbox" class="main-pillar-tick"> Completed today</label><textarea class="main-pillar-note" rows="3" placeholder="Today, what did I do for Skillmaxxing?"></textarea></div></article>
+      </div>
+      <button type="button" class="primary-button main-pillars-save" id="main-pillars-save">Save Note</button>
+      <section class="main-pillars-history"><div class="section-heading"><div><p class="eyebrow">YOUR JOURNEY</p><h2>Previous Days</h2></div></div><div id="main-pillars-history-list"></div></section>
+    </div>
+  </section>
+
   <section class="personal-note-viewer" id="personal-note-viewer" aria-label="Full screen note image" hidden>
     <button type="button" id="personal-note-viewer-close" aria-label="Close image">×</button>
     <img id="personal-note-viewer-image" alt="" loading="lazy">
@@ -299,11 +322,11 @@
     <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
   </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=79" defer></script>
+  <script src="v2.js?v=80" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=79', {updateViaCache:'none'})
+    navigator.serviceWorker.register('./sw.js?v=80', {updateViaCache:'none'})
       .then(function (registration) { return registration.update(); })
       .catch(function (error) { console.warn('[v65] SW update failed', error); });
   }, {once:true});
