@@ -655,7 +655,7 @@ img,video,canvas{max-width:100%}
 .personal-notes-screen,
 .main-pillars-screen,
 #secret-screen.secret-overlay,
-.screen-overlay,
+.screen-overlay:not(#intro-screen),
 .auth-overlay,
 .vault-screen,
 #study-tips-viewer,

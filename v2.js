@@ -539,40 +539,23 @@
     const grid=$('#personal-notes-grid'),image=$('#personal-note-viewer-image'),caption=$('#personal-note-viewer-title');
     const open=$('#personal-notes-open'),back=$('#personal-notes-back'),close=$('#personal-notes-close'),viewerClose=$('#personal-note-viewer-close');
     if(!screen||!viewer||!grid||!open)return;
-    let viewerHistoryOpen=false,closingFromPop=false;
-    const closeViewer=(fromPop=false)=>{
-      if(viewer.hidden)return;
-      viewer.hidden=true;image.removeAttribute('src');
-      if(viewerHistoryOpen&&!fromPop&&!closingFromPop){viewerHistoryOpen=false;history.back();}
-      else viewerHistoryOpen=false;
-    };
-    const openViewer=(src,title)=>{
-      if(!src)return;
-      image.src=src;image.alt=title||'Image';caption.textContent=title||'';
-      viewer.hidden=false;
-      if(!viewerHistoryOpen){history.pushState({challenge365ImageViewer:true},'','#image-viewer');viewerHistoryOpen=true;}
-    };
+    const closeViewer=()=>{viewer.hidden=true;image.removeAttribute('src');};
     const closeNotes=()=>{closeViewer();screen.hidden=true;};
     open.addEventListener('click',()=>{screen.hidden=false;});
     back?.addEventListener('click',closeNotes);
     close?.addEventListener('click',closeNotes);
-    viewerClose?.addEventListener('click',()=>closeViewer());
-    document.addEventListener('click',event=>{
-      const note=event.target.closest('[data-note-image]');
-      const pillar=event.target.closest('#main-pillars-cards .main-pillar-card > img');
-      const added=event.target.closest('.indexed-media-card img');
-      if(!note&&!pillar&&!added)return;
-      if(added&&event.target.closest('.indexed-media-delete'))return;
-      event.preventDefault();
-      const src=note?note.dataset.noteImage:(pillar?pillar.currentSrc||pillar.src:added.currentSrc||added.src);
-      const title=note?note.dataset.noteTitle:(pillar?pillar.alt:added.alt);
-      openViewer(src,title);
+    viewerClose?.addEventListener('click',closeViewer);
+    grid.addEventListener('click',event=>{
+      const card=event.target.closest('[data-note-image]');
+      if(!card)return;
+      image.src=card.dataset.noteImage;
+      image.alt=card.dataset.noteTitle||'Personal note';
+      caption.textContent=card.dataset.noteTitle||'';
+      viewer.hidden=false;
     });
     viewer.addEventListener('click',event=>{if(event.target===viewer)closeViewer();});
-    window.addEventListener('popstate',()=>{
-      if(!viewer.hidden){closingFromPop=true;closeViewer(true);closingFromPop=false;}
-    });
   }
+
 
   function initMainPillars(){
     const screen=$('#main-pillars-screen'),notes=$('#personal-notes-screen'),open=$('#main-pillars-open');
@@ -676,6 +659,7 @@
             card.append(play,video);
           }else{
             const image=document.createElement('img');image.src=url;image.alt=item.name||'Added image';image.loading='lazy';image.decoding='async';
+            image.addEventListener('click',()=>{const viewer=$('#personal-note-viewer'),viewImage=$('#personal-note-viewer-image'),caption=$('#personal-note-viewer-title');if(viewer&&viewImage){viewImage.src=url;viewImage.alt=image.alt;if(caption)caption.textContent=image.alt;viewer.hidden=false;}});
             card.append(image);
           }
           card.append(remove);zone.host.append(card);
