@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#111426">
   <meta name="description" content="MY LIFE SYSTEM — a 365-day personal progress tracker.">
   <title>MY LIFE SYSTEM · 365</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="v2.css?v=83">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="v2.css?v=84">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -325,11 +325,11 @@
     <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
   </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=83" defer></script>
+  <script src="v2.js?v=84" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=82', {updateViaCache:'none'})
+    navigator.serviceWorker.register('./sw.js?v=84', {updateViaCache:'none'})
       .then(function (registration) { return registration.update(); })
       .catch(function (error) { console.warn('[v65] SW update failed', error); });
   }, {once:true});

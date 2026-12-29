@@ -744,3 +744,10 @@ img,video,canvas{max-width:100%}
   z-index:2;
 }
 .main-pillar-card>img,.personal-note-card img,.indexed-media-card img{cursor:zoom-in}
+
+
+/* V84 — app-like touch behaviour without disabling vertical scrolling */
+html,body,.app-shell,.page-stage,.page{touch-action:pan-y}
+button,a,[role="button"]{touch-action:manipulation}
+input,textarea,select{font-size:16px}
+#personal-note-viewer img,#vault-viewer img{touch-action:pan-y pinch-zoom}

@@ -1,5 +1,12 @@
 (() => {
   'use strict';
+  // V84: prevent browser zoom gestures on app surfaces; keep photo viewer pinch-zoom.
+  const isViewerPhoto = target => !!(target && target.closest && target.closest('#personal-note-viewer img, #vault-viewer img'));
+  document.addEventListener('gesturestart', event => { if (!isViewerPhoto(event.target)) event.preventDefault(); }, {passive:false});
+  document.addEventListener('gesturechange', event => { if (!isViewerPhoto(event.target)) event.preventDefault(); }, {passive:false});
+  document.addEventListener('gestureend', event => { if (!isViewerPhoto(event.target)) event.preventDefault(); }, {passive:false});
+  document.addEventListener('touchmove', event => { if (event.touches && event.touches.length > 1 && !isViewerPhoto(event.target)) event.preventDefault(); }, {passive:false});
+
   window.onerror = function(message,source,line,column,error){
     console.error('[MY LIFE SYSTEM] JavaScript error:',message,'at',source+':'+line+':'+column,error||'');
     return false;
