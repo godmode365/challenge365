@@ -603,6 +603,87 @@
     fillToday();renderHistory();
   }
 
+
+  function initIndexedMediaAdds(){
+    const DB='challenge365-media-v1',STORE='uploads',MAX_VIDEO=50*1024*1024;
+    const openDB=()=>new Promise((resolve,reject)=>{
+      if(!('indexedDB' in window)){reject(new Error('IndexedDB is unavailable in this browser.'));return;}
+      const req=indexedDB.open(DB,1);
+      req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'id'});};
+      req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Storage could not open.'));
+    });
+    const transact=async(mode,work)=>{
+      const db=await openDB();
+      return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,mode),store=tx.objectStore(STORE);let result;
+        try{result=work(store);}catch(e){db.close();reject(e);return;}
+        tx.oncomplete=()=>{db.close();resolve(result&&result.result!==undefined?result.result:result);};
+        tx.onerror=()=>{db.close();reject(tx.error||new Error('Storage operation failed.'));};
+        tx.onabort=()=>{db.close();reject(tx.error||new Error('Storage operation was cancelled.'));};
+      });
+    };
+    const all=()=>transact('readonly',store=>new Promise((resolve,reject)=>{const r=store.getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);}));
+    const put=item=>transact('readwrite',store=>store.put(item));
+    const del=id=>transact('readwrite',store=>store.delete(id));
+    const compress=async file=>{
+      if(!file.type.startsWith('image/'))return file;
+      if(!('createImageBitmap' in window))return file;
+      const bitmap=await createImageBitmap(file);const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+      const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.82));canvas.width=1;canvas.height=1;
+      return blob||file;
+    };
+    const zones=[
+      {id:'secret',button:'#media-plus-secret',input:'#media-file-secret',host:$('#secret-screen .secret-video-list'),types:['video/']},
+      {id:'notes',button:'#media-plus-notes',input:'#media-file-notes',host:$('#personal-notes-grid'),types:['image/']},
+      {id:'pillars',button:'#media-plus-pillars',input:'#media-file-pillars',host:$('#main-pillars-cards'),types:['image/','video/']}
+    ].filter(z=>z.host&&$(z.button)&&$(z.input));
+    if(!zones.length)return;
+    const urls=new Map();
+    const makeId=()=> 'upload-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
+    const render=async()=>{
+      let records=[];try{records=await all();}catch(_){return;}
+      zones.forEach(zone=>{
+        zone.host.querySelectorAll('[data-indexed-media="1"]').forEach(node=>node.remove());
+        records.filter(item=>item.zone===zone.id).forEach(item=>{
+          const url=URL.createObjectURL(item.blob);urls.set(item.id,url);
+          const card=document.createElement('article');card.className='indexed-media-card';card.dataset.indexedMedia='1';
+          const title=document.createElement('strong');title.textContent=item.name||'Added media';
+          const remove=document.createElement('button');remove.type='button';remove.className='indexed-media-delete';remove.textContent='Delete';remove.setAttribute('aria-label','Delete '+(item.name||'media'));
+          remove.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();try{await del(item.id);const old=urls.get(item.id);if(old)URL.revokeObjectURL(old);urls.delete(item.id);render();}catch(_){showToast('Could not delete this file.');}});
+          card.append(title);
+          if(item.kind==='video'){
+            const play=document.createElement('button');play.type='button';play.className='indexed-media-play';play.textContent='▶ Tap to play video';
+            const video=document.createElement('video');video.preload='none';video.playsInline=true;video.controls=false;video.hidden=true;video.src=url;
+            play.addEventListener('click',()=>{video.hidden=false;video.controls=true;play.hidden=true;const p=video.play();if(p&&p.catch)p.catch(()=>{video.hidden=true;play.hidden=false;showToast('Video could not play.');});});
+            card.append(play,video);
+          }else{
+            const image=document.createElement('img');image.src=url;image.alt=item.name||'Added image';image.loading='lazy';image.decoding='async';
+            image.addEventListener('click',()=>{const viewer=$('#personal-note-viewer'),viewImage=$('#personal-note-viewer-image'),caption=$('#personal-note-viewer-title');if(viewer&&viewImage){viewImage.src=url;viewImage.alt=image.alt;if(caption)caption.textContent=image.alt;viewer.hidden=false;}});
+            card.append(image);
+          }
+          card.append(remove);zone.host.append(card);
+        });
+      });
+    };
+    zones.forEach(zone=>{
+      const button=$(zone.button),input=$(zone.input);
+      button.addEventListener('click',()=>input.click());
+      input.addEventListener('change',async()=>{
+        const file=input.files&&input.files[0];input.value='';if(!file)return;
+        if(!zone.types.some(type=>file.type.startsWith(type))){showToast('Choose a supported image or video file.');return;}
+        if(file.type.startsWith('video/')&&file.size>MAX_VIDEO){showToast('Video is over 50 MB. Choose a smaller video to avoid filling browser storage.');return;}
+        try{
+          if(navigator.storage&&navigator.storage.estimate){const usage=await navigator.storage.estimate();const available=(usage.quota||0)-(usage.usage||0);if(file.size>available*.8){showToast('Not enough browser storage space for this file.');return;}}
+          const blob=file.type.startsWith('image/')?await compress(file):file;
+          await put({id:makeId(),zone:zone.id,name:file.name,kind:file.type.startsWith('video/')?'video':'image',mime:blob.type||file.type,blob,createdAt:Date.now()});
+          showToast('Media saved on this device.');await render();
+        }catch(error){showToast(error&&error.name==='QuotaExceededError'?'Browser storage is full. Delete an upload or choose a smaller file.':'Could not save this file. Check browser storage permission.');}
+      });
+    });
+    render();
+  }
+
   function initBoss(){
     const overlay=$('#boss-screen'),video=$('#boss-video'),source=video?$('source',video):null;
     const launch=$('#boss-launch'),skip=overlay?$('.overlay-skip',overlay):null,mute=overlay?$('.overlay-mute',overlay):null;
@@ -1324,6 +1405,7 @@ safeInit('share-app',initShareApp);
     safeInit('secret',initSecret);
     safeInit('personal-notes',initPersonalNotes);
     safeInit('main-pillars',initMainPillars);
+    safeInit('indexed-media-adds',initIndexedMediaAdds);
     safeInit('boss',initBoss);
     safeInit('vault',initVault);
     if (state) { initWeeklyReview(); updateDashboard(); updateProfileIdentity(); showPage('home'); renderProgress(); }
