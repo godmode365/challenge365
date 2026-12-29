@@ -560,7 +560,7 @@
   function initMainPillars(){
     const screen=$('#main-pillars-screen'),notes=$('#personal-notes-screen'),open=$('#main-pillars-open');
     const back=$('#main-pillars-back'),close=$('#main-pillars-close'),save=$('#main-pillars-save');
-    const dateLabel=$('#main-pillars-date'),history=$('#main-pillars-history-list'),cards=$('#main-pillars-cards .main-pillar-card');
+    const dateLabel=$('#main-pillars-date'),history=$('#main-pillars-history-list'),cards=$$('#main-pillars-cards .main-pillar-card');
     if(!screen||!notes||!open||!save||!history||cards.length!==4)return;
     const storageKey='my-life-main-pillars-daily-v1';
     const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
