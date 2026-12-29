@@ -1,21 +1,37 @@
-<!doctype html>
-<html lang="en"><head>
+<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#080d12"><meta name="description" content="Install Challenge 365 Life System.">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="./favicon.png"><link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<title>Download App · Challenge 365</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="./favicon.png"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><title>Download App · Challenge 365</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#080d12;color:#f5f2ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}body{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 25%,rgba(115,36,220,.28),transparent 48%),#080d12}.wrap{width:min(100%,420px);text-align:center;padding:28px 22px}.logo{width:190px;height:190px;object-fit:contain;filter:drop-shadow(0 0 28px rgba(160,70,255,.38));margin:0 auto 18px;display:block}.eyebrow{font-size:11px;letter-spacing:.24em;color:#c7a7ff;font-weight:700}.title{font-size:26px;line-height:1.25;letter-spacing:.04em;margin:10px 0 5px}.sub{font-size:13px;letter-spacing:.22em;color:#c7a7ff;margin:0 0 28px}.download{width:100%;border:0;border-radius:16px;padding:17px 20px;background:linear-gradient(100deg,#7025da,#c34dff);color:white;font-weight:800;font-size:16px;letter-spacing:.08em;box-shadow:0 10px 32px rgba(143,55,255,.3);cursor:pointer}.message{min-height:64px;margin:16px 0 8px;color:#ddd2f5;font-size:13px;line-height:1.55}.open{display:inline-block;margin-top:10px;padding:10px 18px;border:1px solid rgba(196,158,255,.35);border-radius:999px;color:#e6d7ff;font-size:13px}.steps{display:none;text-align:left;margin:12px 0 0;padding:14px;border:1px solid rgba(196,158,255,.22);border-radius:14px;background:rgba(255,255,255,.04);font-size:13px;line-height:1.7}.steps.show{display:block}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#080d12;color:#f5f2ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}body{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 25%,rgba(115,36,220,.28),transparent 48%),#080d12}.wrap{width:min(100%,420px);text-align:center;padding:28px 22px}.logo{width:190px;height:190px;object-fit:contain;filter:drop-shadow(0 0 28px rgba(160,70,255,.38));margin:0 auto 18px;display:block}.eyebrow{font-size:11px;letter-spacing:.24em;color:#c7a7ff;font-weight:700}.title{font-size:26px;line-height:1.25;letter-spacing:.04em;margin:10px 0 5px}.sub{font-size:13px;letter-spacing:.22em;color:#c7a7ff;margin:0 0 28px}.download{width:100%;border:0;border-radius:16px;padding:17px 20px;background:linear-gradient(100deg,#7025da,#c34dff);color:white;font-weight:800;font-size:16px;letter-spacing:.08em;box-shadow:0 10px 32px rgba(143,55,255,.3);cursor:pointer}.message{min-height:44px;margin:14px 0 5px;color:#ddd2f5;font-size:13px;line-height:1.5}.open{display:inline-block;margin-top:10px;padding:10px 18px;border:1px solid rgba(196,158,255,.35);border-radius:999px;color:#e6d7ff;font-size:13px}.fallback{display:none;margin:10px auto 0;padding:12px;border:1px solid rgba(196,158,255,.2);border-radius:13px;background:rgba(255,255,255,.04);font-size:13px;line-height:1.5}.fallback.show{display:block}.arrow{font-size:34px;line-height:1.1;color:#c58cff}
 </style></head><body><main class="wrap">
 <img class="logo" src="./icon-512.png" alt="Challenge 365 logo" width="190" height="190" fetchpriority="high">
 <div class="eyebrow">YOUR DAILY RESET</div><h1 class="title">CHALLENGE 365</h1><p class="sub">LIFE SYSTEM</p>
 <button class="download" id="download" type="button">DOWNLOAD APP</button>
-<p class="message" id="message" aria-live="polite">One tap to install your daily life system.</p>
-<div class="steps" id="steps"><strong>Android:</strong> Chrome 3-dot menu → Install app / Add to Home screen.<br><strong>iPhone:</strong> Safari Share button → Add to Home Screen.</div>
+<p class="message" id="message" aria-live="polite">Tap once to install Challenge 365.</p><div class="fallback" id="fallback" aria-live="polite"></div>
 <a class="open" href="./index.html">OPEN WEBSITE</a></main>
 <script>
-let installPrompt=null;const button=document.getElementById('download'),message=document.getElementById('message'),steps=document.getElementById('steps');
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;});
-button.addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;if(choice&&choice.outcome==='accepted'){message.textContent='Super! App install aagudhu. Home screen-la open pannunga.';steps.classList.remove('show');}else{message.textContent='Install cancel aachu. Later try pannalaam.';}installPrompt=null;}else{message.textContent='Install option direct-aa varala. Indha simple steps follow pannunga:';steps.classList.add('show');}});
-window.addEventListener('appinstalled',()=>{message.textContent='Super! Challenge 365 install aayiduchu. Home screen-la open pannunga.';steps.classList.remove('show');});
+(function(){
+'use strict';
+const button=document.getElementById('download'),message=document.getElementById('message'),fallback=document.getElementById('fallback');
+let deferredPrompt=null;
+const ua=navigator.userAgent||'',isAndroid=/Android/i.test(ua),isIOS=/iPhone|iPad|iPod/i.test(ua);
+const isInApp=/; wv\)|\bwv\b|FBAN|FBAV|Instagram|WhatsApp|MetaAI|Meta AI|Line\/|Twitter|TikTok/i.test(ua);
+const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+const target='https://godmode365.github.io/challenge365/install.html';
+function openChrome(){message.textContent='Chrome-la open aagum, anga Install tap pannunga.';window.location.href='intent://godmode365.github.io/challenge365/install.html#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(target)+';end';}
+function showFallback(){fallback.classList.add('show');fallback.innerHTML=isIOS?'<div class="arrow">↗</div><strong>Share button tap pannunga</strong><br>Apram “Add to Home Screen” select pannunga.':'<div class="arrow">↗</div><strong>Mela iruka 3 pulli tap pannunga</strong><br>Apram “Install app” tap pannunga.';}
+if(standalone){message.textContent='App already iruku bro, home screen-la open pannunga.';button.disabled=true;}
+else if(isAndroid&&isInApp){button.addEventListener('click',openChrome);}
+else{
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredPrompt=event;message.textContent='Ready! DOWNLOAD APP tap pannunga.';});
+ button.addEventListener('click',()=>{
+  if(deferredPrompt){const promptEvent=deferredPrompt;deferredPrompt=null;promptEvent.prompt();promptEvent.userChoice.then(choice=>{message.textContent=choice&&choice.outcome==='accepted'?'Super! App install aagudhu. Home screen-la open pannunga.':'Install cancel aachu. Try again whenever ready.';}).catch(()=>{message.textContent='Direct install prompt unavailable.';showFallback();});return;}
+  message.textContent='Direct install prompt indha browser-la available illa.';showFallback();
+ });
+}
+if(!standalone&&'getInstalledRelatedApps' in navigator){navigator.getInstalledRelatedApps().then(apps=>{if(apps&&apps.length){message.textContent='App already iruku bro, home screen-la open pannunga.';button.disabled=true;}}).catch(()=>{});}
+window.addEventListener('appinstalled',()=>{message.textContent='Super! Challenge 365 install aayiduchu. Home screen-la open pannunga.';button.disabled=true;fallback.classList.remove('show');});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js?v=84',{scope:'./',updateViaCache:'none'}).then(reg=>reg.update()).catch(err=>console.warn('SW registration failed',err));},{once:true});}
+})();
 </script></body></html>
