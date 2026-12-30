@@ -32,6 +32,6 @@ else{
 }
 if(!standalone&&'getInstalledRelatedApps' in navigator){navigator.getInstalledRelatedApps().then(apps=>{if(apps&&apps.length){message.textContent='App already iruku bro, home screen-la open pannunga.';button.disabled=true;}}).catch(()=>{});}
 window.addEventListener('appinstalled',()=>{message.textContent='Super! Challenge 365 install aayiduchu. Home screen-la open pannunga.';button.disabled=true;fallback.classList.remove('show');});
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js?v=92',{scope:'./',updateViaCache:'none'}).then(reg=>reg.update()).catch(err=>console.warn('SW registration failed',err));},{once:true});}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js?v=93',{scope:'./',updateViaCache:'none'}).then(reg=>reg.update()).catch(err=>console.warn('SW registration failed',err));},{once:true});}
 })();
 </script></body></html>

@@ -1404,7 +1404,27 @@ function initV79TaskTools(){
  const verify=()=>{const saved=localStorage.getItem(pinKey);if(saved&&pi.value===saved){try{localStorage.setItem(unlockKey,'1');}catch(_){fb.textContent='Could not save unlock.';return;}closePin();openChannels();}else{fb.textContent='Incorrect PIN.';pi.value='';}};
  $('#skill-pin-submit')?.addEventListener('click',verify);pi?.addEventListener('keydown',e=>{if(e.key==='Enter')verify();});
   $('.custom-channel-slot',co).forEach(slot=>{const i=Number(slot.dataset.slot),t=$('.custom-channel-title',slot),u=$('.custom-channel-url',slot),a=$('.custom-channel-open',slot);const load=()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}const x=d[i]||{};t.value=x.title||'';u.value=x.url||'';a.textContent=x.title||'';a.href=x.url||'#';a.hidden=!(x.title&&x.url);};load();$('.custom-channel-save',slot).addEventListener('click',()=>{const title=t.value.trim(),rawUrl=u.value.trim();if(!title||!rawUrl){showToast('Title and link podu bro');return;}let parsed;try{parsed=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(rawUrl)?rawUrl:'https://'+rawUrl);}catch(_){showToast('Enter a valid YouTube link.');return;}const host=parsed.hostname.toLowerCase().replace(/^www\./,'');if(!['youtube.com','youtu.be','m.youtube.com'].includes(host)||!['http:','https:'].includes(parsed.protocol)){showToast('Enter a valid YouTube link.');return;}let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}d[i]={title,url:parsed.href};try{localStorage.setItem(slotsKey,JSON.stringify(d));load();closeChannels();showToast('Channel saved.');}catch(_){showToast('Could not save channel.');}});$('.custom-channel-clear',slot).addEventListener('click',()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}d[i]={};try{localStorage.setItem(slotsKey,JSON.stringify(d));load();}catch(_){showToast('Could not clear channel.');}});});
- let timer=null,last=0;list.addEventListener('click',e=>{const r=e.target.closest('.task-row');if(!r||rows().indexOf(r)!==7||e.target.closest('.task-edit'))return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const now=Date.now();if(timer&&now-last<350){clearTimeout(timer);timer=null;last=0;if(localStorage.getItem(unlockKey)==='1')openChannels();else askPin();return;}if(timer)clearTimeout(timer);last=now;timer=setTimeout(()=>{timer=null;last=0;toggleTask(r);},350);},true);
+ let skillTapTimer=null,skillLastTap=0;
+  const openSkillFromDoubleTap=()=>{if(skillTapTimer){clearTimeout(skillTapTimer);skillTapTimer=null;}skillLastTap=0;openChannels();};
+  list.addEventListener('click',e=>{
+    const r=e.target.closest('.task-row');
+    if(!r||rows().indexOf(r)!==7||e.target.closest('.task-edit'))return;
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    if(e.target.closest('.task-check')){
+      if(skillTapTimer){clearTimeout(skillTapTimer);skillTapTimer=null;skillLastTap=0;}
+      toggleTask(r);return;
+    }
+    const now=Date.now();
+    if((e.detail&&e.detail>1)||(skillLastTap&&now-skillLastTap<=650)){openSkillFromDoubleTap();return;}
+    if(skillTapTimer)clearTimeout(skillTapTimer);
+    skillLastTap=now;
+    skillTapTimer=setTimeout(()=>{skillTapTimer=null;skillLastTap=0;toggleTask(r);},650);
+  },true);
+  list.addEventListener('dblclick',e=>{
+    const r=e.target.closest('.task-row');
+    if(!r||rows().indexOf(r)!==7||e.target.closest('.task-edit,.task-check'))return;
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openSkillFromDoubleTap();
+  },true);
 }
       function watchVisibleMotion(element,className){
     if(!element)return;
