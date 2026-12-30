@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=101">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=102">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -100,7 +100,7 @@
           <p>Your next step will appear here.</p>
         </article>
         <button type="button" class="skill-channels-launch" id="skill-channels-launch" aria-label="Open SKILLS">
-          <img class="skill-channels-launch-image" src="skill-channels-button.png" alt="SKILLS" loading="lazy" decoding="async">
+          <img class="skill-channels-launch-image" src="skill-channels-button.webp" alt="SKILLS" loading="lazy" decoding="async">
           <span class="skill-channels-launch-fallback">SKILLS</span>
         </button>
         <button type="button" class="complete-day-button" id="complete-day-button" hidden>Complete Day</button>
@@ -113,8 +113,14 @@
     <article class="skills-channel-card"><h3>Looksmaxxing</h3><p>Face, skin, style improve panna</p><a href="https://youtube.com/@gowtham.ascend" target="_blank" rel="noopener noreferrer">🔗 Open Channel</a></article>
     <article class="skills-channel-card"><h3>English Communication</h3><p>English pesa kathukka</p><a href="https://youtube.com/@english-pesalam" target="_blank" rel="noopener noreferrer">🔗 Open Channel</a></article>
     <article class="skills-channel-card"><h3>Psychological Tricks</h3><p>People-a purinjikka, mind tricks kathukka</p><a href="https://youtube.com/@konjam_pesi" target="_blank" rel="noopener noreferrer">🔗 Open Channel</a></article>
-    <article class="skills-channel-card custom-channel-slot" data-slot="0"><h3 class="custom-channel-heading">Custom Channel 1</h3><p class="custom-channel-use">Unakku pudicha channel add pannu</p><a class="custom-channel-open" target="_blank" rel="noopener noreferrer" hidden></a><button type="button" class="custom-channel-config" aria-label="Add Custom Channel 1">+</button><div class="custom-channel-editor" hidden><input class="custom-channel-title" maxlength="70" placeholder="Channel Name"><input class="custom-channel-purpose" maxlength="120" placeholder="Indha channel edhukku use?"><input class="custom-channel-url" type="url" placeholder="Paste YouTube Link"><div class="custom-channel-actions"><button type="button" class="custom-channel-save">Save</button><button type="button" class="custom-channel-cancel">Cancel</button></div></div><div class="custom-channel-manage" hidden><button type="button" class="custom-channel-edit">Edit</button><button type="button" class="custom-channel-delete">Delete</button></div></article>
-    <article class="skills-channel-card custom-channel-slot" data-slot="1"><h3 class="custom-channel-heading">Custom Channel 2</h3><p class="custom-channel-use">Innoru pudicha channel add pannu</p><a class="custom-channel-open" target="_blank" rel="noopener noreferrer" hidden></a><button type="button" class="custom-channel-config" aria-label="Add Custom Channel 2">+</button><div class="custom-channel-editor" hidden><input class="custom-channel-title" maxlength="70" placeholder="Channel Name"><input class="custom-channel-purpose" maxlength="120" placeholder="Indha channel edhukku use?"><input class="custom-channel-url" type="url" placeholder="Paste YouTube Link"><div class="custom-channel-actions"><button type="button" class="custom-channel-save">Save</button><button type="button" class="custom-channel-cancel">Cancel</button></div></div><div class="custom-channel-manage" hidden><button type="button" class="custom-channel-edit">Edit</button><button type="button" class="custom-channel-delete">Delete</button></div></article>
+    <div id="custom-channels-list" class="custom-channels-list" aria-live="polite"></div>
+    <button type="button" id="custom-channel-add" class="custom-channel-add"><span aria-hidden="true">+</span><strong>Add My Channel</strong></button>
+    <div id="custom-channel-form" class="custom-channel-form" hidden>
+      <input id="custom-channel-title" maxlength="70" placeholder="Channel Name" aria-label="Channel Name">
+      <input id="custom-channel-purpose" maxlength="120" placeholder="Indha channel edhukku use?" aria-label="Channel purpose">
+      <input id="custom-channel-url" type="url" inputmode="url" placeholder="YouTube Link" aria-label="YouTube Link">
+      <div class="custom-channel-actions"><button type="button" id="custom-channel-save">Save</button><button type="button" id="custom-channel-cancel">Cancel</button></div>
+    </div>
   </div>
 </section><section class="screen-overlay skill-pin-overlay" id="skill-pin-overlay" hidden><div class="skill-pin-panel"><button type="button" id="skill-pin-close" class="skill-channels-close">×</button><h2>Enter Secret PIN</h2><input id="skill-pin-input" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><button type="button" id="skill-pin-submit" class="primary-button">Unlock</button><p id="skill-pin-feedback" aria-live="polite"></p></div></section>
 
@@ -319,11 +325,11 @@
     <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
   </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=101" defer></script>
+  <script src="v2.js?v=102" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=95', {updateViaCache:'none'})
+    navigator.serviceWorker.register('./sw.js?v=102', {updateViaCache:'none'})
       .then(function (registration) { return registration.update(); })
       .catch(function (error) { console.warn('[v65] SW update failed', error); });
   }, {once:true});

@@ -787,7 +787,7 @@ input,textarea,select{font-size:16px}
 .quick-maths-particles.qm-burst-run i{animation:qm-spark .68s cubic-bezier(.15,.75,.25,1) var(--qm-delay) both!important}
 
 .skill-channels-launch{display:block;position:relative;width:100%;margin:16px 0 12px;padding:0;overflow:hidden;border:0;border-radius:16px;background:#080c2c;color:#fff;line-height:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
-.skill-channels-launch-image{display:none;width:100%;height:auto;max-width:100%;object-fit:contain}
+.skill-channels-launch-image{display:none;width:100%;height:auto;max-width:100%;object-fit:contain;object-position:center}
 .skill-channels-launch-fallback{display:grid;place-items:center;min-height:118px;padding:18px;color:#fff;font:800 22px Manrope,sans-serif;letter-spacing:.08em;background:linear-gradient(120deg,#15123d,#32145f 48%,#101d4b);line-height:1.2}
 .skill-channels-launch-hint{display:block;position:absolute;left:50%;bottom:9px;transform:translateX(-50%);padding:5px 12px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(5,7,28,.82);color:#fff;font:700 10px Manrope,sans-serif;line-height:1.2;white-space:nowrap;opacity:0;transition:opacity .16s ease}
 .skill-channels-launch.is-armed{box-shadow:0 0 0 2px rgba(190,145,255,.85),0 0 22px rgba(160,92,255,.72);animation:skill-launch-glow .65s ease-in-out}
@@ -820,3 +820,18 @@ input,textarea,select{font-size:16px}
 .custom-channel-use{overflow-wrap:anywhere}
 .custom-channel-open{width:max-content;max-width:100%}
 .custom-channel-editor[hidden],.custom-channel-manage[hidden]{display:none!important}
+
+
+/* V102 — exact Skill Channels image and one expandable custom-channel creator. */
+.skill-channels-launch{width:100%;padding:0;background:transparent;overflow:visible}
+.skill-channels-launch-image{width:100%;height:auto;max-width:100%;object-fit:contain}
+.custom-channels-list{display:grid;gap:10px}
+.custom-channel-add{display:flex;align-items:center;justify-content:center;gap:13px;width:100%;min-height:76px;margin:16px 0;padding:12px;border:1px solid var(--accent);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 30%,transparent);cursor:pointer}
+.custom-channel-add span{display:grid;place-items:center;width:48px;height:48px;border:2px solid var(--accent);border-radius:50%;color:var(--accent);font-size:40px;font-weight:900;line-height:1}
+.custom-channel-add strong{font:800 16px Manrope,sans-serif}
+.custom-channel-form{display:grid;gap:10px;margin:12px 0 24px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.custom-channel-form[hidden],.custom-channel-add[hidden]{display:none!important}
+.custom-channel-form input{display:block;width:100%;min-width:0;min-height:48px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:16px}
+.custom-channel-manage{display:flex;gap:9px;margin-top:10px}
+.custom-channel-manage button{flex:1;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2,var(--surface));color:var(--text);font-weight:800}
+.custom-channel-open{display:inline-flex;max-width:100%;width:max-content;min-height:40px;align-items:center;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2,var(--surface));color:var(--accent);font-weight:800;text-decoration:none}
