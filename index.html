@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="v2.css?v=94">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="v2.css?v=95">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -99,15 +99,24 @@
           <h2>NEXT TASK</h2>
           <p>Your next step will appear here.</p>
         </article>
-        <button type="button" class="skill-channels-launch" id="skill-channels-launch" aria-label="Double tap to open Skill Channels">
-          <img class="skill-channels-launch-image" src="skill-channels-button.png" alt="Skill Channels — tap twice to open" loading="lazy" decoding="async">
-          <span class="skill-channels-launch-fallback">SKILL CHANNELS</span>
-          <span class="skill-channels-launch-hint" id="skill-channels-launch-hint" aria-live="polite">Double tap to open</span>
+        <button type="button" class="skill-channels-launch" id="skill-channels-launch" aria-label="Open SKILLS">
+          <img class="skill-channels-launch-image" src="skill-channels-button.png" alt="SKILLS" loading="lazy" decoding="async">
+          <span class="skill-channels-launch-fallback">SKILLS</span>
         </button>
         <button type="button" class="complete-day-button" id="complete-day-button" hidden>Complete Day</button>
 <button type="button" class="change-task-toggle" id="change-task-toggle" aria-pressed="false">Change Task: OFF</button>
       </section>
-<section class="screen-overlay skill-channels-overlay" id="skill-channels-overlay" hidden><div class="skill-channels-panel"><button type="button" class="skill-channels-close" id="skill-channels-close">×</button><h2>Skill Channels</h2><p class="eyebrow">LOOKSMAXXING</p><a class="skill-channel-card" href="https://youtube.com/@gowtham.ascend" target="_blank" rel="noopener noreferrer">@gowtham.ascend ↗</a><p class="eyebrow">ENGLISH COMMUNICATION</p><a class="skill-channel-card" href="https://youtube.com/@english-pesalam" target="_blank" rel="noopener noreferrer">@english-pesalam ↗</a><p class="eyebrow">PSYCHOLOGICAL TRICKS &amp; PEOPLE UNDERSTANDING</p><a class="skill-channel-card" href="https://youtube.com/@konjam_pesi" target="_blank" rel="noopener noreferrer">@konjam_pesi ↗</a><p class="eyebrow">CUSTOM CHANNEL 1</p><div class="custom-channel-slot" data-slot="0"><input class="custom-channel-title" maxlength="70" placeholder="Channel title"><input class="custom-channel-url" type="url" placeholder="YouTube link"><button type="button" class="custom-channel-save">Save</button><button type="button" class="custom-channel-clear">Clear</button><a class="custom-channel-open" target="_blank" rel="noopener noreferrer" hidden></a></div><p class="eyebrow">CUSTOM CHANNEL 2</p><div class="custom-channel-slot" data-slot="1"><input class="custom-channel-title" maxlength="70" placeholder="Channel title"><input class="custom-channel-url" type="url" placeholder="YouTube link"><button type="button" class="custom-channel-save">Save</button><button type="button" class="custom-channel-clear">Clear</button><a class="custom-channel-open" target="_blank" rel="noopener noreferrer" hidden></a></div></div></section><section class="screen-overlay skill-pin-overlay" id="skill-pin-overlay" hidden><div class="skill-pin-panel"><button type="button" id="skill-pin-close" class="skill-channels-close">×</button><h2>Enter Secret PIN</h2><input id="skill-pin-input" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><button type="button" id="skill-pin-submit" class="primary-button">Unlock</button><p id="skill-pin-feedback" aria-live="polite"></p></div></section>
+<section class="screen-overlay skill-channels-overlay" id="skill-channels-overlay" hidden>
+  <div class="skill-channels-panel skills-panel">
+    <button type="button" class="skill-channels-close" id="skill-channels-close" aria-label="Close SKILLS">×</button>
+    <h2 class="skills-title">SKILLS</h2><p class="skills-subtitle">Your YouTube learning channels</p>
+    <article class="skills-channel-card"><h3>Looksmaxxing</h3><p>Face, skin, style improve panna</p><a href="https://youtube.com/@gowtham.ascend" target="_blank" rel="noopener noreferrer">🔗 Open Channel</a></article>
+    <article class="skills-channel-card"><h3>English Communication</h3><p>English pesa kathukka</p><a href="https://youtube.com/@english-pesalam" target="_blank" rel="noopener noreferrer">🔗 Open Channel</a></article>
+    <article class="skills-channel-card"><h3>Psychological Tricks</h3><p>People-a purinjikka, mind tricks kathukka</p><a href="https://youtube.com/@konjam_pesi" target="_blank" rel="noopener noreferrer">🔗 Open Channel</a></article>
+    <article class="skills-channel-card custom-channel-slot" data-slot="0"><h3 class="custom-channel-heading">Custom Channel 1</h3><p>Unakku pudicha channel add pannu</p><a class="custom-channel-open" target="_blank" rel="noopener noreferrer" hidden></a><button type="button" class="custom-channel-config">🔗 Paste YouTube Link</button><div class="custom-channel-editor" hidden><input class="custom-channel-title" maxlength="70" placeholder="Channel title"><input class="custom-channel-url" type="url" placeholder="YouTube link"><div class="custom-channel-actions"><button type="button" class="custom-channel-save">Save</button><button type="button" class="custom-channel-clear">Clear</button></div></div></article>
+    <article class="skills-channel-card custom-channel-slot" data-slot="1"><h3 class="custom-channel-heading">Custom Channel 2</h3><p>Innoru pudicha channel add pannu</p><a class="custom-channel-open" target="_blank" rel="noopener noreferrer" hidden></a><button type="button" class="custom-channel-config">🔗 Paste YouTube Link</button><div class="custom-channel-editor" hidden><input class="custom-channel-title" maxlength="70" placeholder="Channel title"><input class="custom-channel-url" type="url" placeholder="YouTube link"><div class="custom-channel-actions"><button type="button" class="custom-channel-save">Save</button><button type="button" class="custom-channel-clear">Clear</button></div></div></article>
+  </div>
+</section><section class="screen-overlay skill-pin-overlay" id="skill-pin-overlay" hidden><div class="skill-pin-panel"><button type="button" id="skill-pin-close" class="skill-channels-close">×</button><h2>Enter Secret PIN</h2><input id="skill-pin-input" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><button type="button" id="skill-pin-submit" class="primary-button">Unlock</button><p id="skill-pin-feedback" aria-live="polite"></p></div></section>
 
       <section class="page" id="page-progress" data-page="progress" aria-labelledby="progress-title" hidden>
         <div class="page-heading"><div><p class="eyebrow">LOOK HOW FAR YOU'VE COME</p><h1 id="progress-title">Your <span>Progress</span></h1></div><span class="date-label">365 DAY VIEW</span></div>
@@ -337,11 +346,11 @@
     <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
   </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=94" defer></script>
+  <script src="v2.js?v=95" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=94', {updateViaCache:'none'})
+    navigator.serviceWorker.register('./sw.js?v=95', {updateViaCache:'none'})
       .then(function (registration) { return registration.update(); })
       .catch(function (error) { console.warn('[v65] SW update failed', error); });
   }, {once:true});
