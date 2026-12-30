@@ -1356,11 +1356,11 @@
   }
   const DISPLAY_NAME_KEY='mls-display-name-v1';
   function getDisplayName(){try{return String(localStorage.getItem(DISPLAY_NAME_KEY)||state?.account?.name||'Player').trim()||'Player';}catch(_){return String(state?.account?.name||'Player').trim()||'Player';}}
-  function updateProfileIdentity(){if(!state)return;const name=getDisplayName(),day=leaderboardDayNumber();const set=(id,v)=>{const n=$('#'+id);if(n)n.textContent=String(v);};set('profile-name',name);set('profile-photo-initial',Array.from(name)[0].toUpperCase());set('brand-avatar-initial',Array.from(name)[0].toUpperCase());set('profile-day-text','Day '+day+' of becoming more consistent.');}
+  function updateProfileIdentity(){if(!state)return;const name=getDisplayName(),day=leaderboardDayNumber();const set=(id,v)=>{const n=$('#'+id);if(n)n.textContent=String(v);};set('profile-name',name);set('profile-photo-initial',Array.from(name)[0].toUpperCase());set('profile-day-text','Day '+day+' of becoming more consistent.');}
   function initProfilePhoto(){
     const avatar=$('#profile-account-avatar'),input=$('#profile-photo-input'),preview=$('#profile-photo-preview'),initial=$('#profile-photo-initial'),editor=$('#profile-name-editor'),nameInput=$('#profile-display-name-input');if(!avatar||!input||!preview||!initial)return;
     const dbOpen=()=>new Promise((resolve,reject)=>{const req=indexedDB.open('mls-profile-photo-v1',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('photos'))req.result.createObjectStore('photos');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
-    const show=blob=>{const hi=$('#brand-avatar-image'),hm=$('#brand-avatar-initial');if(!blob){preview.hidden=true;preview.removeAttribute('src');initial.hidden=false;if(hi){hi.hidden=true;hi.removeAttribute('src');}if(hm)hm.hidden=false;return;}const u=URL.createObjectURL(blob);preview.onload=()=>URL.revokeObjectURL(u);preview.src=u;preview.hidden=false;initial.hidden=true;if(hi){const hu=URL.createObjectURL(blob);hi.onload=()=>URL.revokeObjectURL(hu);hi.src=hu;hi.hidden=false;if(hm)hm.hidden=true;}};
+    const show=blob=>{if(!blob){preview.hidden=true;preview.removeAttribute('src');initial.hidden=false;return;}const u=URL.createObjectURL(blob);preview.onload=()=>URL.revokeObjectURL(u);preview.src=u;preview.hidden=false;initial.hidden=true;};
     dbOpen().then(db=>{const req=db.transaction('photos','readonly').objectStore('photos').get('avatar');req.onsuccess=()=>show(req.result||null);}).catch(()=>{});
     if(nameInput)nameInput.value=getDisplayName();
     $('#profile-name-edit')?.addEventListener('click',()=>{if(editor)editor.hidden=!editor.hidden;if(nameInput)nameInput.value=getDisplayName();});
@@ -1412,7 +1412,7 @@ function initV79TaskTools(){
  co?.addEventListener('click',e=>{if(e.target===co)closeChannels();});
  $('.custom-channel-slot',co).forEach(slot=>{
   const i=Number(slot.dataset.slot),heading=$('.custom-channel-heading',slot),desc=$('p',slot),t=$('.custom-channel-title',slot),purpose=$('.custom-channel-purpose',slot),u=$('.custom-channel-url',slot),a=$('.custom-channel-open',slot),editor=$('.custom-channel-editor',slot),config=$('.custom-channel-config',slot),menu=$('.custom-channel-menu',slot);
-  const load=()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}const x=d[i]||{};t.value=x.title||'';purpose.value=x.purpose||'';u.value=x.url||'';heading.textContent=x.title||('Custom Channel '+(i+1));if(desc)desc.textContent=x.purpose||'Add a channel and choose what you want to learn.';a.textContent=x.title?'🔗 Open Channel':'';a.href=x.url||'#';a.hidden=!(x.title&&x.url);config.hidden=false;config.textContent=x.title&&x.url?'✎ Edit Channel':'＋ Add Channel';if(menu)menu.hidden=true;};
+  const load=()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}const x=d[i]||{};t.value=x.title||'';purpose.value=x.purpose||'';u.value=x.url||'';heading.textContent=x.title||('Custom Channel '+(i+1));if(desc)desc.textContent=x.purpose||'Add a channel and choose what you want to learn.';a.textContent=x.title?'🔗 Open Channel':'';a.href=x.url||'#';a.hidden=!(x.title&&x.url);config.hidden=false;config.textContent=x.title&&x.url?'✎':'+';if(menu)menu.hidden=true;};
   load();
   config.addEventListener('click',()=>{editor.hidden=!editor.hidden;if(!editor.hidden)t.focus();});
   $('.custom-channel-save',slot).addEventListener('click',()=>{
@@ -1434,17 +1434,17 @@ function initV79TaskTools(){
 
  });
 
- const waterButton=$('#water-tracker-button'),nextButton=$('#next-task-button');
- const updateWaterButton=()=>{const count=$('#water-tracker-count');if(count)count.textContent=getDay().water+'/8';};
- let holdTimer=null,holdTriggered=false;
- waterButton?.addEventListener('pointerdown',()=>{holdTriggered=false;holdTimer=setTimeout(()=>{holdTriggered=true;const day=getDay();if(day.completed||day.closed){showToast("Today's tasks are locked.");return;}if(day.water>0){day.water=Math.max(0,day.water-1);updateDashboard();saveAppState();showToast('Water count decreased.');}else showToast('Water count is already 0/8.');},560);});
- ['pointerup','pointercancel','pointerleave'].forEach(type=>waterButton?.addEventListener(type,()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}}));
- waterButton?.addEventListener('contextmenu',event=>event.preventDefault());
- waterButton?.addEventListener('click',()=>{if(holdTriggered){holdTriggered=false;return;}const day=getDay();if(day.completed||day.closed){showToast("Today's tasks are locked.");return;}if(day.water>=8){showToast('Water tracker complete: 8/8.');return;}day.water+=1;if(day.earnedWater<day.water){day.earnedWater+=1;state.totalXP=calculateXP()+1;}updateDashboard();saveAppState();if(day.water===8)showToast('Water tracker complete: 8/8!');});
- const highlightNext=()=>{const day=getDay(),index=day.tasks.findIndex(done=>!done),allRows=$('.task-row',list);if(index<0){showToast('All tasks done.');return;}const row=allRows[index];if(!row)return;allRows.forEach(item=>item.classList.remove('next-task-highlight'));row.scrollIntoView({behavior:'smooth',block:'center'});row.classList.add('next-task-highlight');setTimeout(()=>row.classList.remove('next-task-highlight'),1800);};
+ const nextButton=$('#next-task-button');
+ const highlightNext=()=>{
+   const day=getDay(),index=day.tasks.findIndex(done=>!done),allRows=$$('.task-row',list);
+   if(index<0){showToast('All tasks done.');return;}
+   const row=allRows[index];if(!row){showToast('Next task is unavailable.');return;}
+   allRows.forEach(item=>item.classList.remove('next-task-highlight'));
+   row.scrollIntoView({behavior:'smooth',block:'center'});
+   row.classList.add('next-task-highlight');
+   setTimeout(()=>row.classList.remove('next-task-highlight'),1900);
+ };
  nextButton?.addEventListener('click',highlightNext);
- updateWaterButton();
- $('.task-image-button').forEach(button=>{const img=$('img',button),fallback=$('.task-image-fallback',button);if(!img||!fallback)return;const ready=()=>{img.hidden=false;fallback.hidden=true;},failed=()=>{img.hidden=true;fallback.hidden=false;};img.addEventListener('load',ready,{once:true});img.addEventListener('error',failed,{once:true});if(img.complete){if(img.naturalWidth)ready();else failed();}});
  $$('.task-image-button').forEach(button=>{const img=$('img',button),fallback=$('.task-image-fallback',button);if(!img||!fallback)return;const ready=()=>{img.hidden=false;fallback.hidden=true;},failed=()=>{img.hidden=true;fallback.hidden=false;};img.addEventListener('load',ready,{once:true});img.addEventListener('error',failed,{once:true});if(img.complete){if(img.naturalWidth)ready();else failed();}});
 
 }

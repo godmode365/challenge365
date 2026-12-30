@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="v2.css?v=97">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="v2.css?v=98">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -97,7 +97,11 @@
         </div>
 
         <div class="task-image-tools" aria-label="Task shortcuts">
-          <button type="button" class="task-image-button water-image-button" id="water-tracker-button" aria-label="Tap to add one glass; long press to remove one"><img src="water-tracker-button.webp" alt="WATER TRACKER" loading="lazy" decoding="async"><span class="task-image-fallback" hidden>WATER TRACKER</span><span class="water-tracker-count" id="water-tracker-count" aria-live="polite">0/8</span><span class="water-tracker-hint">Tap +1 · Hold −1</span></button>
+          <article class="water-card">
+          <div class="water-head"><div><p class="eyebrow">STAY HYDRATED</p><h2>Water tracker</h2></div><strong>0 <small>/ 8 glasses</small></strong></div>
+          <div class="water-glasses" aria-label="Eight water glass slots"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span></div>
+          <p class="water-note">A steady sip through the day.</p>
+        </article>
           <button type="button" class="task-image-button" id="next-task-button" aria-label="Go to next task"><img src="next-task-button.webp" alt="NEXT TASK" loading="lazy" decoding="async"><span class="task-image-fallback" hidden>NEXT TASK</span></button>
           <button type="button" class="task-image-button" id="skill-channels-launch" aria-label="Open SKILLS"><img src="skill-channels-button.webp" alt="SKILL CHANNELS" loading="lazy" decoding="async"><span class="task-image-fallback" hidden>SKILL CHANNELS</span></button>
           <button type="button" class="task-image-button" id="change-task-toggle" aria-pressed="false" aria-label="Toggle Change Task"><img src="change-task-button.webp" alt="CHANGE TASK" loading="lazy" decoding="async"><span class="task-image-fallback" hidden>CHANGE TASK: OFF</span></button>
@@ -111,7 +115,7 @@
     <article class="skills-channel-card"><h3>Looksmaxxing</h3><p>Face, skin, style improve panna</p><a href="https://youtube.com/@gowtham.ascend" target="_blank" rel="noopener noreferrer">🔗 Open Channel</a></article>
     <article class="skills-channel-card"><h3>English Communication</h3><p>English pesa kathukka</p><a href="https://youtube.com/@english-pesalam" target="_blank" rel="noopener noreferrer">🔗 Open Channel</a></article>
     <article class="skills-channel-card"><h3>Psychological Tricks</h3><p>People-a purinjikka, mind tricks kathukka</p><a href="https://youtube.com/@konjam_pesi" target="_blank" rel="noopener noreferrer">🔗 Open Channel</a></article>
-    <article class="skills-channel-card custom-channel-slot" data-slot="0"><h3 class="custom-channel-heading">Custom Channel 1</h3><p>Unakku pudicha channel add pannu</p><a class="custom-channel-open" target="_blank" rel="noopener noreferrer" hidden></a><button type="button" class="custom-channel-config">🔗 Paste YouTube Link</button><div class="custom-channel-editor" hidden><input class="custom-channel-title" maxlength="70" placeholder="Channel name"><input class="custom-channel-purpose" maxlength="140" placeholder="What will you use this channel for?"><input class="custom-channel-url" type="url" placeholder="Paste YouTube link"><div class="custom-channel-actions"><button type="button" class="custom-channel-save">Save</button><button type="button" class="custom-channel-cancel">Cancel</button><button type="button" class="custom-channel-clear">Clear</button></div><div class="custom-channel-menu" hidden><button type="button" class="custom-channel-menu-edit">Edit</button><button type="button" class="custom-channel-menu-delete">Delete</button></div></div></article>
+    <article class="skills-channel-card custom-channel-slot" data-slot="0"><h3 class="custom-channel-heading">Custom Channel 1</h3><p>Unakku pudicha channel add pannu</p><a class="custom-channel-open" target="_blank" rel="noopener noreferrer" hidden></a><button type="button" class="custom-channel-config" aria-label="Add custom channel">+</button><div class="custom-channel-editor" hidden><input class="custom-channel-title" maxlength="70" placeholder="Channel name"><input class="custom-channel-purpose" maxlength="140" placeholder="What will you use this channel for?"><input class="custom-channel-url" type="url" placeholder="Paste YouTube link"><div class="custom-channel-actions"><button type="button" class="custom-channel-save">Save</button><button type="button" class="custom-channel-cancel">Cancel</button><button type="button" class="custom-channel-clear">Clear</button></div><div class="custom-channel-menu" hidden><button type="button" class="custom-channel-menu-edit">Edit</button><button type="button" class="custom-channel-menu-delete">Delete</button></div></div></article>
     <article class="skills-channel-card custom-channel-slot" data-slot="1"><h3 class="custom-channel-heading">Custom Channel 2</h3><p>Innoru pudicha channel add pannu</p><a class="custom-channel-open" target="_blank" rel="noopener noreferrer" hidden></a><button type="button" class="custom-channel-config">🔗 Paste YouTube Link</button><div class="custom-channel-editor" hidden><input class="custom-channel-title" maxlength="70" placeholder="Channel name"><input class="custom-channel-purpose" maxlength="140" placeholder="What will you use this channel for?"><input class="custom-channel-url" type="url" placeholder="Paste YouTube link"><div class="custom-channel-actions"><button type="button" class="custom-channel-save">Save</button><button type="button" class="custom-channel-cancel">Cancel</button><button type="button" class="custom-channel-clear">Clear</button></div><div class="custom-channel-menu" hidden><button type="button" class="custom-channel-menu-edit">Edit</button><button type="button" class="custom-channel-menu-delete">Delete</button></div></div></article>
   </div>
 </section><section class="screen-overlay skill-pin-overlay" id="skill-pin-overlay" hidden><div class="skill-pin-panel"><button type="button" id="skill-pin-close" class="skill-channels-close">×</button><h2>Enter Secret PIN</h2><input id="skill-pin-input" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><button type="button" id="skill-pin-submit" class="primary-button">Unlock</button><p id="skill-pin-feedback" aria-live="polite"></p></div></section>
@@ -344,7 +348,7 @@
     <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
   </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=97" defer></script>
+  <script src="v2.js?v=98" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
