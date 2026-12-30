@@ -1,5 +1,5 @@
-const CACHE_NAME="challenge365-v104";
-const APP_SHELL=["./index.html","./install.html","./v2.html","./v2.css?v=104","./v2.js?v=104","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./favicon.png","./skill-channels-button.webp"];
+const CACHE_NAME="challenge365-v105";
+const APP_SHELL=["./index.html","./install.html","./v2.html","./v2.css?v=105","./v2.js?v=105","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./favicon.png","./skill-channels-button.webp"];
 self.addEventListener("install",event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)));await self.clients.claim();})()));
 self.addEventListener("fetch",event=>{
