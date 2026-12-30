@@ -1410,19 +1410,49 @@ function initV79TaskTools(){
  $('#skill-channels-close')?.addEventListener('click',closeChannels);
  co?.addEventListener('click',e=>{if(e.target===co)closeChannels();});
  $('.custom-channel-slot',co).forEach(slot=>{
-  const i=Number(slot.dataset.slot),heading=$('.custom-channel-heading',slot),t=$('.custom-channel-title',slot),u=$('.custom-channel-url',slot),a=$('.custom-channel-open',slot),editor=$('.custom-channel-editor',slot),config=$('.custom-channel-config',slot);
-  const load=()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}const x=d[i]||{};t.value=x.title||'';u.value=x.url||'';heading.textContent=x.title||('Custom Channel '+(i+1));a.textContent=x.title?'🔗 Open Channel':'';a.href=x.url||'#';a.hidden=!(x.title&&x.url);config.hidden=!!(x.title&&x.url);};
+  const i=Number(slot.dataset.slot),heading=$('.custom-channel-heading',slot),purpose=$('.custom-channel-use',slot),titleInput=$('.custom-channel-title',slot),purposeInput=$('.custom-channel-purpose',slot),urlInput=$('.custom-channel-url',slot),open=$('.custom-channel-open',slot),editor=$('.custom-channel-editor',slot),plus=$('.custom-channel-config',slot),manage=$('.custom-channel-manage',slot);
+  const read=()=>{try{const value=JSON.parse(localStorage.getItem(slotsKey)||'[]');return Array.isArray(value)?value:[];}catch(_){return [];}};
+  const load=()=>{
+   const item=read()[i]||{},saved=!!(item.title&&item.url);
+   titleInput.value=item.title||'';purposeInput.value=item.purpose||'';urlInput.value=item.url||'';
+   heading.textContent=item.title||('Custom Channel '+(i+1));
+   purpose.textContent=item.purpose||((i===0)?'Unakku pudicha channel add pannu':'Innoru pudicha channel add pannu');
+   open.textContent=saved?'Open Channel':'';open.href=saved?item.url:'#';open.hidden=!saved;
+   plus.hidden=saved;editor.hidden=true;manage.hidden=true;
+  };
+  const showEditor=()=>{
+   const item=read()[i]||{};
+   titleInput.value=item.title||'';purposeInput.value=item.purpose||'';urlInput.value=item.url||'';
+   editor.hidden=false;plus.hidden=true;manage.hidden=true;
+   setTimeout(()=>{titleInput.focus({preventScroll:true});editor.scrollIntoView({behavior:'smooth',block:'nearest'});},80);
+  };
   load();
-  config.addEventListener('click',()=>{editor.hidden=!editor.hidden;if(!editor.hidden)t.focus();});
+  plus.addEventListener('click',showEditor);
+  $('.custom-channel-cancel',slot).addEventListener('click',()=>load());
   $('.custom-channel-save',slot).addEventListener('click',()=>{
-   const title=t.value.trim(),rawUrl=u.value.trim();if(!title||!rawUrl){showToast('Title and link podu bro');return;}
-   let parsed;try{parsed=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(rawUrl)?rawUrl:'https://'+rawUrl);}catch(_){showToast('Enter a valid YouTube link.');return;}
+   const title=titleInput.value.trim(),purposeText=purposeInput.value.trim(),rawUrl=urlInput.value.trim();
+   if(!title||!rawUrl){showToast('Name and link podu bro.');return;}
+   let parsed;try{parsed=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(rawUrl)?rawUrl:'https://'+rawUrl);}catch(_){showToast('Valid YouTube link podu.');return;}
    const host=parsed.hostname.toLowerCase().replace(/^www\./,'');
-   if(!['youtube.com','youtu.be','m.youtube.com'].includes(host)||!['http:','https:'].includes(parsed.protocol)){showToast('Enter a valid YouTube link.');return;}
-   let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}d[i]={title,url:parsed.href};
-   try{localStorage.setItem(slotsKey,JSON.stringify(d));load();editor.hidden=true;showToast('Channel saved.');}catch(_){showToast('Could not save channel.');}
+   if(!['youtube.com','youtu.be','m.youtube.com'].includes(host)||!['http:','https:'].includes(parsed.protocol)){showToast('Valid YouTube link podu.');return;}
+   const data=read();data[i]={title,purpose:purposeText,url:parsed.href};
+   try{localStorage.setItem(slotsKey,JSON.stringify(data));load();showToast('Channel saved.');}catch(_){showToast('Could not save channel.');}
   });
-  $('.custom-channel-clear',slot).addEventListener('click',()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}d[i]={};try{localStorage.setItem(slotsKey,JSON.stringify(d));load();editor.hidden=true;}catch(_){showToast('Could not clear channel.');}});
+  const editButton=$('.custom-channel-edit',slot),deleteButton=$('.custom-channel-delete',slot);
+  editButton.addEventListener('click',showEditor);
+  deleteButton.addEventListener('click',()=>{
+   if(!confirm('Delete this custom channel?'))return;
+   const data=read();data[i]={};
+   try{localStorage.setItem(slotsKey,JSON.stringify(data));load();showToast('Channel deleted.');}catch(_){showToast('Could not delete channel.');}
+  });
+  let pressTimer=0;
+  const clearPress=()=>{if(pressTimer){clearTimeout(pressTimer);pressTimer=0;}};
+  slot.addEventListener('pointerdown',event=>{
+   if(event.target.closest('button,input,a,.custom-channel-editor'))return;
+   clearPress();pressTimer=setTimeout(()=>{manage.hidden=false;pressTimer=0;},600);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(type=>slot.addEventListener(type,clearPress));
+  slot.addEventListener('contextmenu',event=>{event.preventDefault();manage.hidden=false;});
  });
 
 }

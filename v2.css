@@ -809,3 +809,14 @@ input,textarea,select{font-size:16px}
 .custom-channel-actions button{flex:1;min-height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:800}
 .custom-channel-actions .custom-channel-clear{background:var(--surface-2,var(--surface));border:1px solid var(--line);color:var(--text)}
 .skills-channel-card[hidden],.custom-channel-editor[hidden]{display:none!important}
+
+/* V101 — custom channel form controls only. */
+.custom-channel-config{display:inline-grid!important;place-items:center!important;width:54px;height:54px;min-width:54px;padding:0!important;border:2px solid var(--accent)!important;border-radius:50%!important;font-size:36px!important;font-weight:900!important;line-height:1!important;color:var(--accent)!important;background:var(--surface)!important;box-shadow:0 0 14px color-mix(in srgb,var(--accent) 45%,transparent)}
+.custom-channel-editor{display:grid;gap:9px;margin-top:12px;scroll-margin:16px}
+.custom-channel-editor input{width:100%;min-height:46px;margin:0;padding:11px 12px;font:inherit}
+.custom-channel-actions,.custom-channel-manage{display:flex;gap:9px}
+.custom-channel-actions button,.custom-channel-manage button{flex:1;min-height:42px}
+.custom-channel-manage{margin-top:8px}
+.custom-channel-use{overflow-wrap:anywhere}
+.custom-channel-open{width:max-content;max-width:100%}
+.custom-channel-editor[hidden],.custom-channel-manage[hidden]{display:none!important}
