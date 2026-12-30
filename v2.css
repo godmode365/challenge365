@@ -785,3 +785,11 @@ input,textarea,select{font-size:16px}
 
 /* Restart every Quick Maths sparkle burst from a clean animation state. */
 .quick-maths-particles.qm-burst-run i{animation:qm-spark .68s cubic-bezier(.15,.75,.25,1) var(--qm-delay) both!important}
+
+.skill-channels-launch{display:block;position:relative;width:100%;margin:16px 0 12px;padding:0;overflow:hidden;border:0;border-radius:16px;background:#080c2c;color:#fff;line-height:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.skill-channels-launch-image{display:none;width:100%;height:auto;max-width:100%;object-fit:contain}
+.skill-channels-launch-fallback{display:grid;place-items:center;min-height:118px;padding:18px;color:#fff;font:800 22px Manrope,sans-serif;letter-spacing:.08em;background:linear-gradient(120deg,#15123d,#32145f 48%,#101d4b);line-height:1.2}
+.skill-channels-launch-hint{display:block;position:absolute;left:50%;bottom:9px;transform:translateX(-50%);padding:5px 12px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(5,7,28,.82);color:#fff;font:700 10px Manrope,sans-serif;line-height:1.2;white-space:nowrap;opacity:0;transition:opacity .16s ease}
+.skill-channels-launch.is-armed{box-shadow:0 0 0 2px rgba(190,145,255,.85),0 0 22px rgba(160,92,255,.72);animation:skill-launch-glow .65s ease-in-out}
+.skill-channels-launch.is-armed .skill-channels-launch-hint{opacity:1}
+@keyframes skill-launch-glow{0%,100%{filter:brightness(1)}45%{filter:brightness(1.22)}}

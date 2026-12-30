@@ -1398,6 +1398,18 @@ function initV79TaskTools(){
  list.addEventListener('click',e=>{const p=e.target.closest('.task-edit');if(!p||!edit)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const r=p.closest('.task-row'),i=rows().indexOf(r),n=$('.task-name',r),v=prompt('Edit task name:',n?.textContent||'');if(v===null||!v.trim())return;const s=v.trim();if(n)n.textContent=s;names[i]=s;try{localStorage.setItem(nameKey,JSON.stringify(names));}catch(_){showToast('Could not save task name.');}},true);
  const po=$('#skill-pin-overlay'),co=$('#skill-channels-overlay'),pi=$('#skill-pin-input'),fb=$('#skill-pin-feedback');
  const openChannels=()=>setOverlay(co,true),closeChannels=()=>setOverlay(co,false),closePin=()=>setOverlay(po,false);
+  const skillLaunch=$('#skill-channels-launch'),skillLaunchHint=$('#skill-channels-launch-hint');
+  const skillLaunchImage=$('.skill-channels-launch-image',skillLaunch),skillLaunchFallback=$('.skill-channels-launch-fallback',skillLaunch);
+  if(skillLaunchImage&&skillLaunchFallback){
+    const showImage=()=>{skillLaunchImage.style.display='block';skillLaunchFallback.hidden=true;};
+    const showFallback=()=>{skillLaunchImage.style.display='none';skillLaunchFallback.hidden=false;};
+    skillLaunchImage.addEventListener('load',showImage,{once:true});skillLaunchImage.addEventListener('error',showFallback,{once:true});
+    if(skillLaunchImage.complete){if(skillLaunchImage.naturalWidth)showImage();else showFallback();}
+  }
+  let launchTapTimer=null,launchLastTap=0;
+  const resetLaunchTap=()=>{if(launchTapTimer)clearTimeout(launchTapTimer);launchTapTimer=null;launchLastTap=0;skillLaunch?.classList.remove('is-armed');if(skillLaunchHint)skillLaunchHint.textContent='Double tap to open';};
+  skillLaunch?.addEventListener('click',e=>{e.preventDefault();const now=Date.now();if(launchLastTap&&now-launchLastTap<=700){resetLaunchTap();openChannels();return;}resetLaunchTap();launchLastTap=now;skillLaunch.classList.add('is-armed');if(skillLaunchHint)skillLaunchHint.textContent='Tap again to open';launchTapTimer=setTimeout(resetLaunchTap,700);});
+
  const askPin=()=>{if(!localStorage.getItem(pinKey)){showToast('Create your Secret PIN in the Secret page first.');return;}pi.value='';fb.textContent='';setOverlay(po,true);setTimeout(()=>pi.focus(),50);};
  $('#skill-pin-close')?.addEventListener('click',closePin);$('#skill-channels-close')?.addEventListener('click',closeChannels);
  po?.addEventListener('click',e=>{if(e.target===po)closePin();});co?.addEventListener('click',e=>{if(e.target===co)closeChannels();});
