@@ -9,13 +9,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="v2.css?v=99">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="v2.css?v=95">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
     <header class="topbar">
       <a class="brand" href="#home" aria-label="MY LIFE SYSTEM home">
-        <span class="brand-mark" id="brand-avatar-mark"><span id="brand-avatar-initial">365</span><img id="brand-avatar-image" alt="" hidden loading="lazy"></span>
+        <span class="brand-mark" id="brand-avatar-mark"><span id="brand-avatar-initial">M</span><img id="brand-avatar-image" alt="" hidden loading="lazy"></span>
         <span class="brand-copy"><strong>MY LIFE SYSTEM</strong><small>365 DAYS · BUILD YOURSELF</small></span>
       </a>
       <div class="topbar-right">
@@ -31,14 +31,6 @@
           <span class="date-label">DAY 01 / 365</span>
         </div>
 
-        <div class="home-brand-animation" aria-label="365 Challenge365 animated brand">
-          <div class="brand-365-ring"><span>365</span></div>
-          <div class="brand-word-stage">
-            <img class="brand-word brand-word-life" src="my-life-system-word.webp" alt="MY LIFE SYSTEM" loading="eager" decoding="async">
-            <img class="brand-word brand-word-bro" src="bro-word.webp" alt="BRO" loading="eager" decoding="async">
-          </div>
-          <span class="brand-water-bubble bubble-one" aria-hidden="true"></span><span class="brand-water-bubble bubble-two" aria-hidden="true"></span><span class="brand-water-bubble bubble-three" aria-hidden="true"></span><span class="brand-water-bubble bubble-four" aria-hidden="true"></span><span class="brand-water-bubble bubble-five" aria-hidden="true"></span>
-        </div>
         <article class="hero-card home-hero">
           <div class="hero-copy">
             <span class="mini-label">THE DAILY COMMITMENT</span>
@@ -96,17 +88,23 @@
           <article class="task-row"><span class="task-number">12</span><span class="task-symbol">☾</span><span class="task-name">Sleep Early</span><span class="task-edit" aria-hidden="true">✎</span><span class="task-check" aria-hidden="true"></span></article>
         </div>
 
-        <div class="task-image-tools" aria-label="Task shortcuts">
-          <article class="water-card">
+        <article class="water-card">
           <div class="water-head"><div><p class="eyebrow">STAY HYDRATED</p><h2>Water tracker</h2></div><strong>0 <small>/ 8 glasses</small></strong></div>
           <div class="water-glasses" aria-label="Eight water glass slots"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span></div>
           <p class="water-note">A steady sip through the day.</p>
         </article>
-          <button type="button" class="task-image-button" id="next-task-button" aria-label="Go to next task"><img src="next-task-button.webp" alt="NEXT TASK" loading="lazy" decoding="async"><span class="task-image-fallback" hidden>NEXT TASK</span></button>
-          <button type="button" class="task-image-button" id="skill-channels-launch" aria-label="Open SKILLS"><img src="skill-channels-button.webp" alt="SKILL CHANNELS" loading="lazy" decoding="async"><span class="task-image-fallback" hidden>SKILL CHANNELS</span></button>
-          <button type="button" class="task-image-button" id="change-task-toggle" aria-pressed="false" aria-label="Toggle Change Task"><img src="change-task-button.webp" alt="CHANGE TASK" loading="lazy" decoding="async"><span class="task-image-fallback" hidden>CHANGE TASK: OFF</span></button>
-        </div>
+
+        <article class="next-task-card">
+          <div class="next-task-top"><span class="mini-label">UP NEXT</span><span class="next-arrow">↗</span></div>
+          <h2>NEXT TASK</h2>
+          <p>Your next step will appear here.</p>
+        </article>
+        <button type="button" class="skill-channels-launch" id="skill-channels-launch" aria-label="Open SKILLS">
+          <img class="skill-channels-launch-image" src="skill-channels-button.png" alt="SKILLS" loading="lazy" decoding="async">
+          <span class="skill-channels-launch-fallback">SKILLS</span>
+        </button>
         <button type="button" class="complete-day-button" id="complete-day-button" hidden>Complete Day</button>
+<button type="button" class="change-task-toggle" id="change-task-toggle" aria-pressed="false">Change Task: OFF</button>
       </section>
 <section class="screen-overlay skill-channels-overlay" id="skill-channels-overlay" hidden>
   <div class="skill-channels-panel skills-panel">
@@ -115,8 +113,8 @@
     <article class="skills-channel-card"><h3>Looksmaxxing</h3><p>Face, skin, style improve panna</p><a href="https://youtube.com/@gowtham.ascend" target="_blank" rel="noopener noreferrer">🔗 Open Channel</a></article>
     <article class="skills-channel-card"><h3>English Communication</h3><p>English pesa kathukka</p><a href="https://youtube.com/@english-pesalam" target="_blank" rel="noopener noreferrer">🔗 Open Channel</a></article>
     <article class="skills-channel-card"><h3>Psychological Tricks</h3><p>People-a purinjikka, mind tricks kathukka</p><a href="https://youtube.com/@konjam_pesi" target="_blank" rel="noopener noreferrer">🔗 Open Channel</a></article>
-    <article class="skills-channel-card custom-channel-slot" data-slot="0"><h3 class="custom-channel-heading">Custom Channel 1</h3><p>Unakku pudicha channel add pannu</p><a class="custom-channel-open" target="_blank" rel="noopener noreferrer" hidden></a><button type="button" class="custom-channel-config" aria-label="Add custom channel">+</button><div class="custom-channel-editor" hidden><input class="custom-channel-title" maxlength="70" placeholder="Channel name"><input class="custom-channel-purpose" maxlength="140" placeholder="What will you use this channel for?"><input class="custom-channel-url" type="url" placeholder="Paste YouTube link"><div class="custom-channel-actions"><button type="button" class="custom-channel-save">Save</button><button type="button" class="custom-channel-cancel">Cancel</button><button type="button" class="custom-channel-clear">Clear</button></div><div class="custom-channel-menu" hidden><button type="button" class="custom-channel-menu-edit">Edit</button><button type="button" class="custom-channel-menu-delete">Delete</button></div></div></article>
-    <article class="skills-channel-card custom-channel-slot" data-slot="1"><h3 class="custom-channel-heading">Custom Channel 2</h3><p>Innoru pudicha channel add pannu</p><a class="custom-channel-open" target="_blank" rel="noopener noreferrer" hidden></a><button type="button" class="custom-channel-config" aria-label="Add custom channel">+</button><div class="custom-channel-editor" hidden><input class="custom-channel-title" maxlength="70" placeholder="Channel name"><input class="custom-channel-purpose" maxlength="140" placeholder="What will you use this channel for?"><input class="custom-channel-url" type="url" placeholder="Paste YouTube link"><div class="custom-channel-actions"><button type="button" class="custom-channel-save">Save</button><button type="button" class="custom-channel-cancel">Cancel</button><button type="button" class="custom-channel-clear">Clear</button></div><div class="custom-channel-menu" hidden><button type="button" class="custom-channel-menu-edit">Edit</button><button type="button" class="custom-channel-menu-delete">Delete</button></div></div></article>
+    <article class="skills-channel-card custom-channel-slot" data-slot="0"><h3 class="custom-channel-heading">Custom Channel 1</h3><p>Unakku pudicha channel add pannu</p><a class="custom-channel-open" target="_blank" rel="noopener noreferrer" hidden></a><button type="button" class="custom-channel-config">🔗 Paste YouTube Link</button><div class="custom-channel-editor" hidden><input class="custom-channel-title" maxlength="70" placeholder="Channel title"><input class="custom-channel-url" type="url" placeholder="YouTube link"><div class="custom-channel-actions"><button type="button" class="custom-channel-save">Save</button><button type="button" class="custom-channel-clear">Clear</button></div></div></article>
+    <article class="skills-channel-card custom-channel-slot" data-slot="1"><h3 class="custom-channel-heading">Custom Channel 2</h3><p>Innoru pudicha channel add pannu</p><a class="custom-channel-open" target="_blank" rel="noopener noreferrer" hidden></a><button type="button" class="custom-channel-config">🔗 Paste YouTube Link</button><div class="custom-channel-editor" hidden><input class="custom-channel-title" maxlength="70" placeholder="Channel title"><input class="custom-channel-url" type="url" placeholder="YouTube link"><div class="custom-channel-actions"><button type="button" class="custom-channel-save">Save</button><button type="button" class="custom-channel-clear">Clear</button></div></div></article>
   </div>
 </section><section class="screen-overlay skill-pin-overlay" id="skill-pin-overlay" hidden><div class="skill-pin-panel"><button type="button" id="skill-pin-close" class="skill-channels-close">×</button><h2>Enter Secret PIN</h2><input id="skill-pin-input" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><button type="button" id="skill-pin-submit" class="primary-button">Unlock</button><p id="skill-pin-feedback" aria-live="polite"></p></div></section>
 
@@ -348,11 +346,11 @@
     <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
   </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=99" defer></script>
+  <script src="v2.js?v=95" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=96', {updateViaCache:'none'})
+    navigator.serviceWorker.register('./sw.js?v=95', {updateViaCache:'none'})
       .then(function (registration) { return registration.update(); })
       .catch(function (error) { console.warn('[v65] SW update failed', error); });
   }, {once:true});

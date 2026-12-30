@@ -267,12 +267,11 @@
     }
   }
   function updateWaterUI() {
-    const day = getDay(), card = $('.water-card'), shortcutCount=$('#water-tracker-count');
-    if (shortcutCount) shortcutCount.textContent=day.water+'/8';
+    const day = getDay(), card = $('.water-card');
     if (!card) return;
     const count = $('.water-head > strong',card);
     if (count) count.innerHTML = day.water+' <small>/ 8 glasses</small>';
-    $('.water-glasses span',card).forEach((glass,index) => {
+    $$('.water-glasses span',card).forEach((glass,index) => {
       const filled = index < day.water;
       glass.classList.toggle('is-filled',filled);
       glass.setAttribute('role','button'); glass.setAttribute('tabindex','0'); glass.setAttribute('aria-pressed',String(filled));
@@ -809,7 +808,7 @@
     if(!state)return;const daily=$('[data-chart="daily-completion"]'),xp=$('[data-chart="cumulative-xp"]');if(!daily||!xp)return;
     const start=dateFromKey(state.createdAt||todayKey()),now=dateFromKey(todayKey()),count=Math.max(1,Math.min(365,Math.floor((now-start)/DAY_MS)+1));
     const last7=Array.from({length:7},(_,i)=>{const d=new Date(now.getTime()-(6-i)*DAY_MS),entry=state.days[dateKey(d)];return {label:['S','M','T','W','T','F','S'][d.getDay()],value:entry&&Array.isArray(entry.tasks)?Math.round(entry.tasks.filter(Boolean).length/12*100):0};});
-    const svg=(arr,max)=>{const w=320,h=142,p=24,iw=w-p-8,ih=h-p-12,pts=arr.map((v,i)=>({x:p+(arr.length===1?iw/2:i*iw/(arr.length-1)),y:12+ih-(Math.max(0,Math.min(max,v.value))/max)*ih})),path=pts.map((v,i)=>(i?'L':'M')+v.x.toFixed(1)+' '+v.y.toFixed(1)).join(' '),grid=[0,.5,1].map(t=>'<line x1="'+p+'" y1="'+(12+ih*(1-t))+'" x2="'+(w-8)+'" y2="'+(12+ih*(1-t))+'" stroke="rgba(160,170,210,.16)" stroke-dasharray="3 4"/>').join(''),dots=pts.map((v,i)=>'<circle cx="'+v.x+'" cy="'+v.y+'" r="4" fill="#64d8ff" stroke="#ffffff" stroke-width="1.4"><title>'+arr[i].label+': '+Math.round(arr[i].value)+'</title></circle><text class="graph-value" x="'+v.x+'" y="'+Math.max(11,v.y-9)+'" text-anchor="middle">'+Math.round(v.value)+'</text>').join(''),labels=pts.map((v,i)=>'<text class="graph-label" x="'+v.x+'" y="'+(h-5)+'" text-anchor="middle">'+arr[i].label+'</text>').join('');return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Progress graph">'+grid+'<path d="'+path+'" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'+dots+labels+'</svg>';};
+    const svg=(arr,max)=>{const w=320,h=142,p=24,iw=w-p-8,ih=h-p-12,pts=arr.map((v,i)=>({x:p+(arr.length===1?iw/2:i*iw/(arr.length-1)),y:12+ih-(Math.max(0,Math.min(max,v.value))/max)*ih})),path=pts.map((v,i)=>(i?'L':'M')+v.x.toFixed(1)+' '+v.y.toFixed(1)).join(' '),grid=[0,.5,1].map(t=>'<line x1="'+p+'" y1="'+(12+ih*(1-t))+'" x2="'+(w-8)+'" y2="'+(12+ih*(1-t))+'" stroke="rgba(160,170,210,.16)" stroke-dasharray="3 4"/>').join(''),dots=pts.map((v,i)=>'<circle cx="'+v.x+'" cy="'+v.y+'" r="3" fill="var(--accent)"><title>'+arr[i].label+': '+Math.round(arr[i].value)+'</title></circle>').join(''),labels=pts.map((v,i)=>'<text class="graph-label" x="'+v.x+'" y="'+(h-5)+'" text-anchor="middle">'+arr[i].label+'</text>').join('');return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Progress graph">'+grid+'<path d="'+path+'" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'+dots+labels+'</svg>';};
     daily.innerHTML=svg(last7,100);
     const xpHist=state.xpHistory||{},pts=[];let earned=0;
     for(let n=1;n<=count;n++){const k=dateKey(new Date(start.getTime()+(n-1)*DAY_MS)),d=state.days[k];if(d)earned+=xpEarnedOn(d);const saved=Number(xpHist[k]);pts.push({label:n===1?'D1':n%30===0?'D'+n:'',value:Number.isFinite(saved)&&saved>=0?saved:earned});}
@@ -1356,11 +1355,11 @@
   }
   const DISPLAY_NAME_KEY='mls-display-name-v1';
   function getDisplayName(){try{return String(localStorage.getItem(DISPLAY_NAME_KEY)||state?.account?.name||'Player').trim()||'Player';}catch(_){return String(state?.account?.name||'Player').trim()||'Player';}}
-  function updateProfileIdentity(){if(!state)return;const name=getDisplayName(),day=leaderboardDayNumber();const set=(id,v)=>{const n=$('#'+id);if(n)n.textContent=String(v);};set('profile-name',name);set('profile-photo-initial',Array.from(name)[0].toUpperCase());set('profile-day-text','Day '+day+' of becoming more consistent.');}
+  function updateProfileIdentity(){if(!state)return;const name=getDisplayName(),day=leaderboardDayNumber();const set=(id,v)=>{const n=$('#'+id);if(n)n.textContent=String(v);};set('profile-name',name);set('profile-photo-initial',Array.from(name)[0].toUpperCase());set('brand-avatar-initial',Array.from(name)[0].toUpperCase());set('profile-day-text','Day '+day+' of becoming more consistent.');}
   function initProfilePhoto(){
     const avatar=$('#profile-account-avatar'),input=$('#profile-photo-input'),preview=$('#profile-photo-preview'),initial=$('#profile-photo-initial'),editor=$('#profile-name-editor'),nameInput=$('#profile-display-name-input');if(!avatar||!input||!preview||!initial)return;
     const dbOpen=()=>new Promise((resolve,reject)=>{const req=indexedDB.open('mls-profile-photo-v1',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('photos'))req.result.createObjectStore('photos');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
-    const show=blob=>{if(!blob){preview.hidden=true;preview.removeAttribute('src');initial.hidden=false;return;}const u=URL.createObjectURL(blob);preview.onload=()=>URL.revokeObjectURL(u);preview.src=u;preview.hidden=false;initial.hidden=true;};
+    const show=blob=>{const hi=$('#brand-avatar-image'),hm=$('#brand-avatar-initial');if(!blob){preview.hidden=true;preview.removeAttribute('src');initial.hidden=false;if(hi){hi.hidden=true;hi.removeAttribute('src');}if(hm)hm.hidden=false;return;}const u=URL.createObjectURL(blob);preview.onload=()=>URL.revokeObjectURL(u);preview.src=u;preview.hidden=false;initial.hidden=true;if(hi){const hu=URL.createObjectURL(blob);hi.onload=()=>URL.revokeObjectURL(hu);hi.src=hu;hi.hidden=false;if(hm)hm.hidden=true;}};
     dbOpen().then(db=>{const req=db.transaction('photos','readonly').objectStore('photos').get('avatar');req.onsuccess=()=>show(req.result||null);}).catch(()=>{});
     if(nameInput)nameInput.value=getDisplayName();
     $('#profile-name-edit')?.addEventListener('click',()=>{if(editor)editor.hidden=!editor.hidden;if(nameInput)nameInput.value=getDisplayName();});
@@ -1394,7 +1393,7 @@ function initV79TaskTools(){
  const nameKey='my-life-task-names-v1',unlockKey='my-life-skill-channels-unlocked-v1',pinKey='my-life-secret-pin-v1',slotsKey='my-life-skill-custom-channels-v1';
  let names={};try{names=JSON.parse(localStorage.getItem(nameKey)||'{}')||{};}catch(_){}
  const rows=()=>$$('.task-row',list);rows().forEach((r,i)=>{if(names[i]!==undefined){const n=$('.task-name',r);if(n)n.textContent=String(names[i]);}});
- let edit=false;const apply=()=>{list.classList.toggle('task-edit-mode',edit);const label=$('.task-image-fallback',toggle);if(label)label.textContent='CHANGE TASK: '+(edit?'ON':'OFF');toggle.setAttribute('aria-pressed',String(edit));list.querySelectorAll('.task-edit').forEach(p=>{p.hidden=!edit;p.tabIndex=edit?0:-1;p.setAttribute('aria-hidden',String(!edit));});};
+ let edit=false;const apply=()=>{list.classList.toggle('task-edit-mode',edit);toggle.textContent='Change Task: '+(edit?'ON':'OFF');toggle.setAttribute('aria-pressed',String(edit));list.querySelectorAll('.task-edit').forEach(p=>{p.hidden=!edit;p.tabIndex=edit?0:-1;p.setAttribute('aria-hidden',String(!edit));});};
  toggle.addEventListener('click',()=>{edit=!edit;apply();});apply();
  list.addEventListener('click',e=>{const p=e.target.closest('.task-edit');if(!p||!edit)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const r=p.closest('.task-row'),i=rows().indexOf(r),n=$('.task-name',r),v=prompt('Edit task name:',n?.textContent||'');if(v===null||!v.trim())return;const s=v.trim();if(n)n.textContent=s;names[i]=s;try{localStorage.setItem(nameKey,JSON.stringify(names));}catch(_){showToast('Could not save task name.');}},true);
  const co=$('#skill-channels-overlay');
@@ -1411,41 +1410,20 @@ function initV79TaskTools(){
  $('#skill-channels-close')?.addEventListener('click',closeChannels);
  co?.addEventListener('click',e=>{if(e.target===co)closeChannels();});
  $('.custom-channel-slot',co).forEach(slot=>{
-  const i=Number(slot.dataset.slot),heading=$('.custom-channel-heading',slot),desc=$('p',slot),t=$('.custom-channel-title',slot),purpose=$('.custom-channel-purpose',slot),u=$('.custom-channel-url',slot),a=$('.custom-channel-open',slot),editor=$('.custom-channel-editor',slot),config=$('.custom-channel-config',slot),menu=$('.custom-channel-menu',slot);
-  const load=()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}const x=d[i]||{};t.value=x.title||'';purpose.value=x.purpose||'';u.value=x.url||'';heading.textContent=x.title||('Custom Channel '+(i+1));if(desc)desc.textContent=x.purpose||'Add a channel and choose what you want to learn.';a.textContent=x.title?'🔗 Open Channel':'';a.href=x.url||'#';a.hidden=!(x.title&&x.url);config.hidden=false;config.textContent=x.title&&x.url?'✎':'+';if(menu)menu.hidden=true;};
+  const i=Number(slot.dataset.slot),heading=$('.custom-channel-heading',slot),t=$('.custom-channel-title',slot),u=$('.custom-channel-url',slot),a=$('.custom-channel-open',slot),editor=$('.custom-channel-editor',slot),config=$('.custom-channel-config',slot);
+  const load=()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}const x=d[i]||{};t.value=x.title||'';u.value=x.url||'';heading.textContent=x.title||('Custom Channel '+(i+1));a.textContent=x.title?'🔗 Open Channel':'';a.href=x.url||'#';a.hidden=!(x.title&&x.url);config.hidden=!!(x.title&&x.url);};
   load();
   config.addEventListener('click',()=>{editor.hidden=!editor.hidden;if(!editor.hidden)t.focus();});
   $('.custom-channel-save',slot).addEventListener('click',()=>{
-   const title=t.value.trim(),channelPurpose=purpose.value.trim(),rawUrl=u.value.trim();if(!title||!channelPurpose||!rawUrl){showToast('Enter channel name, purpose and link.');return;}
+   const title=t.value.trim(),rawUrl=u.value.trim();if(!title||!rawUrl){showToast('Title and link podu bro');return;}
    let parsed;try{parsed=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(rawUrl)?rawUrl:'https://'+rawUrl);}catch(_){showToast('Enter a valid YouTube link.');return;}
    const host=parsed.hostname.toLowerCase().replace(/^www\./,'');
    if(!['youtube.com','youtu.be','m.youtube.com'].includes(host)||!['http:','https:'].includes(parsed.protocol)){showToast('Enter a valid YouTube link.');return;}
-   let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}d[i]={title,purpose:channelPurpose,url:parsed.href};
+   let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}d[i]={title,url:parsed.href};
    try{localStorage.setItem(slotsKey,JSON.stringify(d));load();editor.hidden=true;showToast('Channel saved.');}catch(_){showToast('Could not save channel.');}
   });
-  $('.custom-channel-cancel',slot).addEventListener('click',()=>{load();editor.hidden=true;});
   $('.custom-channel-clear',slot).addEventListener('click',()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}d[i]={};try{localStorage.setItem(slotsKey,JSON.stringify(d));load();editor.hidden=true;}catch(_){showToast('Could not clear channel.');}});
-  let holdTimer=null;
-  slot.addEventListener('pointerdown',event=>{if(event.target.closest('button,a,input'))return;holdTimer=setTimeout(()=>{if(menu&&a.href&&a.textContent.trim()){menu.hidden=false;}},520);});
-  ['pointerup','pointercancel','pointerleave'].forEach(type=>slot.addEventListener(type,()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}}));
-  slot.addEventListener('contextmenu',event=>{event.preventDefault();if(menu&&!a.hidden)menu.hidden=false;});
-  $('.custom-channel-menu-edit',slot)?.addEventListener('click',()=>{if(menu)menu.hidden=true;load();editor.hidden=false;t.focus();});
-  $('.custom-channel-menu-delete',slot)?.addEventListener('click',()=>{if(!confirm('Delete only Custom Channel '+(i+1)+'?'))return;let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}d[i]={};try{localStorage.setItem(slotsKey,JSON.stringify(d));load();editor.hidden=true;showToast('Custom channel deleted.');}catch(_){showToast('Could not delete channel.');}});
-
  });
-
- const nextButton=$('#next-task-button');
- const highlightNext=()=>{
-   const day=getDay(),index=day.tasks.findIndex(done=>!done),allRows=$$('.task-row',list);
-   if(index<0){showToast('All tasks done.');return;}
-   const row=allRows[index];if(!row){showToast('Next task is unavailable.');return;}
-   allRows.forEach(item=>item.classList.remove('next-task-highlight'));
-   row.scrollIntoView({behavior:'smooth',block:'center'});
-   row.classList.add('next-task-highlight');
-   setTimeout(()=>row.classList.remove('next-task-highlight'),1900);
- };
- nextButton?.addEventListener('click',highlightNext);
- $$('.task-image-button').forEach(button=>{const img=$('img',button),fallback=$('.task-image-fallback',button);if(!img||!fallback)return;const ready=()=>{img.hidden=false;fallback.hidden=true;},failed=()=>{img.hidden=true;fallback.hidden=false;};img.addEventListener('load',ready,{once:true});img.addEventListener('error',failed,{once:true});if(img.complete){if(img.naturalWidth)ready();else failed();}});
 
 }
       function watchVisibleMotion(element,className){
