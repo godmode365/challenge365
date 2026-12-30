@@ -325,11 +325,11 @@
     <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
   </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=84" defer></script>
+  <script src="v2.js?v=85" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=84', {updateViaCache:'none'})
+    navigator.serviceWorker.register('./sw.js?v=85', {updateViaCache:'none'})
       .then(function (registration) { return registration.update(); })
       .catch(function (error) { console.warn('[v65] SW update failed', error); });
   }, {once:true});

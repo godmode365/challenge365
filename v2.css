@@ -751,3 +751,5 @@ html,body,.app-shell,.page-stage,.page{touch-action:pan-y}
 button,a,[role="button"]{touch-action:manipulation}
 input,textarea,select{font-size:16px}
 #personal-note-viewer img,#vault-viewer img{touch-action:pan-y pinch-zoom}
+
+.leaderboard-join-code{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;max-width:760px;margin:0 auto 16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font-size:14px}.leaderboard-join-code strong{color:var(--accent);letter-spacing:1px}.leaderboard-join-code button{min-height:34px;padding:6px 12px;border:1px solid var(--accent);border-radius:9px;background:var(--surface2);color:var(--text);font-size:11px;font-weight:800}
