@@ -752,6 +752,7 @@
     track.hidden=true;toggle.hidden=true;
     const equalizer=document.createElement('div');equalizer.className='music-equalizer';equalizer.setAttribute('aria-hidden','true');for(let n=0;n<25;n++){const bar=document.createElement('i');bar.style.setProperty('--bar',String(n));equalizer.appendChild(bar);}
     wrap.append(title,cover,equalizer,seekRow,controls,volumeRow,playlistToggle,list);card.appendChild(wrap);
+    watchVisibleMotion(wrap,'music-in-view');
     let index=Math.max(0,track.selectedIndex),lastVolume=1;
     const themes=[
       {cls:'track-theme-wave',title:'🎧 TRACK 1'},
@@ -788,7 +789,7 @@
     audio.addEventListener('ended',()=>selectTrack(index+1,true));
     audio.addEventListener('pause',syncPlayback);
     audio.addEventListener('play',syncPlayback);
-    selectTrack(index,false);
+    sync();syncPlayback();
   }
   function initStudyTips(){
     const viewer=$('#study-tips-viewer'),open=$('#study-tips-open'),close=$('#study-tips-close');
@@ -1405,14 +1406,24 @@ function initV79TaskTools(){
   $('.custom-channel-slot',co).forEach(slot=>{const i=Number(slot.dataset.slot),t=$('.custom-channel-title',slot),u=$('.custom-channel-url',slot),a=$('.custom-channel-open',slot);const load=()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}const x=d[i]||{};t.value=x.title||'';u.value=x.url||'';a.textContent=x.title||'';a.href=x.url||'#';a.hidden=!(x.title&&x.url);};load();$('.custom-channel-save',slot).addEventListener('click',()=>{const title=t.value.trim(),rawUrl=u.value.trim();if(!title||!rawUrl){showToast('Title and link podu bro');return;}let parsed;try{parsed=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(rawUrl)?rawUrl:'https://'+rawUrl);}catch(_){showToast('Enter a valid YouTube link.');return;}const host=parsed.hostname.toLowerCase().replace(/^www\./,'');if(!['youtube.com','youtu.be','m.youtube.com'].includes(host)||!['http:','https:'].includes(parsed.protocol)){showToast('Enter a valid YouTube link.');return;}let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}d[i]={title,url:parsed.href};try{localStorage.setItem(slotsKey,JSON.stringify(d));load();closeChannels();showToast('Channel saved.');}catch(_){showToast('Could not save channel.');}});$('.custom-channel-clear',slot).addEventListener('click',()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}d[i]={};try{localStorage.setItem(slotsKey,JSON.stringify(d));load();}catch(_){showToast('Could not clear channel.');}});});
  let timer=null,last=0;list.addEventListener('click',e=>{const r=e.target.closest('.task-row');if(!r||rows().indexOf(r)!==7||e.target.closest('.task-edit'))return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const now=Date.now();if(timer&&now-last<350){clearTimeout(timer);timer=null;last=0;if(localStorage.getItem(unlockKey)==='1')openChannels();else askPin();return;}if(timer)clearTimeout(timer);last=now;timer=setTimeout(()=>{timer=null;last=0;toggleTask(r);},350);},true);
 }
-      function initQuickMaths(){
+      function watchVisibleMotion(element,className){
+    if(!element)return;
+    if(!('IntersectionObserver' in window)){element.classList.add(className);return;}
+    let inView=false;
+    const apply=()=>element.classList.toggle(className,inView&&document.visibilityState==='visible');
+    const observer=new IntersectionObserver(entries=>{inView=entries.some(entry=>entry.isIntersecting&&entry.intersectionRatio>0);apply();},{threshold:0.08});
+    observer.observe(element);
+    document.addEventListener('visibilitychange',apply,{passive:true});
+  }
+  function initQuickMaths(){
     const card=$('#quick-maths-card'),form=$('#quick-maths-form'),answer=$('#quick-maths-answer'),question=$('#quick-maths-question'),feedback=$('#quick-maths-feedback'),scoreNode=$('#quick-maths-score'),correctNode=$('#quick-maths-correct'),comboNode=$('#quick-maths-combo'),particles=$('#quick-maths-particles'),checkButton=$('#quick-maths-check');
     if(!card||!form||!answer||!question||!feedback||!scoreNode||!correctNode||!comboNode||!particles||!checkButton)return;
     let current=null,score=0,correct=0,combo=0,busy=false;
     const makeQuestion=()=>{const kind=Math.floor(Math.random()*3);let a,b,op;if(kind===0){a=2+Math.floor(Math.random()*28);b=1+Math.floor(Math.random()*Math.min(20,30-a));op='+';}else if(kind===1){a=5+Math.floor(Math.random()*25);b=1+Math.floor(Math.random()*a);op='−';}else{a=2+Math.floor(Math.random()*9);b=2+Math.floor(Math.random()*8);op='×';}return {text:a+' '+op+' '+b+' = ?',value:kind===0?a+b:kind===1?a-b:a*b};};
-    const next=()=>{current=makeQuestion();question.textContent=current.text;answer.value='';feedback.textContent='';feedback.className='quick-maths-feedback';card.classList.remove('qm-correct','qm-wrong','qm-empty');void question.offsetWidth;question.classList.add('qm-enter');answer.disabled=false;checkButton.disabled=false;busy=false;answer.focus({preventScroll:true});};
-    const burst=()=>{particles.replaceChildren();for(let i=0;i<12;i++){const p=document.createElement('i');p.style.setProperty('--qm-angle',(i*30)+'deg');p.style.setProperty('--qm-distance',(34+(i%3)*13)+'px');p.style.setProperty('--qm-delay',(i%4)*18+'ms');particles.appendChild(p);}};
+    const next=()=>{current=makeQuestion();question.textContent=current.text;answer.value='';feedback.textContent='';feedback.className='quick-maths-feedback';card.classList.remove('qm-correct','qm-wrong','qm-empty');void question.offsetWidth;question.classList.add('qm-enter');answer.disabled=false;checkButton.disabled=false;busy=false;if(card.classList.contains('qm-in-view'))answer.focus({preventScroll:true});};
+    const burst=()=>{particles.replaceChildren();for(let i=0;i<16;i++){const p=document.createElement('i'),angle=(i*22.5)*Math.PI/180,distance=34+(i%4)*12;p.style.setProperty('--qm-x',(Math.cos(angle)*distance).toFixed(1)+'px');p.style.setProperty('--qm-y',(Math.sin(angle)*distance).toFixed(1)+'px');p.style.setProperty('--qm-delay',(i%5)*14+'ms');p.classList.add('qm-spark-'+(i%4));particles.appendChild(p);}};
     const check=()=>{if(busy)return;const raw=answer.value.trim();if(!raw){feedback.textContent='Answer podu bro';feedback.className='quick-maths-feedback is-empty';card.classList.remove('qm-empty');void card.offsetWidth;card.classList.add('qm-empty');return;}if(Number(raw)===current.value){busy=true;combo++;correct++;score+=10;state.totalXP=calculateXP()+10;saveAppState();updateDashboard();scoreNode.textContent=String(score);correctNode.textContent=String(correct);comboNode.textContent='Combo x'+combo;feedback.textContent='Correct bro! 🔥';feedback.className='quick-maths-feedback is-correct';card.classList.remove('qm-wrong','qm-empty','qm-correct');void card.offsetWidth;card.classList.add('qm-correct');burst();const xp=document.createElement('span');xp.className='quick-maths-xp-float';xp.textContent='+10 XP';card.appendChild(xp);window.setTimeout(()=>xp.remove(),850);window.setTimeout(next,780);}else{combo=0;comboNode.textContent='Combo x0';feedback.textContent='Wrong bro, try again';feedback.className='quick-maths-feedback is-wrong';card.classList.remove('qm-correct','qm-empty','qm-wrong');void card.offsetWidth;card.classList.add('qm-wrong');}};
+    watchVisibleMotion(card,'qm-in-view');
     form.addEventListener('submit',event=>{event.preventDefault();check();});next();
   }
 function initApp() {

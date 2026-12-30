@@ -768,3 +768,17 @@ input,textarea,select{font-size:16px}
 @keyframes qm-spark{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--qm-distance)),calc(-50% - var(--qm-distance))) scale(.1) rotate(160deg)}}
 @keyframes qm-xp-float{0%{opacity:0;transform:translate(-50%,12px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.08)}100%{opacity:0;transform:translate(-50%,-48px) scale(.9)}}
 @media(prefers-reduced-motion:reduce){.quick-maths-card.qm-wrong,.quick-maths-card.qm-empty,.quick-maths-question.qm-enter,.qm-correct .quick-maths-particles i,.quick-maths-xp-float{animation-duration:.01ms!important}}
+
+/* V90 performance: pause decorative motion outside the visible viewport. */
+.music-player-enhanced:not(.music-in-view) *,
+.quick-maths-card:not(.qm-in-view) .quick-maths-question,
+.quick-maths-card:not(.qm-in-view) .quick-maths-particles i,
+.quick-maths-card:not(.qm-in-view) .quick-maths-xp-float,
+.quick-maths-card:not(.qm-in-view).qm-wrong,
+.quick-maths-card:not(.qm-in-view).qm-empty{animation-play-state:paused!important}
+.quick-maths-particles i{width:7px;height:9px;border-radius:2px}
+.quick-maths-particles .qm-spark-0{background:#ff8edb}
+.quick-maths-particles .qm-spark-1{background:#c7a0ff}
+.quick-maths-particles .qm-spark-2{background:#ffd0f1}
+.quick-maths-particles .qm-spark-3{background:#a9a1ff}
+@keyframes qm-spark{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--qm-x)),calc(-50% + var(--qm-y))) scale(.1) rotate(160deg)}}
