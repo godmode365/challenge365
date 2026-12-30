@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=91">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="v2.css?v=92">
 </head>
 <body>
   <div class="app-shell" id="app-shell">
@@ -118,13 +118,6 @@
 
       <section class="page" id="page-focus" data-page="focus" aria-labelledby="focus-title" hidden>
         <div class="page-heading"><div><p class="eyebrow">ONE TASK. FULL ATTENTION.</p><h1 id="focus-title">Deep <span>Focus</span></h1></div><span class="date-label">FOCUS MODE</span></div>
-        <article class="quick-maths-card" id="quick-maths-card" aria-labelledby="quick-maths-title">
-          <div class="quick-maths-head"><div><p class="eyebrow">FAST BRAIN TRAINING</p><h2 id="quick-maths-title">⚡ Quick Maths</h2></div><div class="quick-maths-stats"><span>Score <b id="quick-maths-score">0</b></span><span>Correct <b id="quick-maths-correct">0</b></span></div></div>
-          <div class="quick-maths-play"><div class="quick-maths-question" id="quick-maths-question" aria-live="polite">12 + 8 = ?</div>
-            <form id="quick-maths-form" class="quick-maths-form" autocomplete="off"><input id="quick-maths-answer" type="number" inputmode="numeric" enterkeyhint="done" aria-label="Your answer" placeholder="Answer"><button class="primary-button" id="quick-maths-check" type="submit">Check ✓</button></form>
-            <p class="quick-maths-feedback" id="quick-maths-feedback" aria-live="polite"></p><div class="quick-maths-combo" id="quick-maths-combo" aria-live="polite">Combo x0</div></div>
-          <div class="quick-maths-particles" id="quick-maths-particles" aria-hidden="true"></div>
-        </article>
         <article class="focus-character-card"><div class="focus-character-copy"><span class="mini-label">LOCK IN</span><h2>Stay calm.<br><em>Stay focused.</em></h2><p>Give this moment your best attention.</p></div><div class="focus-character-art media-frame" data-image-slot="IMG4" aria-label="Goku focus artwork"><img src="Meta_AI_934716284_2454458411967767_6900474793277959294_n_20261224_135319.webp" alt="IMG4 artwork" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain;"></span></div></article>
         <article class="timer-card"><p class="eyebrow">FOCUS SESSION</p><div class="timer-display">25:00</div><div class="timer-actions"><button class="primary-button" id="timer-toggle" type="button">Start focus</button><button class="secondary-button" id="timer-reset" type="button">Reset</button></div><div class="timer-presets"><button type="button" data-minutes="15">15 MIN</button><button class="selected" type="button" data-minutes="25">25 MIN</button><button type="button" data-minutes="45">45 MIN</button></div></article>
         <button type="button" class="study-tips-button" id="study-tips-open">📚 Study Tips</button>
@@ -144,6 +137,13 @@
             </div>
           </article>
           </div>
+        <article class="quick-maths-card" id="quick-maths-card" aria-labelledby="quick-maths-title">
+          <div class="quick-maths-head"><div><p class="eyebrow">FAST BRAIN TRAINING</p><h2 id="quick-maths-title">⚡ Quick Maths</h2></div><div class="quick-maths-stats"><span>Score <b id="quick-maths-score">0</b></span><span>Correct <b id="quick-maths-correct">0</b></span></div></div>
+          <div class="quick-maths-play"><div class="quick-maths-question" id="quick-maths-question" aria-live="polite">12 + 8 = ?</div>
+            <form id="quick-maths-form" class="quick-maths-form" autocomplete="off"><input id="quick-maths-answer" type="number" inputmode="numeric" enterkeyhint="done" aria-label="Your answer" placeholder="Answer"><button class="primary-button" id="quick-maths-check" type="submit">Check ✓</button></form>
+            <p class="quick-maths-feedback" id="quick-maths-feedback" aria-live="polite"></p><div class="quick-maths-combo" id="quick-maths-combo" aria-live="polite">Combo x0</div></div>
+          <div class="quick-maths-particles" id="quick-maths-particles" aria-hidden="true"></div>
+        </article>
       </section>
 
       
@@ -305,11 +305,11 @@
     <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
   </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=91" defer></script>
+  <script src="v2.js?v=92" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=91', {updateViaCache:'none'})
+    navigator.serviceWorker.register('./sw.js?v=92', {updateViaCache:'none'})
       .then(function (registration) { return registration.update(); })
       .catch(function (error) { console.warn('[v65] SW update failed', error); });
   }, {once:true});

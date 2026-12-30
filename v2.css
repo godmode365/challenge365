@@ -782,3 +782,6 @@ input,textarea,select{font-size:16px}
 .quick-maths-particles .qm-spark-2{background:#ffd0f1}
 .quick-maths-particles .qm-spark-3{background:#a9a1ff}
 @keyframes qm-spark{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--qm-x)),calc(-50% + var(--qm-y))) scale(.1) rotate(160deg)}}
+
+/* Restart every Quick Maths sparkle burst from a clean animation state. */
+.quick-maths-particles.qm-burst-run i{animation:qm-spark .68s cubic-bezier(.15,.75,.25,1) var(--qm-delay) both!important}
