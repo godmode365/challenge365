@@ -267,11 +267,12 @@
     }
   }
   function updateWaterUI() {
-    const day = getDay(), card = $('.water-card');
+    const day = getDay(), card = $('.water-card'), shortcutCount=$('#water-tracker-count');
+    if (shortcutCount) shortcutCount.textContent=day.water+'/8';
     if (!card) return;
     const count = $('.water-head > strong',card);
     if (count) count.innerHTML = day.water+' <small>/ 8 glasses</small>';
-    $$('.water-glasses span',card).forEach((glass,index) => {
+    $('.water-glasses span',card).forEach((glass,index) => {
       const filled = index < day.water;
       glass.classList.toggle('is-filled',filled);
       glass.setAttribute('role','button'); glass.setAttribute('tabindex','0'); glass.setAttribute('aria-pressed',String(filled));
@@ -1410,25 +1411,40 @@ function initV79TaskTools(){
  $('#skill-channels-close')?.addEventListener('click',closeChannels);
  co?.addEventListener('click',e=>{if(e.target===co)closeChannels();});
  $('.custom-channel-slot',co).forEach(slot=>{
-  const i=Number(slot.dataset.slot),heading=$('.custom-channel-heading',slot),t=$('.custom-channel-title',slot),u=$('.custom-channel-url',slot),a=$('.custom-channel-open',slot),editor=$('.custom-channel-editor',slot),config=$('.custom-channel-config',slot);
-  const load=()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}const x=d[i]||{};t.value=x.title||'';u.value=x.url||'';heading.textContent=x.title||('Custom Channel '+(i+1));a.textContent=x.title?'🔗 Open Channel':'';a.href=x.url||'#';a.hidden=!(x.title&&x.url);config.hidden=false;config.textContent=x.title&&x.url?'✎ Edit YouTube Link':'🔗 Paste YouTube Link';};
+  const i=Number(slot.dataset.slot),heading=$('.custom-channel-heading',slot),desc=$('p',slot),t=$('.custom-channel-title',slot),purpose=$('.custom-channel-purpose',slot),u=$('.custom-channel-url',slot),a=$('.custom-channel-open',slot),editor=$('.custom-channel-editor',slot),config=$('.custom-channel-config',slot),menu=$('.custom-channel-menu',slot);
+  const load=()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}const x=d[i]||{};t.value=x.title||'';purpose.value=x.purpose||'';u.value=x.url||'';heading.textContent=x.title||('Custom Channel '+(i+1));if(desc)desc.textContent=x.purpose||'Add a channel and choose what you want to learn.';a.textContent=x.title?'🔗 Open Channel':'';a.href=x.url||'#';a.hidden=!(x.title&&x.url);config.hidden=false;config.textContent=x.title&&x.url?'✎ Edit Channel':'＋ Add Channel';if(menu)menu.hidden=true;};
   load();
   config.addEventListener('click',()=>{editor.hidden=!editor.hidden;if(!editor.hidden)t.focus();});
   $('.custom-channel-save',slot).addEventListener('click',()=>{
-   const title=t.value.trim(),rawUrl=u.value.trim();if(!title||!rawUrl){showToast('Title and link podu bro');return;}
+   const title=t.value.trim(),channelPurpose=purpose.value.trim(),rawUrl=u.value.trim();if(!title||!channelPurpose||!rawUrl){showToast('Enter channel name, purpose and link.');return;}
    let parsed;try{parsed=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(rawUrl)?rawUrl:'https://'+rawUrl);}catch(_){showToast('Enter a valid YouTube link.');return;}
    const host=parsed.hostname.toLowerCase().replace(/^www\./,'');
    if(!['youtube.com','youtu.be','m.youtube.com'].includes(host)||!['http:','https:'].includes(parsed.protocol)){showToast('Enter a valid YouTube link.');return;}
-   let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}d[i]={title,url:parsed.href};
+   let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}d[i]={title,purpose:channelPurpose,url:parsed.href};
    try{localStorage.setItem(slotsKey,JSON.stringify(d));load();editor.hidden=true;showToast('Channel saved.');}catch(_){showToast('Could not save channel.');}
   });
   $('.custom-channel-cancel',slot).addEventListener('click',()=>{load();editor.hidden=true;});
   $('.custom-channel-clear',slot).addEventListener('click',()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}d[i]={};try{localStorage.setItem(slotsKey,JSON.stringify(d));load();editor.hidden=true;}catch(_){showToast('Could not clear channel.');}});
+  let holdTimer=null;
+  slot.addEventListener('pointerdown',event=>{if(event.target.closest('button,a,input'))return;holdTimer=setTimeout(()=>{if(menu&&a.href&&a.textContent.trim()){menu.hidden=false;}},520);});
+  ['pointerup','pointercancel','pointerleave'].forEach(type=>slot.addEventListener(type,()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}}));
+  slot.addEventListener('contextmenu',event=>{event.preventDefault();if(menu&&!a.hidden)menu.hidden=false;});
+  $('.custom-channel-menu-edit',slot)?.addEventListener('click',()=>{if(menu)menu.hidden=true;load();editor.hidden=false;t.focus();});
+  $('.custom-channel-menu-delete',slot)?.addEventListener('click',()=>{if(!confirm('Delete only Custom Channel '+(i+1)+'?'))return;let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}d[i]={};try{localStorage.setItem(slotsKey,JSON.stringify(d));load();editor.hidden=true;showToast('Custom channel deleted.');}catch(_){showToast('Could not delete channel.');}});
+
  });
 
  const waterButton=$('#water-tracker-button'),nextButton=$('#next-task-button');
- waterButton?.addEventListener('click',()=>{const glasses=$$('.water-glasses span');const next=glasses.find(g=>g.getAttribute('aria-pressed')!=='true');if(next)next.click();else showToast('Water tracker complete: 8/8.');});
- nextButton?.addEventListener('click',()=>{const row=$$('.task-row',list).find(r=>!r.classList.contains('is-complete'));(row||$('.next-task-card'))?.scrollIntoView({behavior:'smooth',block:'center'});});
+ const updateWaterButton=()=>{const count=$('#water-tracker-count');if(count)count.textContent=getDay().water+'/8';};
+ let holdTimer=null,holdTriggered=false;
+ waterButton?.addEventListener('pointerdown',()=>{holdTriggered=false;holdTimer=setTimeout(()=>{holdTriggered=true;const day=getDay();if(day.completed||day.closed){showToast("Today's tasks are locked.");return;}if(day.water>0){day.water=Math.max(0,day.water-1);updateDashboard();saveAppState();showToast('Water count decreased.');}else showToast('Water count is already 0/8.');},560);});
+ ['pointerup','pointercancel','pointerleave'].forEach(type=>waterButton?.addEventListener(type,()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}}));
+ waterButton?.addEventListener('contextmenu',event=>event.preventDefault());
+ waterButton?.addEventListener('click',()=>{if(holdTriggered){holdTriggered=false;return;}const day=getDay();if(day.completed||day.closed){showToast("Today's tasks are locked.");return;}if(day.water>=8){showToast('Water tracker complete: 8/8.');return;}day.water+=1;if(day.earnedWater<day.water){day.earnedWater+=1;state.totalXP=calculateXP()+1;}updateDashboard();saveAppState();if(day.water===8)showToast('Water tracker complete: 8/8!');});
+ const highlightNext=()=>{const day=getDay(),index=day.tasks.findIndex(done=>!done),allRows=$('.task-row',list);if(index<0){showToast('All tasks done.');return;}const row=allRows[index];if(!row)return;allRows.forEach(item=>item.classList.remove('next-task-highlight'));row.scrollIntoView({behavior:'smooth',block:'center'});row.classList.add('next-task-highlight');setTimeout(()=>row.classList.remove('next-task-highlight'),1800);};
+ nextButton?.addEventListener('click',highlightNext);
+ updateWaterButton();
+ $('.task-image-button').forEach(button=>{const img=$('img',button),fallback=$('.task-image-fallback',button);if(!img||!fallback)return;const ready=()=>{img.hidden=false;fallback.hidden=true;},failed=()=>{img.hidden=true;fallback.hidden=false;};img.addEventListener('load',ready,{once:true});img.addEventListener('error',failed,{once:true});if(img.complete){if(img.naturalWidth)ready();else failed();}});
  $$('.task-image-button').forEach(button=>{const img=$('img',button),fallback=$('.task-image-fallback',button);if(!img||!fallback)return;const ready=()=>{img.hidden=false;fallback.hidden=true;},failed=()=>{img.hidden=true;fallback.hidden=false;};img.addEventListener('load',ready,{once:true});img.addEventListener('error',failed,{once:true});if(img.complete){if(img.naturalWidth)ready();else failed();}});
 
 }
