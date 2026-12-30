@@ -1411,7 +1411,7 @@ function initV79TaskTools(){
  co?.addEventListener('click',e=>{if(e.target===co)closeChannels();});
  $('.custom-channel-slot',co).forEach(slot=>{
   const i=Number(slot.dataset.slot),heading=$('.custom-channel-heading',slot),t=$('.custom-channel-title',slot),u=$('.custom-channel-url',slot),a=$('.custom-channel-open',slot),editor=$('.custom-channel-editor',slot),config=$('.custom-channel-config',slot);
-  const load=()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}const x=d[i]||{};t.value=x.title||'';u.value=x.url||'';heading.textContent=x.title||('Custom Channel '+(i+1));a.textContent=x.title?'🔗 Open Channel':'';a.href=x.url||'#';a.hidden=!(x.title&&x.url);config.hidden=!!(x.title&&x.url);};
+  const load=()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}const x=d[i]||{};t.value=x.title||'';u.value=x.url||'';heading.textContent=x.title||('Custom Channel '+(i+1));a.textContent=x.title?'🔗 Open Channel':'';a.href=x.url||'#';a.hidden=!(x.title&&x.url);config.hidden=false;config.textContent=x.title&&x.url?'✎ Edit YouTube Link':'🔗 Paste YouTube Link';};
   load();
   config.addEventListener('click',()=>{editor.hidden=!editor.hidden;if(!editor.hidden)t.focus();});
   $('.custom-channel-save',slot).addEventListener('click',()=>{
