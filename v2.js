@@ -1393,7 +1393,7 @@ function initV79TaskTools(){
  const nameKey='my-life-task-names-v1',unlockKey='my-life-skill-channels-unlocked-v1',pinKey='my-life-secret-pin-v1',slotsKey='my-life-skill-custom-channels-v1';
  let names={};try{names=JSON.parse(localStorage.getItem(nameKey)||'{}')||{};}catch(_){}
  const rows=()=>$$('.task-row',list);rows().forEach((r,i)=>{if(names[i]!==undefined){const n=$('.task-name',r);if(n)n.textContent=String(names[i]);}});
- let edit=false;const apply=()=>{list.classList.toggle('task-edit-mode',edit);toggle.textContent='Change Task: '+(edit?'ON':'OFF');toggle.setAttribute('aria-pressed',String(edit));list.querySelectorAll('.task-edit').forEach(p=>{p.hidden=!edit;p.tabIndex=edit?0:-1;p.setAttribute('aria-hidden',String(!edit));});};
+ let edit=false;const apply=()=>{list.classList.toggle('task-edit-mode',edit);const label=$('.task-image-fallback',toggle);if(label)label.textContent='CHANGE TASK: '+(edit?'ON':'OFF');toggle.setAttribute('aria-pressed',String(edit));list.querySelectorAll('.task-edit').forEach(p=>{p.hidden=!edit;p.tabIndex=edit?0:-1;p.setAttribute('aria-hidden',String(!edit));});};
  toggle.addEventListener('click',()=>{edit=!edit;apply();});apply();
  list.addEventListener('click',e=>{const p=e.target.closest('.task-edit');if(!p||!edit)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const r=p.closest('.task-row'),i=rows().indexOf(r),n=$('.task-name',r),v=prompt('Edit task name:',n?.textContent||'');if(v===null||!v.trim())return;const s=v.trim();if(n)n.textContent=s;names[i]=s;try{localStorage.setItem(nameKey,JSON.stringify(names));}catch(_){showToast('Could not save task name.');}},true);
  const co=$('#skill-channels-overlay');
@@ -1422,8 +1422,14 @@ function initV79TaskTools(){
    let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}d[i]={title,url:parsed.href};
    try{localStorage.setItem(slotsKey,JSON.stringify(d));load();editor.hidden=true;showToast('Channel saved.');}catch(_){showToast('Could not save channel.');}
   });
+  $('.custom-channel-cancel',slot).addEventListener('click',()=>{load();editor.hidden=true;});
   $('.custom-channel-clear',slot).addEventListener('click',()=>{let d=[];try{d=JSON.parse(localStorage.getItem(slotsKey)||'[]')||[];}catch(_){}d[i]={};try{localStorage.setItem(slotsKey,JSON.stringify(d));load();editor.hidden=true;}catch(_){showToast('Could not clear channel.');}});
  });
+
+ const waterButton=$('#water-tracker-button'),nextButton=$('#next-task-button');
+ waterButton?.addEventListener('click',()=>{const glasses=$$('.water-glasses span');const next=glasses.find(g=>g.getAttribute('aria-pressed')!=='true');if(next)next.click();else showToast('Water tracker complete: 8/8.');});
+ nextButton?.addEventListener('click',()=>{const row=$$('.task-row',list).find(r=>!r.classList.contains('is-complete'));(row||$('.next-task-card'))?.scrollIntoView({behavior:'smooth',block:'center'});});
+ $$('.task-image-button').forEach(button=>{const img=$('img',button),fallback=$('.task-image-fallback',button);if(!img||!fallback)return;const ready=()=>{img.hidden=false;fallback.hidden=true;},failed=()=>{img.hidden=true;fallback.hidden=false;};img.addEventListener('load',ready,{once:true});img.addEventListener('error',failed,{once:true});if(img.complete){if(img.naturalWidth)ready();else failed();}});
 
 }
       function watchVisibleMotion(element,className){

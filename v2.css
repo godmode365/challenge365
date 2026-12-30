@@ -809,3 +809,26 @@ input,textarea,select{font-size:16px}
 .custom-channel-actions button{flex:1;min-height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:800}
 .custom-channel-actions .custom-channel-clear{background:var(--surface-2,var(--surface));border:1px solid var(--line);color:var(--text)}
 .skills-channel-card[hidden],.custom-channel-editor[hidden]{display:none!important}
+
+/* V96 — lightweight Home brand loop and full-image task shortcuts. */
+.home-brand-animation{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:198px;margin:0 0 18px;padding:12px 8px;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at center,rgba(128,82,255,.17),transparent 66%),var(--surface);isolation:isolate}
+.brand-365-ring{position:relative;display:grid;place-items:center;width:108px;height:108px;border:3px solid rgba(160,112,255,.42);border-radius:50%;box-shadow:0 0 12px rgba(150,92,255,.55),inset 0 0 12px rgba(150,92,255,.2);animation:brand-ring-glow 3s ease-in-out infinite}
+.brand-365-ring:before{content:"";position:absolute;inset:-7px;border:2px solid transparent;border-top-color:#d5baff;border-right-color:#8e58ff;border-radius:50%;filter:drop-shadow(0 0 7px #a56bff);animation:brand-ring-spin 3.8s linear infinite}
+.brand-365-ring:after{content:"";position:absolute;inset:7px;border:1px solid rgba(206,176,255,.4);border-radius:50%;box-shadow:0 0 18px rgba(159,105,255,.25)}
+.brand-365-ring span{z-index:1;color:#fff;font:900 34px Manrope,sans-serif;letter-spacing:-.07em;text-shadow:0 0 14px #a66cff}
+.brand-word-stage{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:min(100%,420px);height:48px}
+.brand-word{display:block;max-width:48%;max-height:42px;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.24));opacity:0;transform:translateY(-18px) scale(.82);animation:brand-word-burst 8s ease-in-out infinite}
+.brand-word-life{animation-delay:0s}.brand-word-bro{animation-delay:1.15s}
+.brand-water-bubble{position:absolute;z-index:-1;border:1px solid rgba(168,216,255,.8);border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.9),rgba(91,179,255,.18) 38%,rgba(100,117,255,.06) 72%);box-shadow:0 0 14px rgba(109,176,255,.45);opacity:0;animation:brand-bubble-burst 8s ease-out infinite}
+.bubble-one{width:23px;height:23px;left:18%;top:42%;animation-delay:.55s}.bubble-two{width:13px;height:13px;right:20%;top:35%;animation-delay:.8s}.bubble-three{width:17px;height:17px;right:31%;bottom:20%;animation-delay:1.05s}
+@keyframes brand-ring-spin{to{transform:rotate(360deg)}}
+@keyframes brand-ring-glow{0%,100%{box-shadow:0 0 9px rgba(150,92,255,.38),inset 0 0 10px rgba(150,92,255,.15)}50%{box-shadow:0 0 24px rgba(170,115,255,.85),inset 0 0 18px rgba(150,92,255,.3)}}
+@keyframes brand-word-burst{0%,5%{opacity:0;transform:translateY(-18px) scale(.82);filter:drop-shadow(0 0 0 transparent)}12%,25%{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 0 12px rgba(181,129,255,.8))}32%{opacity:0;transform:translateY(7px) scale(1.08);filter:drop-shadow(0 0 18px rgba(181,129,255,.95))}100%{opacity:0;transform:translateY(7px) scale(1.08)}}
+@keyframes brand-bubble-burst{0%,5%{opacity:0;transform:translate(0,12px) scale(.3)}12%{opacity:.9;transform:translate(-9px,-8px) scale(1)}22%{opacity:.75;transform:translate(13px,-21px) scale(1.18)}34%,100%{opacity:0;transform:translate(22px,-34px) scale(.1)}}
+.task-image-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 4px}
+.task-image-button{display:grid;place-items:center;position:relative;min-width:0;min-height:94px;padding:7px;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--text);cursor:pointer;touch-action:manipulation}
+.task-image-button img{display:block;width:100%;height:100%;max-width:100%;max-height:116px;object-fit:contain;object-position:center}
+.task-image-button img[hidden],.task-image-fallback[hidden]{display:none!important}
+.task-image-fallback{display:grid;place-items:center;min-height:74px;width:100%;padding:8px;text-align:center;font:800 12px Manrope,sans-serif;letter-spacing:.06em;color:var(--text);background:var(--surface2);border-radius:8px}
+@media(min-width:560px){.task-image-tools{grid-template-columns:repeat(4,minmax(0,1fr))}.task-image-button{min-height:110px}}
+@media(prefers-reduced-motion:reduce){.brand-365-ring,.brand-365-ring:before,.brand-word,.brand-water-bubble{animation:none!important}.brand-word{opacity:1;transform:none}}
