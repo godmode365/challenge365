@@ -902,3 +902,19 @@ input,textarea,select{font-size:16px}
 .skill-channels-panel h2,.skill-channels-panel h3,.skill-channels-panel p,.skill-channels-panel a,.skill-channels-panel button{overflow-wrap:anywhere;word-break:normal}
 .skill-channels-panel .custom-channel-config{font-size:34px!important}
 @media(prefers-reduced-motion:reduce){.brand-word{animation:brand-word-drop-blast 10s ease-in-out infinite!important;opacity:0!important}.brand-365-ring{animation:brand-ring-glow 3s ease-in-out infinite!important}}
+
+/* V99 — visual-only corrections from the v92/v97/v98 review. */
+.home-brand-animation{min-height:0!important;padding:14px 12px 10px!important;gap:7px!important}
+.brand-word-stage{height:132px!important}
+.brand-word{max-height:126px!important}
+@keyframes brand-word-drop-blast{0%,3%{opacity:0;transform:translate(-50%,-100%) scale(.78);filter:drop-shadow(0 0 0 transparent)}10%{opacity:1;transform:translate(-50%,-50%) scale(1.02);filter:drop-shadow(0 0 14px rgba(181,129,255,.95))}16%,37%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:drop-shadow(0 0 20px rgba(181,129,255,1))}43%{opacity:1;transform:translate(-50%,-50%) scale(1.13);filter:drop-shadow(0 0 26px rgba(181,129,255,1))}48%,100%{opacity:0;transform:translate(-50%,-42%) scale(1.16)}}
+.chart-card{background:linear-gradient(110deg,rgba(25,31,54,.82),rgba(17,22,39,.84))!important}
+.chart-card::before{opacity:.16!important}
+.chart-placeholder{background:linear-gradient(180deg,rgba(130,146,255,.08),rgba(10,14,28,.12))!important}
+.chart-placeholder svg path{stroke:#d8bdff!important;stroke-width:3.2!important;filter:drop-shadow(0 0 4px rgba(190,145,255,.9))}
+.chart-placeholder svg circle{filter:drop-shadow(0 0 5px rgba(100,216,255,.95))}
+.chart-placeholder .graph-label{fill:#f4f2ff!important;font:700 9px sans-serif!important;paint-order:stroke;stroke:rgba(12,17,35,.88);stroke-width:2px}
+.chart-placeholder .graph-value{fill:#fff;font:800 10px sans-serif;paint-order:stroke;stroke:rgba(12,17,35,.95);stroke-width:2.5px;filter:drop-shadow(0 0 4px rgba(100,216,255,.95))}
+.calendar-grid span:not(.is-complete){border:1px solid rgba(190,205,255,.22);background:rgba(151,163,203,.2)}
+.calendar-grid span.is-complete{border:1px solid rgba(120,255,198,.75);box-shadow:0 0 8px rgba(57,217,138,.55)}
+.custom-channel-config{display:inline-grid!important;place-items:center!important;width:54px!important;height:54px!important;min-width:54px!important;min-height:54px!important;padding:0!important;border:2px solid #d4baff!important;border-radius:50%!important;background:linear-gradient(145deg,#8752ed,#4520a7)!important;color:#fff!important;font:900 36px/1 Manrope,sans-serif!important;letter-spacing:0!important;text-decoration:none!important;box-shadow:0 0 18px rgba(164,105,255,.72)!important}
