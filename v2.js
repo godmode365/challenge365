@@ -532,7 +532,11 @@
         if(pin!==localStorage.getItem(key)){feedback.textContent='PINs do not match.';input.value='';return;}
         panel.hidden=true;gallery.hidden=false;feedback.textContent='';mode='unlocked';return;
       }
-      if(pin===localStorage.getItem(key)){panel.hidden=true;gallery.hidden=false;feedback.textContent='';}
+      if(pin===localStorage.getItem(key)){
+        try{localStorage.setItem('my-life-skill-creator-mode-v1','1');window.dispatchEvent(new Event('skill-creator-mode-change'));}
+        catch(_){feedback.textContent='Creator mode could not be saved on this device.';return;}
+        panel.hidden=true;gallery.hidden=false;feedback.textContent='';
+      }
       else{feedback.textContent='Incorrect PIN.';input.value='';}
     });
     input.addEventListener('keydown',event=>{if(event.key==='Enter')submit.click();});
@@ -1411,6 +1415,15 @@ function initV79TaskTools(){
  co?.addEventListener('click',e=>{if(e.target===co)closeChannels();});
  const customList=$('#custom-channels-list'),addCustom=$('#custom-channel-add'),customForm=$('#custom-channel-form');
  const customTitle=$('#custom-channel-title'),customPurpose=$('#custom-channel-purpose'),customUrl=$('#custom-channel-url');
+ const skillsPanel=co?.querySelector('.skills-panel');
+ const readyMadeChannels=skillsPanel?Array.from(skillsPanel.children).filter(node=>node.matches('article.skills-channel-card')):[];
+ const applyCreatorMode=()=>{
+  let creator=false;try{creator=localStorage.getItem('my-life-skill-creator-mode-v1')==='1';}catch(_){}
+  readyMadeChannels.forEach(card=>{card.hidden=!creator;});
+  skillsPanel?.classList.toggle('creator-mode-off',!creator);
+ };
+ window.addEventListener('skill-creator-mode-change',applyCreatorMode);
+ applyCreatorMode();
  const customSave=$('#custom-channel-save'),customCancel=$('#custom-channel-cancel');
  let editingIndex=null;
  const readCustom=()=>{try{const value=JSON.parse(localStorage.getItem(slotsKey)||'[]');return Array.isArray(value)?value:[];}catch(_){return [];}};
