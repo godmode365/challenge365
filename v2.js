@@ -1049,6 +1049,7 @@
     const screen=$('#transformation-vault'),viewer=$('#vault-viewer'),gallery=$('#vault-gallery');
     const keepScreen=$('#keep-working-screen'),keepVideo=$('#keep-working-video'),keepSkip=$('#keep-working-skip'),keepPlay=$('#keep-working-play');
     const input=$('#vault-photo-input'),add=$('#vault-add-photo'),back=$('#vault-back');
+    const preview=$('#vault-photo-preview'),previewImage=$('#vault-preview-image'),previewDay=$('#vault-preview-day'),saveButton=$('#vault-save-photo'),downloadButton=$('#vault-download-photo');
     const viewerBack=$('#vault-viewer-back'),viewerHold=$('#vault-viewer-hold');
     const viewerImage=$('#vault-viewer-image'),viewerMeta=$('#vault-viewer-meta');
     const deleteButton=$('#vault-delete-photo'),compare=$('#vault-compare-open');
@@ -1056,7 +1057,7 @@
     const compareDay1=$('#vault-compare-day1'),compareToday=$('#vault-compare-today');
     const dayPill=$('.day-chip'),bottomNav=$('.bottom-nav');
     if(!screen||!viewer||!gallery||!input||!add||!dayPill)return;
-    const DB_NAME='my-life-transformation-vault-v1',STORE='photos';
+    const DB_NAME='my-life-transformation-vault-v1',STORE='vaultPhotos';
     let dbPromise=null,records=[],urls=[],activeRecord=null,uploadedThisVisit=false;
     let holdTimer=null,holdFrame=0,holdStart=0,holdPointer=null,holdComplete=false;
     let revealTimer=null,revealPointer=null;
@@ -1066,8 +1067,15 @@
       if(dbPromise)return dbPromise;
       dbPromise=new Promise((resolve,reject)=>{
         if(!('indexedDB'in window)){reject(new Error('IndexedDB unavailable'));return;}
-        const request=indexedDB.open(DB_NAME,1);
-        request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'date'});};
+        const request=indexedDB.open(DB_NAME,2);
+        request.onupgradeneeded=event=>{
+          const db=request.result,tx=request.transaction;
+          if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'id'});
+          if(event.oldVersion<2&&db.objectStoreNames.contains('photos')){
+            const legacy=tx.objectStore('photos').getAll();
+            legacy.onsuccess=()=>{const target=tx.objectStore(STORE);(legacy.result||[]).forEach(item=>target.put({...item,id:'legacy-'+item.date}));};
+          }
+        };
         request.onsuccess=()=>resolve(request.result);
         request.onerror=()=>reject(request.error||new Error('Could not open photo storage'));
         request.onblocked=()=>reject(new Error('Photo storage is busy. Close other app tabs and retry.'));
@@ -1088,12 +1096,11 @@
     const dateLabel=value=>{const parts=String(value||'').split('-');return parts.length===3?parts[2]+'/'+parts[1]+'/'+parts[0]:value;};
     const makeCard=(record,extraClass='')=>{
       const card=document.createElement('article');card.className='vault-photo-card '+extraClass;
-      card.dataset.vaultDate=record.date;card.tabIndex=0;
+      card.dataset.vaultId=record.id;card.tabIndex=0;
       const image=document.createElement('img');image.src=makeUrl(record.blob);image.alt='Private workout photo from Day '+record.day;image.draggable=false;
       const actions=document.createElement('div');actions.className='vault-photo-actions';
-      const eye=document.createElement('button');eye.type='button';eye.className='vault-photo-action vault-eye';eye.setAttribute('aria-label','Hold to reveal photo');eye.textContent='◎';
       const trash=document.createElement('button');trash.type='button';trash.className='vault-photo-action vault-trash';trash.setAttribute('aria-label','Delete photo');trash.textContent='♜';
-      actions.append(eye,trash);
+      actions.append(trash);
       const label=document.createElement('div');label.className='vault-photo-label';
       const strong=document.createElement('strong');strong.textContent='Day '+String(record.day).padStart(2,'0');
       const small=document.createElement('small');small.textContent=dateLabel(record.date);
@@ -1151,6 +1158,7 @@
     keepSkip.addEventListener('click',finishKeep);
     keepPlay.addEventListener('click',()=>{keepPlay.hidden=true;const attempt=keepVideo.play();if(attempt&&attempt.catch)attempt.catch(()=>{keepPlay.hidden=false;});});
     const closeVault=()=>{
+      preview.hidden=true;previewImage.removeAttribute('src');input.value='';
       let shouldPlay=uploadedThisVisit;try{
         const day=today(),pending=localStorage.getItem('mls-vault-upload-date-v1'),played=localStorage.getItem('mls-keep-working-played-date-v1');
         shouldPlay=(pending===day||uploadedThisVisit)&&played!==day;
@@ -1159,7 +1167,7 @@
       if(bottomNav)bottomNav.style.display='';if(comparePanel)comparePanel.hidden=true;revokeUrls();records=[];
       if(shouldPlay)playKeep();else showPage('home');
     };
-    const compressPhoto=async file=>{
+    const compressPhoto=async(file,day)=>{
       if(!file||!file.type||!file.type.startsWith('image/'))throw new Error('Choose an image file.');
       let bitmap=null,source=null,width=0,height=0;
       if('createImageBitmap'in window){
@@ -1174,6 +1182,8 @@
       canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
       const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Photo compression is unavailable.');
       ctx.drawImage(source,0,0,canvas.width,canvas.height);if(bitmap)bitmap.close();
+      ctx.textAlign='center';ctx.textBaseline='top';ctx.font='800 '+Math.max(24,Math.round(canvas.width*.065))+'px Arial,sans-serif';ctx.lineWidth=Math.max(3,Math.round(canvas.width*.006));ctx.strokeStyle='rgba(0,0,0,.48)';ctx.fillStyle='#fff';
+      const label='DAY '+String(day).padStart(2,'0'),x=canvas.width/2,y=Math.max(16,Math.round(canvas.height*.035));ctx.strokeText(label,x,y);ctx.fillText(label,x,y);
       const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Could not compress this photo.')),'image/jpeg',0.82));
       return blob;
     };
@@ -1224,29 +1234,38 @@
     dayPill.addEventListener('contextmenu',event=>event.preventDefault());
     dayPill.addEventListener('selectstart',event=>event.preventDefault());
     add.addEventListener('click',async()=>{
-      const existing=records.find(record=>record.date===today());
-      if(existing&&!window.confirm('Replace today\'s photo? The previous photo will be replaced.'))return;
       input.value='';input.click();
     });
-    input.addEventListener('change',async()=>{
+    input.addEventListener('change',()=>{
       const file=input.files&&input.files[0];if(!file)return;
-      try{
-        const blob=await compressPhoto(file),date=today();
-        const record={date,day:dayNumber(),blob,mime:'image/jpeg',updatedAt:Date.now()};
-        await transact('readwrite',store=>store.put(record));
-        records=await readAll();render();uploadedThisVisit=true;try{localStorage.setItem('mls-vault-upload-date-v1',date);}catch(_){}showToast('Today photo saved privately on this device.');
-      }catch(error){showToast(error&&error.message?error.message:'Could not save this photo.');}
-      finally{input.value='';}
+      const url=URL.createObjectURL(file);previewImage.src=url;
+      previewImage.onload=()=>URL.revokeObjectURL(url);
+      const day=dayNumber();previewDay.textContent='DAY '+String(day).padStart(2,'0');
+      preview.dataset.selectedDay=String(day);preview.hidden=false;saveButton.disabled=false;
     });
-    const deletePhoto=async date=>{
+    saveButton.addEventListener('click',async()=>{
+      const file=input.files&&input.files[0];if(!file)return;
+      saveButton.disabled=true;
+      try{
+        const day=Number(preview.dataset.selectedDay)||dayNumber(),date=today();
+        const blob=await compressPhoto(file,day);
+        const id='photo-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+        await transact('readwrite',store=>store.put({id,date,day,blob,mime:'image/jpeg',updatedAt:Date.now()}));
+        records=await readAll();render();preview.hidden=true;previewImage.removeAttribute('src');input.value='';
+        uploadedThisVisit=true;try{localStorage.setItem('mls-vault-upload-date-v1',date);}catch(_){}
+        showToast('Photo saved privately in Vault.');
+      }catch(error){showToast(error&&error.message?error.message:'Could not save this photo.');}
+      finally{saveButton.disabled=false;}
+    });
+    const deletePhoto=async id=>{
       if(!window.confirm('Delete this workout photo permanently?'))return;
-      try{await transact('readwrite',store=>store.delete(date));records=await readAll();render();showToast('Photo deleted.');}
+      try{await transact('readwrite',store=>store.delete(id));records=await readAll();render();showToast('Photo deleted.');}
       catch(error){showToast(error&&error.message?error.message:'Could not delete this photo.');}
     };
     const onCardClick=event=>{
       const control=event.target.closest('button');if(control)return;
-      const card=event.target.closest('[data-vault-date]');if(!card)return;
-      const record=records.find(item=>item.date===card.dataset.vaultDate);if(record)openViewer(record);
+      const card=event.target.closest('[data-vault-id]');if(!card)return;
+      const record=records.find(item=>item.id===card.dataset.vaultId);if(record)openViewer(record);
     };
     const bindCardHolds=root=>{
       root.querySelectorAll('[data-vault-date]').forEach(card=>{
@@ -1266,12 +1285,8 @@
           if(event.target.closest('button'))return;
           start(event,card,160);
         });
-        card.querySelector('.vault-eye')?.addEventListener('pointerdown',event=>start(event,card,100));
-        card.querySelector('.vault-eye')?.addEventListener('pointerup',end);
-        card.querySelector('.vault-eye')?.addEventListener('pointercancel',end);
-        card.querySelector('.vault-eye')?.addEventListener('pointerleave',end);
         card.querySelector('.vault-trash')?.addEventListener('click',event=>{
-          event.preventDefault();event.stopPropagation();deletePhoto(card.dataset.vaultDate);
+          event.preventDefault();event.stopPropagation();deletePhoto(card.dataset.vaultId);
         });
         card.addEventListener('pointerup',end);card.addEventListener('pointercancel',end);card.addEventListener('pointerleave',end);
         card.addEventListener('contextmenu',event=>event.preventDefault());
@@ -1285,11 +1300,17 @@
     compareClose?.addEventListener('click',()=>{if(comparePanel)comparePanel.hidden=true;});
     comparePanel?.addEventListener('click',event=>{if(event.target===comparePanel)comparePanel.hidden=true;});
     viewerBack.addEventListener('click',closeViewer);
+    downloadButton.addEventListener('click',()=>{
+      if(!activeRecord)return;
+      const url=URL.createObjectURL(activeRecord.blob),link=document.createElement('a');
+      link.href=url;link.download='DAY-'+String(activeRecord.day).padStart(2,'0')+'-PRIVATE-VAULT.jpg';
+      document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+    });
     deleteButton.addEventListener('click',async()=>{
       if(!activeRecord)return;
       if(!window.confirm('Delete this workout photo permanently?'))return;
-      const date=activeRecord.date;
-      try{await transact('readwrite',store=>store.delete(date));closeViewer();records=await readAll();render();showToast('Photo deleted.');}
+      const id=activeRecord.id;
+      try{await transact('readwrite',store=>store.delete(id));closeViewer();records=await readAll();render();showToast('Photo deleted.');}
       catch(error){showToast(error&&error.message?error.message:'Could not delete this photo.');}
     });
     back.addEventListener('click',closeVault);
