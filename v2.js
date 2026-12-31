@@ -326,48 +326,67 @@
     });
   }
   function initAuth() {
-    const overlay = $('#auth-screen'), form = $('.auth-form'), tabs = $$('.auth-tabs button');
-    let mode = 'login';
-    tabs.forEach((tab,index) => tab.addEventListener('click',() => {
-      mode = index === 1 ? 'create' : 'login';
-      tabs.forEach((item,i) => item.classList.toggle('is-active',i===index));
-      const button = $('.auth-submit');
-      if (button) button.textContent = mode === 'create' ? 'Create account' : 'Continue';
-    }));
-    const submit = () => {
-      const name = ($('#account-name')?.value||'').trim();
-      const password = ($('#account-pin')?.value||'').trim();
-      const remember = Boolean($('#remember-me')?.checked);
-      if (!name || !/^\d{6}$/.test(password)) { showToast('Enter your name and a 6-digit password.'); return; }
-      const existing = loadAppState();
-      if (mode === 'create') {
-        if (existing) { showToast('An account already exists on this device.'); return; }
-        state = freshState(name,password);
-      } else {
-        if (!existing || existing.account.name !== name || existing.account.password !== password) { showToast('Account details do not match.'); return; }
-        state = existing;
-      }
-      state.remember = remember; saveAppState(); document.dispatchEvent(new Event('app:login')); initWeeklyReview();closeExpiredDays();scheduleDayClose();if(typeof updateProfileIdentity==='function')updateProfileIdentity();
-      if (overlay) setOverlay(overlay,false);
-      updateDashboard(); showPage('home'); showToast('Welcome, '+name+'.');
+    const overlay=$('#auth-screen'),form=$('#auth-create-form'),nameInput=$('#account-name');
+    const heading=$('#auth-heading'),subtitle=$('#auth-subtitle'),continueButton=$('#auth-continue-button'),continueName=$('#auth-continue-name');
+    const loggedOutKey='my-life-system-logged-out-v1';
+    const showCreate=()=>{
+      if(heading)heading.innerHTML='Create <span>account.</span>';
+      if(subtitle)subtitle.textContent='Start your journey with your name.';
+      if(form)form.hidden=false;if(continueButton)continueButton.hidden=true;
+      if(nameInput)nameInput.value='';
+      if(overlay)setOverlay(overlay,true);
     };
-    if (form) form.addEventListener('submit',event => { event.preventDefault(); submit(); });
-    const button = $('.auth-submit');
-    if (button) button.addEventListener('click',submit);
+    const enterHome=(saved,message)=>{
+      state=saved;state.remember=true;saveAppState();
+      try{localStorage.removeItem(loggedOutKey);}catch(_){}
+      document.dispatchEvent(new Event('app:login'));
+      initWeeklyReview();closeExpiredDays();scheduleDayClose();
+      if(overlay)setOverlay(overlay,false);
+      updateDashboard();if(typeof updateProfileIdentity==='function')updateProfileIdentity();
+      showPage('home');if(message)showToast(message);
+    };
+    if(form)form.addEventListener('submit',event=>{
+      event.preventDefault();
+      const name=(nameInput?.value||'').trim();
+      if(!name){showToast('Enter your name to create your account.');return;}
+      if(loadAppState()){showToast('An account already exists on this device.');return;}
+      state=freshState(name,'');state.remember=true;saveAppState();
+      document.dispatchEvent(new Event('app:login'));initWeeklyReview();closeExpiredDays();scheduleDayClose();
+      try{localStorage.removeItem(loggedOutKey);}catch(_){}
+      if(overlay)setOverlay(overlay,false);
+      updateDashboard();if(typeof updateProfileIdentity==='function')updateProfileIdentity();
+      showPage('home');showToast('Welcome, '+name+'.');
+    });
+    if(continueButton)continueButton.addEventListener('click',()=>{
+      const saved=loadAppState();
+      if(!saved){showCreate();return;}
+      enterHome(saved,'Welcome back, '+saved.account.name+'.');
+    });
     document.addEventListener('app:logout',()=>{
       if(state){state.remember=false;saveAppState();}
-      state=null;mode='login';
-      tabs.forEach((tab,index)=>tab.classList.toggle('is-active',index===0));
-      const button=$('.auth-submit');if(button)button.textContent='Continue';
-      const name=$('#account-name'),password=$('#account-pin'),rememberBox=$('#remember-me');
-      if(name)name.value='';if(password)password.value='';if(rememberBox)rememberBox.checked=false;
-      setOverlay(overlay,true);showToast('Logged out. Your data will stay safe.');
+      try{localStorage.setItem(loggedOutKey,'1');}catch(_){}
+      state=null;
+      const saved=loadAppState();
+      if(heading)heading.innerHTML='Welcome <span>back.</span>';
+      if(subtitle)subtitle.textContent='Continue your saved journey.';
+      if(form)form.hidden=true;
+      if(continueName)continueName.textContent=saved?.account?.name||'';
+      if(continueButton)continueButton.hidden=!saved;
+      if(overlay)setOverlay(overlay,true);
+      showToast('Signed out. Your data is safe.');
     });
-    const saved = loadAppState();
-    if (saved && saved.remember) {
-      state = saved; document.dispatchEvent(new Event('app:login')); if (overlay) setOverlay(overlay,false);
-      initWeeklyReview(); updateDashboard(); if(typeof updateProfileIdentity==='function')updateProfileIdentity(); showPage('home');
-    } else if (overlay) setOverlay(overlay,true);
+    const saved=loadAppState();
+    let explicitlyLoggedOut=false;try{explicitlyLoggedOut=localStorage.getItem(loggedOutKey)==='1';}catch(_){}
+    if(saved&&!explicitlyLoggedOut){
+      enterHome(saved,'');
+    }else if(saved&&explicitlyLoggedOut){
+      if(heading)heading.innerHTML='Welcome <span>back.</span>';
+      if(subtitle)subtitle.textContent='Continue your saved journey.';
+      if(form)form.hidden=true;
+      if(continueName)continueName.textContent=saved.account.name;
+      if(continueButton)continueButton.hidden=false;
+      if(overlay)setOverlay(overlay,true);
+    }else showCreate();
   }
   function initCalendar() {
     const calendar = $('#year-calendar');
