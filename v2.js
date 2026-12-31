@@ -1252,20 +1252,42 @@
       reader.onerror=()=>{preview.hidden=true;showToast('Could not read this photo. Please choose another image.');};
       reader.readAsDataURL(file);
     });
+    let vaultSaveInProgress=false;
     saveButton.addEventListener('click',async()=>{
-      const file=input.files&&input.files[0];if(!file)return;
-      saveButton.disabled=true;
+      if(vaultSaveInProgress)return;
+      const file=input.files&&input.files[0];
+      if(!file){showToast('Please select a photo first.');return;}
+      vaultSaveInProgress=true;saveButton.disabled=true;
+      const originalLabel=saveButton.textContent;saveButton.textContent='SAVING...';
       try{
         const day=Number(preview.dataset.selectedDay)||dayNumber(),date=today();
         const blob=await compressPhoto(file,day);
-        const existingToday=records.find(item=>item.date===date);
+        if(!blob||!blob.size)throw new Error('Photo processing returned an empty file.');
+        const latest=await readAll();
+        const existingToday=latest.find(item=>item.date===date);
         const id=existingToday?existingToday.id:'photo-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
-        await transact('readwrite',store=>store.put({id,date,day,blob,mime:'image/jpeg',updatedAt:Date.now()}));
-        records=await readAll();render();preview.hidden=true;previewImage.removeAttribute('src');previewDay.hidden=true;input.value='';
+        const savedRecord={id,date,day,blob,mime:'image/jpeg',updatedAt:Date.now()};
+        const db=await openDB();
+        await new Promise((resolve,reject)=>{
+          let tx;
+          try{tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(savedRecord);}
+          catch(error){reject(error);return;}
+          tx.oncomplete=()=>resolve();
+          tx.onerror=()=>reject(tx.error||new Error('IndexedDB could not save this photo.'));
+          tx.onabort=()=>reject(tx.error||new Error('Photo save was cancelled.'));
+        });
+        const refreshed=await readAll();
+        const confirmed=refreshed.find(item=>item.id===id);
+        if(!confirmed||!confirmed.blob||!confirmed.blob.size)throw new Error('Save could not be verified in the Vault.');
+        records=refreshed;render();
+        preview.hidden=true;previewImage.removeAttribute('src');previewDay.hidden=true;input.value='';
         uploadedThisVisit=true;try{localStorage.setItem('mls-vault-upload-date-v1',date);}catch(_){}
         showToast('Photo saved privately in Vault.');
-      }catch(error){showToast(error&&error.message?error.message:'Could not save this photo.');}
-      finally{saveButton.disabled=false;}
+      }catch(error){
+        showToast(error&&error.message?error.message:'Could not save this photo. Please try again.');
+      }finally{
+        vaultSaveInProgress=false;saveButton.disabled=false;saveButton.textContent=originalLabel||'SAVE IN VAULT';
+      }
     });
     const deletePhoto=async id=>{
       if(!window.confirm('Delete this workout photo permanently?'))return;
