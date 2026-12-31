@@ -1258,7 +1258,8 @@
       try{
         const day=Number(preview.dataset.selectedDay)||dayNumber(),date=today();
         const blob=await compressPhoto(file,day);
-        const id='photo-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+        const existingToday=records.find(item=>item.date===date);
+        const id=existingToday?existingToday.id:'photo-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
         await transact('readwrite',store=>store.put({id,date,day,blob,mime:'image/jpeg',updatedAt:Date.now()}));
         records=await readAll();render();preview.hidden=true;previewImage.removeAttribute('src');previewDay.hidden=true;input.value='';
         uploadedThisVisit=true;try{localStorage.setItem('mls-vault-upload-date-v1',date);}catch(_){}
@@ -1277,7 +1278,7 @@
       const record=records.find(item=>item.id===card.dataset.vaultId);if(record)openViewer(record);
     };
     const bindCardHolds=root=>{
-      root.querySelectorAll('[data-vault-date]').forEach(card=>{
+      root.querySelectorAll('[data-vault-id]').forEach(card=>{
         if(card.dataset.vaultHoldBound==='1')return;card.dataset.vaultHoldBound='1';
         let timer=null,held=false,activeNode=null;
         const start=(event,node,delay)=>{
