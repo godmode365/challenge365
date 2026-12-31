@@ -845,3 +845,9 @@ input,textarea,select{font-size:16px}
 .vault-viewer-actions{display:grid;width:min(100%,340px);gap:9px}
 .vault-viewer-actions #vault-delete-photo{width:100%;margin:0}
 #vault-download-photo{margin:0;border-color:rgba(100,220,170,.55);background:linear-gradient(110deg,#17624f,#174a65)}
+
+/* Robust Private Vault preview sizing */
+.vault-preview-image-wrap{position:relative;width:100%;min-height:190px;max-height:58vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#080808}
+.vault-preview-image-wrap img{display:block;width:100%;height:auto;min-height:190px;max-height:58vh;object-fit:contain;color:transparent;font-size:0;line-height:0}
+.vault-preview-image-wrap img:not([src]),.vault-preview-image-wrap img[src=""]{display:none}
+.vault-preview-image-wrap strong{z-index:2;top:12px;left:50%;transform:translateX(-50%);padding:3px 10px;border-radius:8px;background:rgba(0,0,0,.28);pointer-events:none}
