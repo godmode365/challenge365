@@ -213,19 +213,16 @@
     <button class="boss-close" id="boss-close" type="button" hidden aria-label="Close boss challenge">×</button>
   </section>
 
-  <section class="auth-overlay" id="auth-screen" aria-label="Account access">
+  <section class="auth-overlay" id="auth-screen" aria-label="Create account or continue">
     <div class="auth-card">
       <div class="auth-brand"><span class="brand-mark">M</span><p class="eyebrow">YOUR NEXT CHAPTER</p></div>
-      <h1>Welcome <span>back.</span></h1>
-      <p class="auth-subtitle">A fresh start, one day at a time.</p>
-      <div class="auth-tabs"><button class="is-active" type="button">Login</button><button type="button">Create account</button></div>
-      <form class="auth-form">
-        <label for="account-name">Name</label><input id="account-name" name="name" type="text" autocomplete="username" placeholder="Enter your name">
-        <label for="account-pin">6-digit password</label><input id="account-pin" name="password" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="Enter password">
-        <label class="remember-option"><input id="remember-me" type="checkbox" checked><span>Remember me</span></label>
-        <button class="primary-button auth-submit" type="button">Continue</button>
+      <h1 id="auth-heading">Create <span>account.</span></h1>
+      <p class="auth-subtitle" id="auth-subtitle">Start your journey with your name.</p>
+      <form class="auth-form" id="auth-create-form">
+        <label for="account-name">Your name</label><input id="account-name" name="name" type="text" autocomplete="name" maxlength="40" placeholder="Enter your name">
+        <button class="primary-button auth-submit" type="submit">Create Account</button>
       </form>
-      <div class="auth-art media-frame" data-image-slot="IMG5"><span class="media-placeholder">IMG5 · LOGIN ARTWORK</span></div>
+      <button class="primary-button" id="auth-continue-button" type="button" hidden>Continue as <span id="auth-continue-name"></span></button>
     </div>
   </section>
 
