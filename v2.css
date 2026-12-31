@@ -835,3 +835,13 @@ input,textarea,select{font-size:16px}
 .custom-channel-manage{display:flex;gap:9px;margin-top:10px}
 .custom-channel-manage button{flex:1;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2,var(--surface));color:var(--text);font-weight:800}
 .custom-channel-open{display:inline-flex;max-width:100%;width:max-content;min-height:40px;align-items:center;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2,var(--surface));color:var(--accent);font-weight:800;text-decoration:none}
+
+.vault-photo-preview{margin:16px 0 22px;padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.vault-photo-preview[hidden]{display:none!important}
+.vault-preview-image-wrap{position:relative;display:grid;place-items:center;max-height:58vh;overflow:hidden;border-radius:10px;background:#080808}
+.vault-preview-image-wrap img{display:block;max-width:100%;max-height:58vh;object-fit:contain}
+.vault-preview-image-wrap strong{position:absolute;top:4%;left:50%;transform:translateX(-50%);color:#fff;font:800 clamp(18px,5vw,32px) Arial,sans-serif;letter-spacing:.08em;text-shadow:0 2px 5px #000,0 0 9px #000;white-space:nowrap}
+.vault-save-button,#vault-download-photo{width:100%;min-height:48px;margin-top:12px;border:1px solid color-mix(in srgb,var(--accent) 65%,white);border-radius:12px;color:#fff;background:linear-gradient(110deg,#4d328f,#252c67);font:800 12px Manrope,sans-serif;letter-spacing:.06em}
+.vault-viewer-actions{display:grid;width:min(100%,340px);gap:9px}
+.vault-viewer-actions #vault-delete-photo{width:100%;margin:0}
+#vault-download-photo{margin:0;border-color:rgba(100,220,170,.55);background:linear-gradient(110deg,#17624f,#174a65)}
