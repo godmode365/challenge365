@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="v2.css?v=105">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="v2.css?v=106">
 <style>
 .skills-panel.creator-mode-off #custom-channel-add{min-height:116px;gap:17px;border-width:2px;background:linear-gradient(135deg,#202044,#34205d 52%,#14254b);box-shadow:0 0 24px color-mix(in srgb,var(--accent) 42%,transparent)}
 .skills-panel.creator-mode-off #custom-channel-add span{width:66px;height:66px;font-size:54px;border-width:3px}
@@ -328,7 +328,11 @@
         <p class="vault-private-note"><span class="vault-lock" aria-hidden="true">♙</span><span>Your daily workout photo.<br>Private on this phone only.</span></p>
       </div>
       <input id="vault-photo-input" type="file" accept="image/*" hidden>
-      <button type="button" class="vault-add-button" id="vault-add-photo"><span aria-hidden="true">▣</span> Add Today Photo</button>
+      <button type="button" class="vault-add-button" id="vault-add-photo"><span aria-hidden="true">▣</span> Upload Photo</button>
+      <section class="vault-photo-preview" id="vault-photo-preview" hidden aria-label="Photo preview">
+        <div class="vault-preview-image-wrap"><img id="vault-preview-image" alt="Selected photo preview"><strong id="vault-preview-day">DAY 01</strong></div>
+        <button type="button" class="vault-save-button" id="vault-save-photo">SAVE IN VAULT</button>
+      </section>
       <div class="vault-gallery" id="vault-gallery"><p class="vault-empty">No photos yet. Add your first workout photo.</p></div>
       <button type="button" class="vault-compare-open" id="vault-compare-open" hidden>Compare Day 01 vs Today</button>
       <section class="vault-compare-panel" id="vault-compare-panel" hidden role="dialog" aria-modal="true" aria-label="Day 01 versus Today comparison">
@@ -341,7 +345,7 @@
     </div>
     <p class="vault-hint"><span aria-hidden="true">◎</span> Tap a photo to view. Hold to reveal. Release to blur again.</p>
   </section>
-  <section class="vault-viewer" id="vault-viewer" aria-label="Private photo viewer" hidden><button type="button" id="vault-viewer-back" aria-label="Close viewer">‹</button><div class="vault-viewer-image-wrap" id="vault-viewer-hold"><img id="vault-viewer-image" alt="Private workout photo" loading="lazy"></div><div class="vault-viewer-meta" id="vault-viewer-meta"></div><button type="button" id="vault-delete-photo">Delete</button></section>
+  <section class="vault-viewer" id="vault-viewer" aria-label="Private photo viewer" hidden><button type="button" id="vault-viewer-back" aria-label="Close viewer">‹</button><div class="vault-viewer-image-wrap" id="vault-viewer-hold"><img id="vault-viewer-image" alt="Private workout photo" loading="lazy"></div><div class="vault-viewer-meta" id="vault-viewer-meta"></div><div class="vault-viewer-actions"><button type="button" id="vault-download-photo">DOWNLOAD TO PHONE</button><button type="button" id="vault-delete-photo">DELETE PHOTO</button></div></section>
   <section class="complete-confirm-overlay" id="complete-day-confirm" hidden role="dialog" aria-modal="true"><div class="complete-confirm-card"><p class="eyebrow">DAILY CHECKPOINT</p><h2>Complete Day?</h2><p id="complete-day-percentage">Today completion: 0%</p><div class="complete-confirm-actions"><button type="button" id="complete-day-cancel">Cancel</button><button type="button" id="complete-day-accept">Complete</button></div></div></section>
   <section class="screen-overlay keep-working-overlay" id="keep-working-screen" aria-label="Keep working video"><button type="button" class="overlay-skip" id="keep-working-skip">Skip</button><button type="button" class="video-play-fallback" id="keep-working-play" hidden>Play</button><video class="screen-video" id="keep-working-video" preload="none" playsinline></video></section>
   <section class="screen-overlay day-video-overlay" id="day-video-screen" aria-label="Day completion video"><button type="button" class="overlay-skip" id="day-video-skip">Skip</button><button type="button" class="video-play-fallback" id="day-video-play">▶</button><div class="video-loading-spinner" id="day-video-spinner" aria-label="Loading video" hidden></div><video class="screen-video" id="day-complete-video" poster="IMG_06d976ce-2857-4f93-b098-7e61440a5007.jpg" preload="none" playsinline></video></section>
@@ -356,11 +360,11 @@
     <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
   </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <script src="v2.js?v=105" defer></script>
+  <script src="v2.js?v=106" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=105', {updateViaCache:'none'})
+    navigator.serviceWorker.register('./sw.js?v=106', {updateViaCache:'none'})
       .then(function (registration) { return registration.update(); })
       .catch(function (error) { console.warn('[v65] SW update failed', error); });
   }, {once:true});
