@@ -1158,7 +1158,7 @@
     keepSkip.addEventListener('click',finishKeep);
     keepPlay.addEventListener('click',()=>{keepPlay.hidden=true;const attempt=keepVideo.play();if(attempt&&attempt.catch)attempt.catch(()=>{keepPlay.hidden=false;});});
     const closeVault=()=>{
-      preview.hidden=true;previewImage.removeAttribute('src');input.value='';
+      preview.hidden=true;previewImage.removeAttribute('src');previewDay.hidden=true;input.value='';
       let shouldPlay=uploadedThisVisit;try{
         const day=today(),pending=localStorage.getItem('mls-vault-upload-date-v1'),played=localStorage.getItem('mls-keep-working-played-date-v1');
         shouldPlay=(pending===day||uploadedThisVisit)&&played!==day;
@@ -1238,10 +1238,19 @@
     });
     input.addEventListener('change',()=>{
       const file=input.files&&input.files[0];if(!file)return;
-      const url=URL.createObjectURL(file);previewImage.src=url;
-      previewImage.onload=()=>URL.revokeObjectURL(url);
-      const day=dayNumber();previewDay.textContent='DAY '+String(day).padStart(2,'0');
-      preview.dataset.selectedDay=String(day);preview.hidden=false;saveButton.disabled=false;
+      preview.hidden=false;saveButton.disabled=true;previewImage.removeAttribute('src');previewImage.alt='';
+      previewDay.hidden=true;
+      const reader=new FileReader();
+      reader.onload=()=>{
+        if(typeof reader.result!=='string')return;
+        previewImage.onload=()=>{previewDay.hidden=false;saveButton.disabled=false;};
+        previewImage.onerror=()=>{previewImage.removeAttribute('src');preview.hidden=true;showToast('Could not preview this photo. Please choose another image.');};
+        previewImage.src=reader.result;
+        const day=dayNumber();previewDay.textContent='DAY '+String(day).padStart(2,'0');
+        preview.dataset.selectedDay=String(day);
+      };
+      reader.onerror=()=>{preview.hidden=true;showToast('Could not read this photo. Please choose another image.');};
+      reader.readAsDataURL(file);
     });
     saveButton.addEventListener('click',async()=>{
       const file=input.files&&input.files[0];if(!file)return;
@@ -1251,7 +1260,7 @@
         const blob=await compressPhoto(file,day);
         const id='photo-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
         await transact('readwrite',store=>store.put({id,date,day,blob,mime:'image/jpeg',updatedAt:Date.now()}));
-        records=await readAll();render();preview.hidden=true;previewImage.removeAttribute('src');input.value='';
+        records=await readAll();render();preview.hidden=true;previewImage.removeAttribute('src');previewDay.hidden=true;input.value='';
         uploadedThisVisit=true;try{localStorage.setItem('mls-vault-upload-date-v1',date);}catch(_){}
         showToast('Photo saved privately in Vault.');
       }catch(error){showToast(error&&error.message?error.message:'Could not save this photo.');}
