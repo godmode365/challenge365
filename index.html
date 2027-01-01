@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="v2.css?v=112">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="v2.css?v=113">
 <style>
 .skills-panel.creator-mode-off #custom-channel-add{min-height:116px;gap:17px;border-width:2px;background:linear-gradient(135deg,#202044,#34205d 52%,#14254b);box-shadow:0 0 24px color-mix(in srgb,var(--accent) 42%,transparent)}
 .skills-panel.creator-mode-off #custom-channel-add span{width:66px;height:66px;font-size:54px;border-width:3px}
@@ -183,7 +183,7 @@
         <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Choose a theme</h2></div></div><div class="theme-options"><button class="theme-swatch theme-purple is-selected" type="button" aria-label="Violet theme"></button><button class="theme-swatch theme-green" type="button" aria-label="Green theme"></button><button class="theme-swatch theme-blue" type="button" aria-label="Blue theme"></button><button class="theme-swatch theme-yellow" type="button" aria-label="Yellow theme"></button></div><p class="settings-hint">Default theme: violet</p></article>
         <article class="settings-card instagram-id-card"><div class="section-heading"><div><p class="eyebrow">POSTER SETTINGS</p><h2>Instagram ID</h2></div></div><label class="instagram-id-label" for="instagram-id-input">Your Instagram username</label><input id="instagram-id-input" class="instagram-id-input" type="text" maxlength="32" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@itz_vicky_empire"><p class="settings-hint">This ID appears on your progress poster.</p></article>
         <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">KEEP YOUR DATA SAFE</p><h2>Backup & Restore</h2></div></div><div class="settings-actions"><button class="settings-action" id="backup-button" type="button"><span>⇧</span><strong>Backup data</strong><small>Download a copy of your progress</small></button><button class="settings-action" id="restore-button" type="button"><span>⇩</span><strong>Restore data</strong><small>Choose and confirm a backup</small></button><input id="restore-file" type="file" accept="application/json,.json" hidden></div></article>
-        <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>More tools</h2></div></div><button class="settings-link settings-link-button" id="install-button" type="button">＋ <span><strong>Install App</strong><small>Add this tracker to your device</small></span><b>›</b></button><button class="settings-link settings-link-button" id="share-app-button" type="button">↗ <span><strong>Share App</strong><small>Send this app to your friends</small></span><b>›</b></button><button class="settings-link settings-link-button" id="poster-button" type="button">↗ <span><strong>Share poster</strong><small>Create a 9:16 progress story</small></span><b>›</b></button><button class="settings-link settings-link-button" id="logout-button" type="button">🔒 <span><strong>Logout</strong><small>Sign out safely; keep your data</small></span><b>›</b></button></article>
+        <article class="settings-card"><div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>More tools</h2></div></div><button class="settings-link settings-link-button" id="install-button" type="button">＋ <span><strong>Install App</strong><small>Add this tracker to your device</small></span><b>›</b></button><button class="settings-link settings-link-button" id="share-app-button" type="button">↗ <span><strong>Share App</strong><small>Send this app to your friends</small></span><b>›</b></button><button class="settings-link settings-link-button" id="poster-button" type="button">↗ <span><strong>Share poster</strong><small>Create a 9:16 progress story</small></span><b>›</b></button><button class="settings-link settings-link-button" id="logout-button" type="button">🔒 <span><strong>Logout</strong><small>Sign out safely; keep your data</small></span><b>›</b></button><button class="settings-link settings-link-button" id="reset-account-button" type="button">↻ <span><strong>Reset Account</strong><small>Delete this account and start fresh</small></span><b>›</b></button></article>
       </section>
     </main>
 
@@ -343,6 +343,7 @@
     <p class="vault-hint"><span aria-hidden="true">◎</span> Tap a photo to view. Hold to reveal. Release to blur again.</p>
   </section>
   <section class="vault-viewer" id="vault-viewer" aria-label="Private photo viewer" hidden><button type="button" id="vault-viewer-back" aria-label="Close viewer">‹</button><div class="vault-viewer-image-wrap" id="vault-viewer-hold"><img id="vault-viewer-image" alt="Private workout photo" loading="lazy"></div><div class="vault-viewer-meta" id="vault-viewer-meta"></div><div class="vault-viewer-actions"><button type="button" id="vault-download-photo">DOWNLOAD TO PHONE</button><button type="button" id="vault-delete-photo">DELETE PHOTO</button></div></section>
+  <section class="complete-confirm-overlay" id="reset-account-confirm" hidden role="dialog" aria-modal="true" aria-labelledby="reset-account-title"><div class="complete-confirm-card"><p class="eyebrow">ACCOUNT RESET</p><h2 id="reset-account-title">Delete this account?</h2><p>All progress on this device will be deleted. You will start again from Day 1.</p><div class="complete-confirm-actions"><button type="button" id="reset-account-cancel">Cancel</button><button type="button" id="reset-account-accept">Delete &amp; Start Fresh</button></div></div></section>
   <section class="complete-confirm-overlay" id="complete-day-confirm" hidden role="dialog" aria-modal="true"><div class="complete-confirm-card"><p class="eyebrow">DAILY CHECKPOINT</p><h2>Complete Day?</h2><p id="complete-day-percentage">Today completion: 0%</p><div class="complete-confirm-actions"><button type="button" id="complete-day-cancel">Cancel</button><button type="button" id="complete-day-accept">Complete</button></div></div></section>
   <section class="screen-overlay keep-working-overlay" id="keep-working-screen" aria-label="Keep working video"><button type="button" class="overlay-skip" id="keep-working-skip">Skip</button><button type="button" class="video-play-fallback" id="keep-working-play" hidden>Play</button><video class="screen-video" id="keep-working-video" preload="none" playsinline></video></section>
   <section class="screen-overlay day-video-overlay" id="day-video-screen" aria-label="Day completion video"><button type="button" class="overlay-skip" id="day-video-skip">Skip</button><button type="button" class="video-play-fallback" id="day-video-play">▶</button><div class="video-loading-spinner" id="day-video-spinner" aria-label="Loading video" hidden></div><video class="screen-video" id="day-complete-video" poster="IMG_06d976ce-2857-4f93-b098-7e61440a5007.jpg" preload="none" playsinline></video></section>
@@ -357,14 +358,14 @@
     <div class="leaderboard-actions"><button type="button" id="leaderboard-join">Join Leaderboard →</button><button type="button" id="leaderboard-leave" hidden>Hide / Leave</button></div>
   </section>
   <div class="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <style id="v112-account-button-spacing">/* v112: account button spacing only */
+  <style id="v113-account-button-spacing">/* v112: account button spacing only */
 #auth-create-form .auth-submit{margin-bottom:18px}
 </style>
-  <script src="v2.js?v=112" defer></script>
+  <script src="v2.js?v=113" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=112', {updateViaCache:'none'})
+    navigator.serviceWorker.register('./sw.js?v=113', {updateViaCache:'none'})
       .then(function (registration) { return registration.update(); })
       .catch(function (error) { console.warn('[v65] SW update failed', error); });
   }, {once:true});
