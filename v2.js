@@ -1398,6 +1398,61 @@
  trigger.addEventListener('click',()=>{refreshGate();const day=getDay();if(new Date().getHours()<18)return;if(day.completed||day.closed){showToast("Today's tasks are already completed.");return;}pct.textContent='Today completion: '+calculateScore()+'%';modal.hidden=false;setOverlay(modal,true);});cancel.addEventListener('click',close);
  accept.addEventListener('click',()=>{const day=getDay();if(day.completed||day.closed){close();return;}const score=calculateScore();day.completed=true;day.completedPercentage=score;day.completedAt=Date.now();state.completedDays=Array.from(new Set([...(Array.isArray(state.completedDays)?state.completedDays:[]),todayKey()]));saveAppState();renderCalendar();updateDashboard();close();if(score<50)playDayVideo('devil-dialogue.mp4','tasks');else if(score<=70)playDayVideo('videos/nottherealyeash_20261227_194317532.mp4','tasks');else if(score<=90)playDayVideo('videos/cooleditz_r_20261227_195935314.mp4','tasks');else if(score<100)playDayVideo('videos/arul_prakash_16_20261227_195558103.mp4','tasks');else playKeepOncePerDay('tasks');});
 }
+
+  function initResetAccount(){
+    const trigger=$('#reset-account-button'),modal=$('#reset-account-confirm');
+    const cancel=$('#reset-account-cancel'),accept=$('#reset-account-accept');
+    if(!trigger||!modal||!cancel||!accept)return;
+    const close=()=>{setOverlay(modal,false);modal.hidden=true;};
+    trigger.addEventListener('click',()=>{modal.hidden=false;setOverlay(modal,true);});
+    cancel.addEventListener('click',close);
+    modal.addEventListener('click',event=>{if(event.target===modal)close();});
+    accept.addEventListener('click',async()=>{
+      accept.disabled=true;
+      try{
+        const keys=[];
+        for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&(key.startsWith('my-life-')||key.startsWith('mls-')))keys.push(key);}
+        keys.forEach(key=>localStorage.removeItem(key));
+        const databases=[
+          ['challenge365-media-v1',1,['uploads']],
+          ['my-life-transformation-vault-v1',2,['vaultPhotos']],
+          ['mls-profile-photo-v1',1,['photos']]
+        ];
+        await Promise.all(databases.map(([name,version,stores])=>new Promise(resolve=>{
+          let request;
+          try{request=indexedDB.open(name,version);}catch(_){resolve();return;}
+          request.onupgradeneeded=()=>{};
+          request.onerror=()=>resolve();
+          request.onblocked=()=>resolve();
+          request.onsuccess=()=>{
+            const db=request.result;
+            try{
+              const available=stores.filter(store=>db.objectStoreNames.contains(store));
+              if(!available.length){db.close();resolve();return;}
+              const tx=db.transaction(available,'readwrite');
+              available.forEach(store=>tx.objectStore(store).clear());
+              tx.oncomplete=()=>{db.close();resolve();};
+              tx.onerror=()=>{db.close();resolve();};
+              tx.onabort=()=>{db.close();resolve();};
+            }catch(_){db.close();resolve();}
+          };
+        })));
+        state=null;
+        if(midnightCloseTimer!==null){clearTimeout(midnightCloseTimer);midnightCloseTimer=null;}
+        close();
+        const auth=$('#auth-screen'),heading=$('#auth-heading'),subtitle=$('#auth-subtitle'),form=$('#auth-create-form'),continueButton=$('#auth-continue-button'),nameInput=$('#account-name');
+        if(heading)heading.innerHTML='Create <span>account.</span>';
+        if(subtitle)subtitle.textContent='Start your journey with your name.';
+        if(form)form.hidden=false;
+        if(continueButton)continueButton.hidden=true;
+        if(nameInput)nameInput.value='';
+        if(auth)setOverlay(auth,true);
+        showToast('Account reset. Start fresh from Day 1.');
+      }catch(_){showToast('Reset could not be completed. Please try again.');}
+      finally{accept.disabled=false;}
+    });
+  }
+
   function initLogout(){
     const button=$('#logout-button');
     if(!button)return;
@@ -1596,6 +1651,7 @@ function initApp() {
     safeInit('auth',initAuth);
     safeInit('backup-restore',initBackupRestore);
     safeInit('logout',initLogout);
+    safeInit('reset-account',initResetAccount);
     safeInit('images',initImages);
     safeInit('timer',initTimer);
      safeInit('quick-maths',initQuickMaths);
